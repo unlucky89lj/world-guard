@@ -29,24 +29,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run fetch
-      # Vertalen is een extraatje: mislukt het, dan wordt er gewoon met Engelse koppen gepubliceerd
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: scripts/vertaal-vereisten.txt
-      - uses: actions/cache@v4
-        with:
-          path: ~/.local/share/argos-translate
-          key: argos-en-nl-v1
-      - name: Koppen vertalen naar het Nederlands
-        continue-on-error: true
-        timeout-minutes: 6
-        run: |
-          pip install -q -r scripts/vertaal-vereisten.txt
-          python scripts/vertaal.py
-        env:
-          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
