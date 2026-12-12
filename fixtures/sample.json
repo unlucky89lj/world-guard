@@ -1,0 +1,490 @@
+{
+ "items": [
+  {
+   "id": "n1",
+   "section": "rampen",
+   "kind": "incident",
+   "sev": "k",
+   "title": "Car bomb in central Kyiv kills three senior officers",
+   "lang": "en",
+   "summary": "A car bomb in central Kyiv killed Brigadier General Serhii Sirchenko and two other senior officers.",
+   "source": "Reuters",
+   "url": "https://www.reuters.com/world/",
+   "time": "",
+   "titleNl": "Autobom in centrum van Kyiv doodt drie hoge officieren",
+   "place": "Kyiv, Oekraïne",
+   "lat": 50.45,
+   "lon": 30.52,
+   "value": "3",
+   "details": [
+    [
+     "Herkomst",
+     "Herkend in nieuwsberichten (trefwoorden)"
+    ],
+    [
+     "Bron",
+     "Reuters"
+    ]
+   ]
+  },
+  {
+   "id": "n2",
+   "section": "rampen",
+   "kind": "storm",
+   "sev": "w",
+   "title": "Tornado destroys 31 buildings in Siloam Springs",
+   "lang": "en",
+   "summary": "An overnight EF3 tornado destroyed 31 buildings in Siloam Springs, Arkansas; 41 more had major damage and about three dozen people were injured.",
+   "source": "weather.com",
+   "url": "https://weather.com/",
+   "time": "",
+   "titleNl": "Tornado verwoest 31 gebouwen in Siloam Springs",
+   "place": "Arkansas, VS",
+   "lat": 36.19,
+   "lon": -94.54,
+   "value": "EF3",
+   "details": [
+    [
+     "Schade",
+     "31 gebouwen verwoest, 41 zwaar beschadigd"
+    ],
+    [
+     "Gewonden",
+     "Ongeveer 36"
+    ]
+   ]
+  },
+  {
+   "id": "n3",
+   "section": "rampen",
+   "kind": "overstroming",
+   "sev": "w",
+   "title": "Orange flood alert in Canada",
+   "lang": "en",
+   "summary": "",
+   "source": "GDACS",
+   "url": "https://www.gdacs.org/",
+   "time": "",
+   "titleNl": "Oranje overstromingsalarm in Canada",
+   "place": "British Columbia",
+   "lat": 49.2,
+   "lon": -123.0,
+   "details": [
+    [
+     "Soort",
+     "Overstroming"
+    ],
+    [
+     "Alarmniveau",
+     "oranje"
+    ]
+   ]
+  },
+  {
+   "id": "n4",
+   "section": "rampen",
+   "kind": "overstroming",
+   "sev": "w",
+   "title": "St. Johns River above record flood stage at five points",
+   "lang": "en",
+   "summary": "",
+   "source": "GDACS",
+   "url": "https://www.gdacs.org/",
+   "time": "",
+   "titleNl": "St. Johns River boven recordniveau op vijf meetpunten",
+   "place": "Florida, VS",
+   "lat": 28.5,
+   "lon": -81.0
+  },
+  {
+   "id": "q1",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "o",
+   "title": "M5.2 earthquake, Peru-Ecuador border region",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M5.2, grensgebied Peru en Ecuador",
+   "place": "grensgebied Peru en Ecuador",
+   "lat": -3.24,
+   "lon": -77.72,
+   "value": "M5.2",
+   "details": [
+    [
+     "Magnitude",
+     "M5.2"
+    ],
+    [
+     "Diepte",
+     "59 km"
+    ]
+   ]
+  },
+  {
+   "id": "f1",
+   "section": "rampen",
+   "kind": "bosbrand",
+   "sev": "o",
+   "title": "Wildfire cluster, Victoria, Australia",
+   "lang": "en",
+   "summary": "",
+   "source": "NASA EONET",
+   "url": "https://eonet.gsfc.nasa.gov/",
+   "time": "",
+   "titleNl": "Bosbrandcluster, Victoria, Australië",
+   "place": "Australië",
+   "lat": -36.5,
+   "lon": 146.0
+  },
+  {
+   "id": "q2",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "o",
+   "title": "M4.5 earthquake, near Levuka, Fiji",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M4.5, nabij Levuka, Fiji",
+   "place": "nabij Levuka, Fiji",
+   "lat": -17.7,
+   "lon": 178.8,
+   "value": "M4.5"
+  },
+  {
+   "id": "qx0",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "o",
+   "title": "M4.7 earthquake, Banda Sea",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M4.7, Bandazee",
+   "place": "Bandazee",
+   "lat": -6.2,
+   "lon": 130.1,
+   "value": "M4.7"
+  },
+  {
+   "id": "qx1",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "o",
+   "title": "M4.9 earthquake, Ibaraki, Japan",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M4.9, Ibaraki, Japan",
+   "place": "Ibaraki, Japan",
+   "lat": 36.1,
+   "lon": 140.2,
+   "value": "M4.9"
+  },
+  {
+   "id": "qx2",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "o",
+   "title": "M4.6 earthquake, Antofagasta, Chile",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M4.6, Antofagasta, Chili",
+   "place": "Antofagasta, Chili",
+   "lat": -21.4,
+   "lon": -68.9,
+   "value": "M4.6"
+  },
+  {
+   "id": "qx3",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "o",
+   "title": "M4.5 earthquake, Nepal-India border",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M4.5, grens Nepal en India",
+   "place": "grens Nepal en India",
+   "lat": 28.9,
+   "lon": 81.0,
+   "value": "M4.5"
+  },
+  {
+   "id": "qx4",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "o",
+   "title": "M4.8 earthquake, Chiapas, Mexico",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M4.8, Chiapas, Mexico",
+   "place": "Chiapas, Mexico",
+   "lat": 15.2,
+   "lon": -93.4,
+   "value": "M4.8"
+  },
+  {
+   "id": "qx5",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "o",
+   "title": "M5.0 earthquake, Rat Islands, Alaska",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M5.0, Rat Islands, Alaska",
+   "place": "Rat Islands, Alaska",
+   "lat": 51.6,
+   "lon": 175.8,
+   "value": "M5.0"
+  },
+  {
+   "id": "qx6",
+   "section": "rampen",
+   "kind": "aardbeving",
+   "sev": "w",
+   "title": "M5.6 earthquake, Vanuatu",
+   "lang": "en",
+   "summary": "",
+   "source": "USGS",
+   "url": "https://earthquake.usgs.gov/",
+   "time": "",
+   "titleNl": "Aardbeving M5.6, Vanuatu",
+   "place": "Vanuatu",
+   "lat": -15.4,
+   "lon": 167.5,
+   "value": "M5.6"
+  },
+  {
+   "id": "w0",
+   "section": "wereld",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "Lecornu survives two no-confidence votes, pushes budget through",
+   "lang": "en",
+   "summary": "",
+   "source": "Reuters",
+   "url": "https://example.org/w0",
+   "time": "",
+   "titleNl": "Franse premier Lecornu overleeft twee moties en drukt begroting door"
+  },
+  {
+   "id": "w1",
+   "section": "wereld",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "Japan sets $410 billion defence plan as US presses allies",
+   "lang": "en",
+   "summary": "",
+   "source": "Reuters",
+   "url": "https://example.org/w1",
+   "time": "",
+   "titleNl": "Japan stelt defensieplan van 410 miljard dollar vast"
+  },
+  {
+   "id": "w2",
+   "section": "wereld",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "Shutdown deadline looms as White House weighs Ukraine aid",
+   "lang": "en",
+   "summary": "",
+   "source": "BBC",
+   "url": "https://example.org/w2",
+   "time": "",
+   "titleNl": "Dreigende shutdown, Witte Huis weegt intrekken van Oekraïne-steun"
+  },
+  {
+   "id": "w3",
+   "section": "wereld",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "Fed's Goolsbee calls services inflation \"borderline disturbing\"",
+   "lang": "en",
+   "summary": "",
+   "source": "Reuters",
+   "url": "https://example.org/w3",
+   "time": "",
+   "titleNl": "Fed-president Goolsbee bezorgd over stijgende prijzen van diensten"
+  },
+  {
+   "id": "w4",
+   "section": "wereld",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "US presses shipowners to transit Strait of Hormuz",
+   "lang": "en",
+   "summary": "",
+   "source": "Al Jazeera",
+   "url": "https://example.org/w4",
+   "time": "",
+   "titleNl": "VS zet reders onder druk om door de Straat van Hormuz te varen"
+  },
+  {
+   "id": "wnos",
+   "section": "wereld",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "Kabinet presenteert plannen voor energienet",
+   "lang": "nl",
+   "summary": "Het kabinet wil sneller investeren in het stroomnet.",
+   "source": "NOS",
+   "url": "https://nos.nl/",
+   "time": ""
+  },
+  {
+   "id": "t0",
+   "section": "tech",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "Anthropic raises its own misalignment risk rating",
+   "lang": "en",
+   "summary": "",
+   "source": "TechCrunch AI",
+   "url": "https://example.org/t0",
+   "time": "",
+   "titleNl": "Anthropic verhoogt eigen inschatting van misalignment-risico"
+  },
+  {
+   "id": "t1",
+   "section": "tech",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "DOJ charges Chinese CEO over Nvidia chip smuggling",
+   "lang": "en",
+   "summary": "",
+   "source": "Ars Technica",
+   "url": "https://example.org/t1",
+   "time": "",
+   "titleNl": "Justitie VS klaagt Chinese topman aan voor smokkel van Nvidia-chips"
+  },
+  {
+   "id": "t2",
+   "section": "tech",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "House blocks defense bill, stalling chip export rules",
+   "lang": "en",
+   "summary": "",
+   "source": "The Verge",
+   "url": "https://example.org/t2",
+   "time": "",
+   "titleNl": "Huis blokkeert defensiewet, exportregels voor chips liggen stil"
+  },
+  {
+   "id": "t3",
+   "section": "tech",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "Midjourney V9 adds live previews and 4K upscaling",
+   "lang": "en",
+   "summary": "",
+   "source": "TechCrunch",
+   "url": "https://example.org/t3",
+   "time": "",
+   "titleNl": "Midjourney V9 met live previews en 4K-upscaling"
+  },
+  {
+   "id": "t4",
+   "section": "tech",
+   "kind": "nieuws",
+   "sev": "o",
+   "title": "Nvidia: 1 in 17 AI-written CUDA kernels has memory bugs",
+   "lang": "en",
+   "summary": "",
+   "source": "Ars Technica",
+   "url": "https://example.org/t4",
+   "time": "",
+   "titleNl": "Nvidia: één op de 17 geteste AI-kernels bevat geheugenfouten"
+  }
+ ],
+ "sources": [
+  {
+   "name": "USGS",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "GDACS",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "NASA EONET",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "NOS",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "NOS algemeen",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "BBC",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "Al Jazeera",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "Reuters",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "TechCrunch",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "TechCrunch AI",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "Ars Technica",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "The Verge",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "NOS Tech",
+   "ok": false,
+   "count": 0,
+   "error": "HTTP 503"
+  }
+ ],
+ "generatedAt": ""
+}

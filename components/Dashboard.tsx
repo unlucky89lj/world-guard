@@ -1,0 +1,203 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { FeedResponse, Item, Section } from '../lib/types.ts';
+import { ago, BASE, clock, headline, kindLabel, kindShort, SEV_LABEL } from '../lib/format.ts';
+import WorldMap from './WorldMap.tsx';
+import Detail from './Detail.tsx';
+import LogoLoop from './reactbits/LogoLoop.tsx';
+
+const REFRESH_MS = 2 * 60_000;
+const SEV_ORDER = { k: 0, w: 1, o: 2 } as const;
+const TABS: { id: Section; label: string }[] = [
+  { id: 'rampen', label: 'Rampen' }, { id: 'wereld', label: 'Wereld' }, { id: 'tech', label: 'Tech en AI' },
+];
+
+const Refresh = ({ spin }: { spin?: boolean }) => (
+  <svg className={spin ? 'spin' : undefined} aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
+);
+
+export default function Dashboard() {
+  const [data, setData] = useState<FeedResponse | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [now, setNow] = useState(0); // 0 = nog niet in de browser; voorkomt verschil met de server-render
+  const [tab, setTab] = useState<Section>('rampen');
+  const [kind, setKind] = useState<string>('alles');
+  const [q, setQ] = useState('');
+  const [selId, setSelId] = useState<string | null>(null);
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState<Record<Section, boolean>>({ rampen: false, wereld: false, tech: false });
+  const seen = useRef<Set<string> | null>(null);
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const lastLoad = useRef(0);
+  const close = useCallback(() => setSelId(null), []);
+
+  const load = useCallback(async () => {
+    setStatus('loading');
+    try {
+      const res = await fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const json = (await res.json()) as FeedResponse;
+      const ids = new Set(json.items.map((i) => i.id));
+      // Nieuwe items alleen markeren na de eerste keer laden
+      if (seen.current) setFresh(new Set([...ids].filter((id) => !seen.current!.has(id))));
+      seen.current = ids;
+      setData(json);
+      setStatus('ok');
+      lastLoad.current = Date.now();
+    } catch {
+      setStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    setNow(Date.now());
+    load();
+    const t = setInterval(load, REFRESH_MS);
+    const c = setInterval(() => setNow(Date.now()), 30_000);
+    const vis = () => { if (!document.hidden && Date.now() - lastLoad.current > 60_000) load(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { clearInterval(t); clearInterval(c); document.removeEventListener('visibilitychange', vis); };
+  }, [load]);
+
+  const items = data?.items ?? [];
+  const query = q.trim().toLowerCase();
+  const match = useCallback((i: Item) => !query
+    || [i.title, i.titleNl, i.place, i.source, i.summary].some((s) => s?.toLowerCase().includes(query)), [query]);
+
+  const bySection = useMemo(() => {
+    const out: Record<Section, Item[]> = { rampen: [], wereld: [], tech: [] };
+    for (const i of items) if (match(i) && (i.section !== 'rampen' || kind === 'alles' || i.kind === kind)) out[i.section].push(i);
+    out.rampen.sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev] || Date.parse(b.time) - Date.parse(a.time));
+    out.wereld.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+    out.tech.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+    return out;
+  }, [items, match, kind]);
+
+  const rampen = items.filter((i) => i.section === 'rampen');
+  const kinds = [...new Set(rampen.map((i) => i.kind))].sort();
+  const crit = rampen.filter((i) => i.sev === 'k').length;
+  const warn = rampen.filter((i) => i.sev === 'w').length;
+  const maxQuake = rampen.filter((i) => i.kind === 'aardbeving' && i.value).map((i) => parseFloat(i.value!.slice(1))).sort((a, b) => b - a)[0];
+  const srcOk = data?.sources.filter((s) => s.ok).length ?? 0;
+  const urgent = rampen.filter((i) => i.sev !== 'o').sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev]);
+  const selected = items.find((i) => i.id === selId) ?? null;
+
+  const list = (sec: Section) => {
+    const rows = bySection[sec];
+    if (!data && status !== 'error') return [0, 1, 2, 3].map((n) => <li key={n} className="skel" aria-hidden="true" />);
+    if (!rows.length) return <li className="empty">{query || kind !== 'alles' ? 'Geen meldingen voor dit filter.' : 'Geen berichten in de afgelopen 24 uur.'}</li>;
+    const limit = showAll[sec] ? 60 : sec === 'rampen' ? 8 : 10;
+    const shown = rows.slice(0, limit).map((i) => (
+      <li key={i.id} className={fresh.has(i.id) ? 'new' : undefined}>
+        <button className="row" data-sel={selId === i.id} aria-haspopup="dialog" onClick={() => setSelId(i.id)}
+          {...(sec === 'rampen' ? { onMouseEnter: () => setHoverId(i.id), onMouseLeave: () => setHoverId(null), onFocus: () => setHoverId(i.id), onBlur: () => setHoverId(null) } : {})}>
+          {sec === 'rampen' && <span className={`v sev-${i.sev}${i.value ? '' : ' word'}`} aria-hidden="true">{i.value ?? kindShort(i.kind)}</span>}
+          <span style={{ minWidth: 0 }}>
+            <span className={`k ${sec === 'rampen' ? 'kick-' + i.sev : 'kick-' + sec}`}>
+              {sec === 'rampen' ? `${kindLabel(i.kind)}${i.sev !== 'o' ? ', ' + SEV_LABEL[i.sev] : ''}` : i.source}
+            </span>
+            <span className="t">{headline(i)}</span>
+            {i.titleNl && i.titleNl !== i.title && <span className="orig" lang="en">{i.title}</span>}
+            <span className="m">{[sec === 'rampen' ? i.place : null, sec === 'rampen' ? i.source : null, ago(i.time, now)].filter(Boolean).join(', ')}</span>
+          </span>
+        </button>
+      </li>
+    ));
+    if (rows.length > limit || showAll[sec]) shown.push(
+      <li key="more"><button className="more" onClick={() => setShowAll((s) => ({ ...s, [sec]: !s[sec] }))}>
+        {showAll[sec] ? 'Toon minder' : `Toon alle ${rows.length}`}
+      </button></li>);
+    return shown;
+  };
+
+  const count = (sec: Section) => (sec === 'rampen' ? `${bySection.rampen.length} meldingen` : `${bySection[sec].length} berichten, 24 uur`);
+
+  return (
+    <>
+      <a className="skip" href="#main">Naar de meldingen</a>
+      <header className="top">
+        <h1>Situation Room</h1>
+        <div className="clocks num">
+          <span>Amsterdam <strong>{now ? clock(now, 'Europe/Amsterdam') : '--:--'}</strong></span>
+          <span className="utc">UTC <strong>{now ? clock(now, 'UTC') : '--:--'}</strong></span>
+        </div>
+        <div className="live" data-state={status} role="status">
+          <i aria-hidden="true" />
+          <span className="txt">
+            {status === 'error' ? 'Verbinding mislukt, probeer opnieuw' : status === 'loading' && !data ? 'Laden…'
+              : `Live, bijgewerkt ${data ? ago(data.generatedAt, now) : ''}`}
+          </span>
+        </div>
+        <button className="btn" onClick={load} disabled={status === 'loading'} aria-label="Vernieuwen">
+          <Refresh spin={status === 'loading'} /><span className="txt">Vernieuwen</span>
+        </button>
+      </header>
+
+      <div className="ticker">
+        {urgent.length > 0 ? (
+          <LogoLoop
+            logos={urgent.map((i) => ({
+              node: <span className="tick"><i style={{ background: i.sev === 'k' ? 'var(--crit)' : 'var(--warn)' }} />{headline(i)}</span>,
+              title: headline(i),
+            }))}
+            speed={40} gap={40} logoHeight={26} pauseOnHover fadeOut fadeOutColor="#0E1013" ariaLabel="Urgente meldingen"
+          />
+        ) : (
+          <span className="tick quiet">{data ? 'Geen urgente meldingen op dit moment' : 'Meldingen laden…'}</span>
+        )}
+      </div>
+
+      <main className="wrap">
+        <section className="kpis" aria-label="Kerncijfers">
+          <div className="kpi"><b className={crit ? 'sev-k' : undefined}>{crit}</b><span>{crit === 1 ? 'kritieke melding' : 'kritieke meldingen'}</span></div>
+          <div className="kpi"><b className={warn ? 'sev-w' : undefined}>{warn}</b><span>waarschuwingen</span></div>
+          <div className="kpi"><b>{maxQuake ? `M${maxQuake.toFixed(1)}` : data ? 'geen' : '…'}</b><span>zwaarste beving, 24 uur</span></div>
+          <div className="kpi src"><b>{data ? `${srcOk}/${data.sources.length}` : '…'}</b><span>bronnen bereikbaar</span></div>
+        </section>
+
+        <WorldMap items={rampen} onSelect={setSelId} activeId={hoverId ?? selId} />
+
+        <nav className="tabs" role="tablist" aria-label="Secties">
+          {TABS.map((t) => (
+            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+              {t.label} <span className="num">{bySection[t.id].length}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="tools">
+          <label className="search">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+            <input type="search" aria-label="Zoek in alle meldingen" placeholder="Zoek in alle meldingen" value={q} onChange={(e) => setQ(e.target.value)} />
+          </label>
+          <div className="chips" role="group" aria-label="Rampen filteren op soort">
+            {['alles', ...kinds].map((k) => (
+              <button key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{k === 'alles' ? 'Alles' : kindLabel(k)}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="cols" id="main" tabIndex={-1}>
+          {TABS.map((t) => (
+            <section key={t.id} className={`col${tab === t.id ? ' active' : ''}`} aria-label={t.label}>
+              <h2>{t.id === 'rampen' ? 'Rampen en incidenten' : t.label}<small className="num">{count(t.id)}</small></h2>
+              {status === 'error' && !data && <p className="err">De feeds konden niet worden geladen. Controleer je verbinding en kies Vernieuwen.</p>}
+              <ul className="list">{list(t.id)}</ul>
+            </section>
+          ))}
+        </div>
+
+        {data && (
+          <footer className="foot">
+            <details>
+              <summary>Bronnen: {srcOk} van {data.sources.length} bereikbaar</summary>
+              <ul>{data.sources.map((s, n) => <li key={n}>{s.name}: {s.ok ? `${s.count} berichten` : `niet bereikbaar (${s.error})`}</li>)}</ul>
+            </details>
+          </footer>
+        )}
+      </main>
+
+      {selected && <Detail item={selected} now={now} onClose={close} />}
+    </>
+  );
+}

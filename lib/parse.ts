@@ -1,0 +1,206 @@
+// Pure parsers: ruwe feeds -> Item[]. Geen netwerk, zodat ze los te testen zijn.
+import { XMLParser } from 'fast-xml-parser';
+import type { Item, Kind, Section, Severity } from './types.ts';
+
+const xml = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: '@',
+  textNodeName: '#text',
+  htmlEntities: true,
+});
+
+const arr = <T,>(v: T | T[] | undefined | null): T[] => (v == null ? [] : Array.isArray(v) ? v : [v]);
+const text = (v: unknown): string => {
+  if (v == null) return '';
+  if (typeof v === 'string' || typeof v === 'number') return String(v);
+  if (typeof v === 'object' && '#text' in (v as object)) return String((v as Record<string, unknown>)['#text']);
+  return '';
+};
+
+/** Alleen http(s)-links doorlaten: feeds zijn onbetrouwbare invoer. */
+export function safeUrl(u: unknown): string {
+  try {
+    const url = new URL(String(u ?? '').trim());
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+  } catch { return ''; }
+}
+
+export function stripHtml(s: string): string {
+  return s
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
+
+function isoOrNull(v: unknown): string | null {
+  const d = new Date(text(v));
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+export interface FeedDef {
+  name: string;
+  url: string;
+  section: Section;
+  lang: 'nl' | 'en';
+  stripSuffix?: RegExp; // bijv. " - Reuters" bij Google News
+}
+
+/** RSS 2.0 en Atom. */
+export function parseRss(body: string, def: FeedDef): Item[] {
+  const doc = xml.parse(body);
+  const rssItems = arr(doc?.rss?.channel?.item);
+  const atomItems = arr(doc?.feed?.entry);
+  const out: Item[] = [];
+
+  for (const it of rssItems) {
+    const url = safeUrl(text(it.link) || text(it.guid));
+    const time = isoOrNull(it.pubDate) ?? isoOrNull(it['dc:date']);
+    const title = stripHtml(text(it.title)).replace(def.stripSuffix ?? /$^/, '').trim();
+    if (!url || !time || !title) continue;
+    out.push(base(def, url, title, stripHtml(text(it.description) || text(it['content:encoded'])), time));
+  }
+  for (const it of atomItems) {
+    const links = arr(it.link);
+    const alt = links.find((l: Record<string, string>) => !l['@rel'] || l['@rel'] === 'alternate') ?? links[0];
+    const url = safeUrl(alt?.['@href'] ?? text(alt));
+    const time = isoOrNull(it.published) ?? isoOrNull(it.updated);
+    const title = stripHtml(text(it.title));
+    if (!url || !time || !title) continue;
+    out.push(base(def, url, title, stripHtml(text(it.summary) || text(it.content)), time));
+  }
+  return out;
+}
+
+function base(def: FeedDef, url: string, title: string, summary: string, time: string): Item {
+  return {
+    id: url, section: def.section, kind: 'nieuws', sev: 'o', lang: def.lang,
+    title: clip(title, 200), summary: clip(summary === title ? '' : summary, 600),
+    source: def.name, url, time,
+  };
+}
+
+/* ---------- USGS aardbevingen (GeoJSON) ---------- */
+export function parseUsgs(json: unknown): Item[] {
+  const feats = arr((json as { features?: unknown[] })?.features) as Array<{
+    id: string; properties: Record<string, unknown>; geometry: { coordinates: number[] };
+  }>;
+  return feats.flatMap((f) => {
+    const p = f.properties ?? {};
+    const mag = Number(p.mag);
+    const [lon, lat, depth] = f.geometry?.coordinates ?? [];
+    const url = safeUrl(p.url);
+    if (!Number.isFinite(mag) || !url || typeof p.time !== 'number') return [];
+    const alert = typeof p.alert === 'string' ? p.alert : '';
+    const tsunami = p.tsunami === 1;
+    const sev: Severity = mag >= 6.5 || alert === 'orange' || alert === 'red' ? 'k'
+      : mag >= 5.5 || alert === 'yellow' || tsunami ? 'w' : 'o';
+    const place = String(p.place ?? 'Onbekende locatie');
+    const details: [string, string][] = [
+      ['Magnitude', `M${mag.toFixed(1)}`],
+      ['Diepte', Number.isFinite(depth) ? `${Math.round(depth)} km` : 'onbekend'],
+      ['Locatie', place],
+      ['Coördinaten', `${lat?.toFixed(2)}, ${lon?.toFixed(2)}`],
+    ];
+    if (alert) details.push(['PAGER-alarm', ({ green: 'groen', yellow: 'geel', orange: 'oranje', red: 'rood' } as Record<string, string>)[alert] ?? alert]);
+    if (tsunami) details.push(['Tsunami', 'Waarschuwing gemeld, volg lokale instanties']);
+    return [{
+      id: `usgs:${f.id}`, section: 'rampen' as const, kind: 'aardbeving' as const, sev, lang: 'en' as const,
+      title: `M${mag.toFixed(1)} earthquake, ${place}`,
+      summary: `Aardbeving met magnitude ${mag.toFixed(1)} op ${Number.isFinite(depth) ? Math.round(depth) + ' km' : 'onbekende'} diepte.`,
+      source: 'USGS', url, time: new Date(p.time).toISOString(), place, lat, lon,
+      value: `M${mag.toFixed(1)}`, details,
+    }];
+  });
+}
+
+/* ---------- GDACS (RSS met gdacs:-velden) ---------- */
+const GDACS_KIND: Record<string, Kind> = { TC: 'storm', FL: 'overstroming', VO: 'vulkaan', DR: 'droogte', WF: 'bosbrand' };
+const GDACS_NL: Record<string, string> = { TC: 'Tropische cycloon', FL: 'Overstroming', VO: 'Vulkaan', DR: 'Droogte', WF: 'Bosbrand' };
+
+export function parseGdacs(body: string): Item[] {
+  const items = arr(xml.parse(body)?.rss?.channel?.item);
+  return items.flatMap((it: Record<string, unknown>) => {
+    const type = text(it['gdacs:eventtype']);
+    if (type === 'EQ' || !GDACS_KIND[type]) return []; // bevingen komen van USGS
+    const level = text(it['gdacs:alertlevel']).toLowerCase();
+    const sev: Severity = level === 'red' ? 'k' : level === 'orange' ? 'w' : 'o';
+    const url = safeUrl(text(it.link));
+    const time = isoOrNull(it['gdacs:todate']) ?? isoOrNull(it.pubDate);
+    if (!url || !time) return [];
+    const point = text(it['georss:point']).trim().split(/\s+/).map(Number);
+    const geo = it['geo:Point'] as Record<string, unknown> | undefined;
+    const lat = Number.isFinite(point[0]) ? point[0] : Number(text(geo?.['geo:lat']));
+    const lon = Number.isFinite(point[1]) ? point[1] : Number(text(geo?.['geo:long']));
+    const country = text(it['gdacs:country']);
+    const severity = stripHtml(text(it['gdacs:severity']));
+    const pop = stripHtml(text(it['gdacs:population']));
+    const levelNl = ({ red: 'rood', orange: 'oranje', green: 'groen' } as Record<string, string>)[level] ?? level;
+    const details: [string, string][] = [['Soort', GDACS_NL[type]], ['Alarmniveau', levelNl || 'onbekend']];
+    if (country) details.push(['Land', country]);
+    if (severity) details.push(['Ernst', severity]);
+    if (pop) details.push(['Getroffen bevolking', pop]);
+    return [{
+      id: `gdacs:${text(it['gdacs:eventid']) || url}`, section: 'rampen' as const, kind: GDACS_KIND[type], sev,
+      lang: 'en' as const, title: stripHtml(text(it.title)), summary: clip(stripHtml(text(it.description)), 600),
+      source: 'GDACS', url, time, place: country || undefined,
+      lat: Number.isFinite(lat) ? lat : undefined, lon: Number.isFinite(lon) ? lon : undefined,
+      details,
+    }];
+  });
+}
+
+/* ---------- NASA EONET (JSON) ---------- */
+const EONET_KIND: Record<string, Kind> = { wildfires: 'bosbrand', severeStorms: 'storm', volcanoes: 'vulkaan', floods: 'overstroming' };
+
+export function parseEonet(json: unknown): Item[] {
+  const events = arr((json as { events?: unknown[] })?.events) as Array<Record<string, any>>;
+  return events.flatMap((e) => {
+    const cat = arr(e.categories)[0]?.id as string;
+    const kind = EONET_KIND[cat];
+    const g = arr(e.geometry).at(-1);
+    if (!kind || !g?.date) return [];
+    const [lon, lat] = g.type === 'Point' ? g.coordinates : arr(g.coordinates?.[0]?.[0]);
+    const url = safeUrl(arr(e.sources)[0]?.url) || safeUrl(e.link);
+    if (!url) return [];
+    return [{
+      id: `eonet:${e.id}`, section: 'rampen' as const, kind, sev: 'o' as const, lang: 'en' as const,
+      title: stripHtml(String(e.title ?? '')), summary: '', source: 'NASA EONET', url,
+      time: new Date(g.date).toISOString(), lat: Number(lat), lon: Number(lon),
+      details: [['Soort', kind], ['Laatste waarneming', new Date(g.date).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', dateStyle: 'medium', timeStyle: 'short' })]],
+    }];
+  });
+}
+
+/* ---------- Incidenten uit nieuws (trefwoorden) ---------- */
+const INCIDENT = /\b(explosion|explodes|blast|plane crash|train crash|derail(ed|ment)?|collapse[sd]?|mine disaster|stampede|ferry (sinks|capsize)|shipwreck|explosie|ontploffing|neergestort|ontspoord|ingestort|vliegtuigcrash|treinongeluk)\b/i;
+const NOT_INCIDENT = /\b(stocks?|shares?|market|bitcoin|crypto|price|prices|sales|popularity|koers|beurs|aandelen)\b/i;
+const DEATHS = /\b(kills?|killed|killing|dead|deaths?|dies|died|doden|doodt|omgekomen|dodelijk)\b/i;
+
+/** Wereldnieuws dat over een ongeluk of explosie gaat, ook als incident tonen. */
+export function incidentsFromNews(items: Item[]): Item[] {
+  return items
+    .filter((i) => i.section === 'wereld' && INCIDENT.test(i.title) && !NOT_INCIDENT.test(i.title))
+    .map((i) => ({
+      ...i, id: `incident:${i.id}`, section: 'rampen' as const, kind: 'incident' as const,
+      sev: DEATHS.test(i.title + ' ' + i.summary) ? 'w' as const : 'o' as const,
+      details: [['Herkomst', 'Herkend in nieuwsberichten (trefwoorden)'], ['Bron', i.source]],
+    }));
+}
+
+/** Zelfde verhaal van meerdere bronnen: houd de eerste. */
+export function dedupe(items: Item[]): Item[] {
+  const seen = new Set<string>();
+  return items.filter((i) => {
+    const key = i.url + '|' + i.title.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 60);
+    const k1 = i.url, k2 = key.split('|')[1];
+    if (seen.has(k1) || seen.has(k2)) return false;
+    seen.add(k1); seen.add(k2); return true;
+  });
+}

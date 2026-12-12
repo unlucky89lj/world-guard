@@ -1,0 +1,23 @@
+# afhankelijkheden en build
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# geheimen en lokale instellingen: nooit publiceren
+.env
+.env*.local
+.env.*
+!.env.example
+.netlify/
+.vercel/
+
+# overig
+.DS_Store
+npm-debug.log*
+
+# gegenereerd door scripts/fetch-feeds.ts
+public/data/
+.jury/
