@@ -24,14 +24,14 @@ const cond = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || 'http://localhost:3000'),
   alternates: { canonical: '/' },
-  title: 'Situation Room: live rampen, wereld- en technieuws',
+  title: 'World Guard: live rampen, wereld- en technieuws',
   description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.',
-  applicationName: 'Situation Room',
-  appleWebApp: { capable: true, title: 'Situation Room', statusBarStyle: 'black-translucent' },
+  applicationName: 'World Guard',
+  appleWebApp: { capable: true, title: 'World Guard', statusBarStyle: 'black-translucent' },
   icons: { icon: `${BASE}/icons/icon-192.png`, apple: `${BASE}/icons/apple-touch-icon.png` },
   formatDetection: { telephone: false },
-  openGraph: { title: 'Situation Room', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.', type: 'website', locale: 'nl_NL', images: [{ url: '/icons/icon-512.png', width: 512, height: 512 }] },
-  twitter: { card: 'summary', title: 'Situation Room', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.' },
+  openGraph: { title: 'World Guard', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.', type: 'website', locale: 'nl_NL', images: [{ url: '/icons/icon-512.png', width: 512, height: 512 }] },
+  twitter: { card: 'summary', title: 'World Guard', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.' },
   robots: { index: false, follow: false },
 };
 
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="nl" className={`${body.variable} ${cond.variable}`}>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Situation Room', inLanguage: 'nl', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.' }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'World Guard', inLanguage: 'nl', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.' }) }} />
         {children}
       </body>
     </html>

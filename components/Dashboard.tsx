@@ -118,7 +118,7 @@ export default function Dashboard() {
     <>
       <a className="skip" href="#meldingen" inert={!!selected}>Naar de meldingen</a>
       <header className="top" inert={!!selected}>
-        <h1>Situation Room</h1>
+        <h1>World Guard</h1>
         <div className="clocks num">
           <span>Amsterdam <strong>{now ? clock(now, 'Europe/Amsterdam') : '--:--'}</strong></span>
           <span className="utc">UTC <strong>{now ? clock(now, 'UTC') : '--:--'}</strong></span>

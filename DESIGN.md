@@ -1,4 +1,4 @@
-# DESIGN.md — Situation Room
+# DESIGN.md — World Guard
 
 Een nieuws- en incidentendashboard voor één lezer die snel wil zien: *wat gebeurt er nu, hoe erg is het, en waar?*
 Gebruik: 's ochtends en 's avonds op telefoon, overdag naast het werk op desktop. Vaak in een donkere kamer → donkere basis.
@@ -35,7 +35,7 @@ Bovenaan een brede wereldkaart van puntjes (land als rasterpunten in Lijn-kleur)
 ```
 DESKTOP ≥ 1100px
 ┌──────────────────────────────────────────────────────────────┐
-│ Situation Room      Amsterdam 11:42  UTC 10:42   ● live  ⟳   │  topbalk
+│ World Guard      Amsterdam 11:42  UTC 10:42   ● live  ⟳   │  topbalk
 │ ▸ ticker: alleen rode/oranje meldingen, langzaam              │
 ├──────────────────────────────────────────────────────────────┤
 │                 wereldkaart (puntjes + ringen)                │
@@ -51,7 +51,7 @@ DESKTOP ≥ 1100px
 
 MOBIEL < 700px
 ┌──────────────────────┐
-│ Situation Room   ⟳   │
+│ World Guard   ⟳   │
 │ ticker               │
 │ kaartstrook          │
 │ [Rampen][Wereld][Tech]│  tabs (sticky)

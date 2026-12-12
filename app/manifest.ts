@@ -5,8 +5,8 @@ export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Situation Room',
-    short_name: 'Situation',
+    name: 'World Guard',
+    short_name: 'World Guard',
     description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.',
     lang: 'nl',
     start_url: `${BASE}/`,

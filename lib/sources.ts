@@ -22,7 +22,7 @@ const USGS = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.
 const GDACS = 'https://www.gdacs.org/xml/rss.xml';
 const EONET = 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=7&limit=60';
 
-const UA = { 'User-Agent': 'SituationRoom/1.0 (persoonlijk nieuwsdashboard)' };
+const UA = { 'User-Agent': 'WorldGuard/1.0 (persoonlijk nieuwsdashboard)' };
 
 async function get(url: string, timeoutMs = 8000): Promise<Response> {
   const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(timeoutMs), cache: 'no-store' });
