@@ -167,10 +167,10 @@ function maakWidget(gegevens, fout) {
 
   w.addSpacer(4);
   const tellers = w.addStack();
-  tellers.centerAlignContent();
+  tellers.centerAlignContent?.(); // "?." = overslaan als deze opdracht in jouw Scriptable-versie niet bestaat
   const getal = (aantal, label, kleur) => {
     const s = tellers.addStack();
-    s.layoutVertically();
+    s.layoutVertically?.();
     const g = s.addText(String(aantal));
     g.font = Font.boldSystemFont(grootte === 'small' ? 24 : 26);
     g.textColor = new Color(aantal ? kleur : KLEUR.grijs);
