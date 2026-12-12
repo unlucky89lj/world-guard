@@ -33,11 +33,18 @@ async function get(url: string, timeoutMs = 8000): Promise<Response> {
 const HOUR = 3_600_000;
 const within = (ms: number) => (i: Item) => Date.now() - Date.parse(i.time) <= ms;
 
+/** GDACS levert alle lopende events (ook maandenlange groene droogtes): oranje/rood altijd, groen alleen recent en beperkt. */
+export function trimGdacs(items: Item[]): Item[] {
+  const green = items.filter((i) => i.sev === 'o' && within(72 * HOUR)(i))
+    .sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, 20);
+  return [...items.filter((i) => i.sev !== 'o'), ...green];
+}
+
 export async function collect(): Promise<{ items: Item[]; sources: SourceStatus[] }> {
   type Job = { name: string; run: () => Promise<Item[]> };
   const jobs: Job[] = [
     { name: 'USGS', run: async () => parseUsgs(await (await get(USGS)).json()) },
-    { name: 'GDACS', run: async () => parseGdacs(await (await get(GDACS)).text()) },
+    { name: 'GDACS', run: async () => trimGdacs(parseGdacs(await (await get(GDACS)).text())) },
     { name: 'NASA EONET', run: async () => parseEonet(await (await get(EONET)).json()).filter(within(72 * HOUR)).slice(0, 15) },
     ...NEWS_FEEDS.map((def) => ({
       name: `${def.name}${def.url.includes('algemeen') ? ' algemeen' : ''}`,

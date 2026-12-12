@@ -78,3 +78,13 @@ test('dedupe en hulpfuncties', () => {
   assert.equal(safeUrl('data:text/html,x'), '');
   assert.equal(stripHtml('<b>Hi</b> &amp; <script>x()</script>bye'), 'Hi & bye');
 });
+
+test('GDACS inkorten: oranje/rood altijd, groen alleen recent en maximaal 20', async () => {
+  const { trimGdacs } = await import('../lib/sources.ts');
+  const mk = (sev: 'k' | 'w' | 'o', hoursAgo: number, n: number) => ({ id: `${sev}${n}`, section: 'rampen' as const, kind: 'droogte' as const, sev, lang: 'en' as const, title: 't', summary: '', source: 'GDACS', url: 'https://x', time: new Date(Date.now() - hoursAgo * 3_600_000).toISOString() });
+  const items = [mk('w', 900, 0), mk('k', 2000, 1), ...Array.from({ length: 30 }, (_, n) => mk('o', n, n + 2)), mk('o', 200, 99)];
+  const out = trimGdacs(items);
+  assert.equal(out.filter((i) => i.sev !== 'o').length, 2);
+  assert.equal(out.filter((i) => i.sev === 'o').length, 20);
+  assert.ok(!out.some((i) => i.id === 'o99'));
+});

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Situation Room', statusBarStyle: 'black-translucent' },
   icons: { icon: `${BASE}/icons/icon-192.png`, apple: `${BASE}/icons/apple-touch-icon.png` },
   formatDetection: { telephone: false },
-  openGraph: { title: 'Situation Room', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.', type: 'website', locale: 'nl_NL', images: [{ url: `${BASE}/icons/icon-512.png`, width: 512, height: 512 }] },
+  openGraph: { title: 'Situation Room', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.', type: 'website', locale: 'nl_NL', images: [{ url: '/icons/icon-512.png', width: 512, height: 512 }] },
   twitter: { card: 'summary', title: 'Situation Room', description: 'Live rampen, wereldnieuws en tech- en AI-nieuws op één scherm.' },
   robots: { index: false, follow: false },
 };
