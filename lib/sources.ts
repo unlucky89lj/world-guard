@@ -26,7 +26,7 @@ const UA = { 'User-Agent': 'SituationRoom/1.0 (persoonlijk nieuwsdashboard)' };
 
 async function get(url: string, timeoutMs = 8000): Promise<Response> {
   const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(timeoutMs), cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`server gaf foutcode ${res.status}`);
   return res;
 }
 
@@ -38,6 +38,15 @@ export function trimGdacs(items: Item[]): Item[] {
   const green = items.filter((i) => i.sev === 'o' && within(72 * HOUR)(i))
     .sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, 20);
   return [...items.filter((i) => i.sev !== 'o'), ...green];
+}
+
+/** Foutmelding van fetch of parser omzetten naar begrijpelijk Nederlands. */
+export function foutNl(err: unknown): string {
+  const e = err as { name?: string; message?: string } | null;
+  if (e?.name === 'TimeoutError' || e?.name === 'AbortError') return 'geen antwoord binnen 8 seconden';
+  if (e?.message?.startsWith('server gaf foutcode')) return e.message;
+  if (e instanceof SyntaxError) return 'antwoord kon niet worden gelezen';
+  return 'verbinding mislukt';
 }
 
 export async function collect(): Promise<{ items: Item[]; sources: SourceStatus[] }> {
@@ -57,7 +66,7 @@ export async function collect(): Promise<{ items: Item[]; sources: SourceStatus[
   let all: Item[] = [];
   settled.forEach((r, i) => {
     if (r.status === 'fulfilled') { all = all.concat(r.value); sources.push({ name: jobs[i].name, ok: true, count: r.value.length }); }
-    else sources.push({ name: jobs[i].name, ok: false, count: 0, error: String(r.reason?.message ?? r.reason).slice(0, 120) });
+    else sources.push({ name: jobs[i].name, ok: false, count: 0, error: foutNl(r.reason) });
   });
 
   all = all.filter((i) => i.section !== 'rampen' || within(48 * HOUR)(i) || i.source === 'GDACS' || i.source === 'NASA EONET');

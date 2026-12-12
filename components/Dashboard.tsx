@@ -127,7 +127,7 @@ export default function Dashboard() {
           <i aria-hidden="true" />
           <span className="txt">
             {status === 'error' ? 'Verbinding mislukt, probeer opnieuw' : !data ? 'Laden…'
-              : `${stale ? 'Verouderd' : 'Live'}, bijgewerkt ${ago(data.generatedAt, now)}`}
+              : `${stale ? 'Verouderd' : 'Actueel'}, bijgewerkt ${ago(data.generatedAt, now)}`}
           </span>
         </div>
         <button className="btn" onClick={load} disabled={status === 'loading'} aria-label="Vernieuwen">

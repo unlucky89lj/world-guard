@@ -17,5 +17,5 @@ if (process.env.FEEDS_FIXTURE === '1') {
 body.generatedAt = new Date().toISOString();
 await mkdir('public/data', { recursive: true });
 await writeFile('public/data/feeds.json', JSON.stringify(body));
-console.log(`${body.items.length} items, ${body.sources.filter((s) => s.ok).length}/${body.sources.length} bronnen`);
+console.log(`${body.items.length} berichten, ${body.sources.filter((s) => s.ok).length}/${body.sources.length} bronnen`);
 for (const s of body.sources) if (!s.ok) console.warn(`  ${s.name}: ${s.error}`);

@@ -100,3 +100,11 @@ test('hex-entiteiten en dedupe met korte of niet-Latijnse koppen', () => {
   ];
   assert.deepEqual(dedupe(items).map((i) => i.id), ['1', '2', '3']);
 });
+
+test('foutmeldingen van bronnen zijn Nederlands', async () => {
+  const { foutNl } = await import('../lib/sources.ts');
+  assert.equal(foutNl(Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })), 'geen antwoord binnen 8 seconden');
+  assert.equal(foutNl(new Error('server gaf foutcode 503')), 'server gaf foutcode 503');
+  assert.equal(foutNl(new SyntaxError('Unexpected token <')), 'antwoord kon niet worden gelezen');
+  assert.equal(foutNl(new TypeError('fetch failed')), 'verbinding mislukt');
+});
