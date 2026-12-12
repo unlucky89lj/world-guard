@@ -7,6 +7,7 @@ import Detail from './Detail.tsx';
 import LogoLoop from './reactbits/LogoLoop.tsx';
 
 const REFRESH_MS = 2 * 60_000;
+const STALE_MS = 25 * 60_000; // data wordt elke ~10 min vernieuwd; ouder dan dit = waarschuwen
 const SEV_ORDER = { k: 0, w: 1, o: 2 } as const;
 const TABS: { id: Section; label: string }[] = [
   { id: 'rampen', label: 'Rampen' }, { id: 'wereld', label: 'Wereld' }, { id: 'tech', label: 'Tech en AI' },
@@ -81,6 +82,7 @@ export default function Dashboard() {
   const srcOk = data?.sources.filter((s) => s.ok).length ?? 0;
   const urgent = rampen.filter((i) => i.sev !== 'o').sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev]);
   const selected = items.find((i) => i.id === selId) ?? null;
+  const stale = !!data && now > 0 && now - Date.parse(data.generatedAt) > STALE_MS;
 
   const list = (sec: Section) => {
     const rows = bySection[sec];
@@ -114,18 +116,18 @@ export default function Dashboard() {
 
   return (
     <>
-      <a className="skip" href="#main">Naar de meldingen</a>
-      <header className="top">
+      <a className="skip" href="#meldingen" inert={!!selected}>Naar de meldingen</a>
+      <header className="top" inert={!!selected}>
         <h1>Situation Room</h1>
         <div className="clocks num">
           <span>Amsterdam <strong>{now ? clock(now, 'Europe/Amsterdam') : '--:--'}</strong></span>
           <span className="utc">UTC <strong>{now ? clock(now, 'UTC') : '--:--'}</strong></span>
         </div>
-        <div className="live" data-state={status} role="status">
+        <div className="live" data-state={stale ? 'error' : status} role="status">
           <i aria-hidden="true" />
           <span className="txt">
-            {status === 'error' ? 'Verbinding mislukt, probeer opnieuw' : status === 'loading' && !data ? 'Laden…'
-              : `Live, bijgewerkt ${data ? ago(data.generatedAt, now) : ''}`}
+            {status === 'error' ? 'Verbinding mislukt, probeer opnieuw' : !data ? 'Laden…'
+              : `${stale ? 'Verouderd' : 'Live'}, bijgewerkt ${ago(data.generatedAt, now)}`}
           </span>
         </div>
         <button className="btn" onClick={load} disabled={status === 'loading'} aria-label="Vernieuwen">
@@ -133,7 +135,7 @@ export default function Dashboard() {
         </button>
       </header>
 
-      <div className="ticker">
+      <div className="ticker" inert={!!selected}>
         {urgent.length > 0 ? (
           <LogoLoop
             logos={urgent.map((i) => ({
@@ -147,7 +149,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      <main className="wrap">
+      <main className="wrap" inert={!!selected}>
         <section className="kpis" aria-label="Kerncijfers">
           <div className="kpi"><b className={crit ? 'sev-k' : undefined}>{crit}</b><span>{crit === 1 ? 'kritieke melding' : 'kritieke meldingen'}</span></div>
           <div className="kpi"><b className={warn ? 'sev-w' : undefined}>{warn}</b><span>waarschuwingen</span></div>
@@ -157,15 +159,15 @@ export default function Dashboard() {
 
         <WorldMap items={rampen} onSelect={setSelId} activeId={hoverId ?? selId} />
 
-        <nav className="tabs" role="tablist" aria-label="Secties">
+        <nav className="tabs" aria-label="Secties">
           {TABS.map((t) => (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+            <button key={t.id} aria-pressed={tab === t.id} aria-controls={`sectie-${t.id}`} onClick={() => setTab(t.id)}>
               {t.label} <span className="num">{bySection[t.id].length}</span>
             </button>
           ))}
         </nav>
 
-        <div className="tools">
+        <div className="tools" data-tab={tab}>
           <label className="search">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
             <input type="search" aria-label="Zoek in alle meldingen" placeholder="Zoek in alle meldingen" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -177,10 +179,10 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="cols" id="main" tabIndex={-1}>
+        <div className="cols" id="meldingen" tabIndex={-1}>
           {TABS.map((t) => (
-            <section key={t.id} className={`col${tab === t.id ? ' active' : ''}`} aria-label={t.label}>
-              <h2>{t.id === 'rampen' ? 'Rampen en incidenten' : t.label}<small className="num">{count(t.id)}</small></h2>
+            <section key={t.id} id={`sectie-${t.id}`} className={`col${tab === t.id ? ' active' : ''}`} aria-labelledby={`kop-${t.id}`}>
+              <h2 id={`kop-${t.id}`}>{t.id === 'rampen' ? 'Rampen en incidenten' : t.label}<small className="num">{count(t.id)}</small></h2>
               {status === 'error' && !data && <p className="err">De feeds konden niet worden geladen. Controleer je verbinding en kies Vernieuwen.</p>}
               <ul className="list">{list(t.id)}</ul>
             </section>

@@ -88,3 +88,15 @@ test('GDACS inkorten: oranje/rood altijd, groen alleen recent en maximaal 20', a
   assert.equal(out.filter((i) => i.sev === 'o').length, 20);
   assert.ok(!out.some((i) => i.id === 'o99'));
 });
+
+test('hex-entiteiten en dedupe met korte of niet-Latijnse koppen', () => {
+  assert.equal(stripHtml('It&#x27;s &#X2014; ok'), 'It’s'.replace('’', "'") + ' — ok');
+  const base = { section: 'wereld' as const, kind: 'nieuws' as const, sev: 'o' as const, lang: 'en' as const, summary: '', source: 'A', time: '' };
+  const items = [
+    { ...base, id: '1', url: 'https://a/1', title: 'Брифинг' },
+    { ...base, id: '2', url: 'https://a/2', title: 'Брифинг' },          // te kort: niet op titel ontdubbelen
+    { ...base, id: '3', url: 'https://a/3', title: 'Землетрясение в Японии сегодня' },
+    { ...base, id: '4', url: 'https://b/4', title: 'Землетрясение в Японии сегодня' }, // zelfde lange kop: weg
+  ];
+  assert.deepEqual(dedupe(items).map((i) => i.id), ['1', '2', '3']);
+});

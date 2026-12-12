@@ -33,6 +33,7 @@ export function stripHtml(s: string): string {
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -158,6 +159,7 @@ export function parseGdacs(body: string): Item[] {
 
 /* ---------- NASA EONET (JSON) ---------- */
 const EONET_KIND: Record<string, Kind> = { wildfires: 'bosbrand', severeStorms: 'storm', volcanoes: 'vulkaan', floods: 'overstroming' };
+const EONET_NL: Record<string, string> = { wildfires: 'Bosbrand', severeStorms: 'Zware storm', volcanoes: 'Vulkaan', floods: 'Overstroming' };
 
 export function parseEonet(json: unknown): Item[] {
   const events = arr((json as { events?: unknown[] })?.events) as Array<Record<string, any>>;
@@ -173,7 +175,7 @@ export function parseEonet(json: unknown): Item[] {
       id: `eonet:${e.id}`, section: 'rampen' as const, kind, sev: 'o' as const, lang: 'en' as const,
       title: stripHtml(String(e.title ?? '')), summary: '', source: 'NASA EONET', url,
       time: new Date(g.date).toISOString(), lat: Number(lat), lon: Number(lon),
-      details: [['Soort', kind], ['Laatste waarneming', new Date(g.date).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', dateStyle: 'medium', timeStyle: 'short' })]],
+      details: [['Soort', EONET_NL[cat]], ['Laatste waarneming', new Date(g.date).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', dateStyle: 'medium', timeStyle: 'short' })]],
     }];
   });
 }
@@ -198,9 +200,11 @@ export function incidentsFromNews(items: Item[]): Item[] {
 export function dedupe(items: Item[]): Item[] {
   const seen = new Set<string>();
   return items.filter((i) => {
-    const key = i.url + '|' + i.title.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 60);
-    const k1 = i.url, k2 = key.split('|')[1];
-    if (seen.has(k1) || seen.has(k2)) return false;
-    seen.add(k1); seen.add(k2); return true;
+    const k1 = i.url;
+    // Titelsleutel alleen bij genoeg letters/cijfers, anders vallen korte of niet-Latijnse koppen onterecht samen
+    const t = i.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 60);
+    const k2 = t.length >= 12 ? 't:' + t : null;
+    if (seen.has(k1) || (k2 && seen.has(k2))) return false;
+    seen.add(k1); if (k2) seen.add(k2); return true;
   });
 }
