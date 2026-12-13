@@ -3,22 +3,30 @@
 import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import { parseKabels, parseWindparken, type VastData } from '../lib/live.ts';
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
-const QUERY = `[out:json][timeout:240];
-(
-  way["communication"="line"]["location"="underwater"];
-  way["telecom"="line"]["location"="underwater"];
-  way["submarine"="yes"]["communication"];
-  way["power"="cable"]["location"="underwater"];
-);
-out tags geom;`;
+// Meerdere openbare Overpass-servers: de eerste die antwoordt wint
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+// In vier kleinere opvragen: één grote wereldwijde opvraag gaf foutcode 502
+const FILTERS = ['["communication"="line"]["location"="underwater"]', '["telecom"="line"]["location"="underwater"]', '["submarine"="yes"]["communication"]', '["power"="cable"]["location"="underwater"]'];
 const EMODNET = (laag: string) => `https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=${laag}&outputFormat=application/json`;
 const MIN_SPAN = 0.1; // korte stukjes (rivierkruisingen) weglaten: alleen kabels van minstens ~10 km
 
+async function overpass(filter: string): Promise<any[]> {
+  let fout = '';
+  for (const url of OVERPASS) {
+    try {
+      const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: `[out:json][timeout:120];way${filter};out tags geom;` }),
+        headers: { 'User-Agent': 'world-guard (github.com/unlucky89lj/world-guard)' }, signal: AbortSignal.timeout(150_000) });
+      if (r.ok) return (await r.json()).elements ?? [];
+      fout = `foutcode ${r.status}`;
+    } catch { fout = 'niet bereikbaar'; }
+  }
+  throw new Error(`Zeekabels: OpenStreetMap ${fout}`);
+}
+
 async function kabels() {
-  const r = await fetch(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: QUERY }), headers: { 'User-Agent': 'world-guard (github.com/unlucky89lj/world-guard)' }, signal: AbortSignal.timeout(300_000) });
-  if (!r.ok) throw new Error(`Zeekabels: OpenStreetMap gaf foutcode ${r.status}`);
-  return parseKabels(await r.json()).filter((k) => {
+  const ways = new Map<number, any>(); // een kabel kan aan meer filters voldoen
+  for (const f of FILTERS) for (const w of await overpass(f)) ways.set(w.id, w);
+  return parseKabels({ elements: [...ways.values()] }).filter((k) => {
     const la = k.lijn.map((p) => p[0]), lo = k.lijn.map((p) => p[1]);
     return Math.max(Math.max(...la) - Math.min(...la), Math.max(...lo) - Math.min(...lo)) >= MIN_SPAN;
   });
