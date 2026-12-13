@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FeedResponse, Item, Section } from '../lib/types.ts';
-import { ago, BASE, clock, headline, kindLabel, kindShort, SEV_LABEL } from '../lib/format.ts';
+import { ago, BASE, clock, headline, kindColor, kindLabel, kindShort, SEV_LABEL } from '../lib/format.ts';
 import WorldMap from './WorldMap.tsx';
 import Detail from './Detail.tsx';
 import LogoLoop from './reactbits/LogoLoop.tsx';
@@ -139,7 +139,7 @@ export default function Dashboard() {
         {urgent.length > 0 ? (
           <LogoLoop
             logos={urgent.map((i) => ({
-              node: <span className="tick"><i style={{ background: i.sev === 'k' ? 'var(--crit)' : 'var(--warn)' }} />{headline(i)}</span>,
+              node: <span className="tick"><i style={{ background: kindColor(i.kind) }} />{headline(i)}</span>,
               title: headline(i),
             }))}
             speed={40} gap={40} logoHeight={26} pauseOnHover fadeOut fadeOutColor="#0E1013" ariaLabel="Urgente meldingen"
@@ -174,7 +174,7 @@ export default function Dashboard() {
           </label>
           <div className="chips" role="group" aria-label="Rampen filteren op soort">
             {['alles', ...kinds].map((k) => (
-              <button key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{k === 'alles' ? 'Alles' : kindLabel(k)}</button>
+              <button key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{k !== 'alles' && <i className="dot" style={{ background: kindColor(k) }} aria-hidden="true" />}{k === 'alles' ? 'Alles' : kindLabel(k)}</button>
             ))}
           </div>
         </div>

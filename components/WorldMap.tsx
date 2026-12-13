@@ -1,8 +1,6 @@
 'use client';
 import type { Item } from '../lib/types.ts';
-import { BASE, headline, kindLabel } from '../lib/format.ts';
-
-const COLOR = { k: '#FF3B2F', w: '#FF6A1A', o: '#8C9098' } as const;
+import { BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 const MAX_LABELS = 8;
 
 // Equirectangulaire projectie, zelfde raster als public/map-dots.svg (lat 84 tot -56)
@@ -48,7 +46,7 @@ export default function WorldMap({ items, onSelect, activeId }: { items: Item[];
         aria-label={`Kaart met ${pins.length} meldingen: ${crit} kritiek, ${warn} waarschuwing. Alle meldingen staan ook in de lijst Rampen en incidenten.`}>
         <defs><filter id="glow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="1.8" /></filter></defs>
         {pins.map((p, n) => {
-          const x = px(p.lon!), y = py(p.lat!), c = COLOR[p.sev], right = labelled.get(p.id) === 'left';
+          const x = px(p.lon!), y = py(p.lat!), c = kindColor(p.kind), right = labelled.get(p.id) === 'left';
           const label = `${kindLabel(p.kind)}${p.value ? ' ' + p.value : ''}: ${headline(p)}`;
           return (
             <g key={p.id} className={`pin ${p.sev} appear`} style={{ animationDelay: `${Math.min(n, 20) * 25}ms` }}
@@ -74,9 +72,10 @@ export default function WorldMap({ items, onSelect, activeId }: { items: Item[];
         </svg>
       )}
       <div className="legend">
-        <span><i className="dot" style={{ background: COLOR.k }} />Kritiek</span>
-        <span><i className="dot" style={{ background: COLOR.w }} />Waarschuwing</span>
-        <span><i className="dot" style={{ background: COLOR.o }} />Overig</span>
+        {[...new Set(pins.map((p) => p.kind))].sort().map((k) => (
+          <span key={k}><i className="dot" style={{ background: kindColor(k) }} />{kindLabel(k)}</span>
+        ))}
+        <span>Groter en pulserend: ernstiger</span>
         <span className="num">{pins.length} meldingen op de kaart</span>
       </div>
     </section>
