@@ -130,6 +130,7 @@ export default function Dashboard() {
               : `${stale ? 'Verouderd' : 'Actueel'}, bijgewerkt ${ago(data.generatedAt, now)}`}
           </span>
         </div>
+        <a className="btn" href={`${BASE}/live/`}>Live kaart</a>
         <button className="btn" onClick={load} disabled={status === 'loading'} aria-label="Vernieuwen">
           <Refresh spin={status === 'loading'} /><span className="txt">Vernieuwen</span>
         </button>

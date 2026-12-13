@@ -29,6 +29,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run fetch
+      - run: npm run fetch:live
+        env:
+          AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
+          WINDY_KEY: ${{ secrets.WINDY_KEY }}
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
