@@ -1,7 +1,8 @@
 {
-  "name": "situation-room",
+  "name": "world-guard",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "fetch": "node --experimental-strip-types scripts/fetch-feeds.ts",
     "dev": "next dev",
