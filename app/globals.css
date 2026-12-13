@@ -221,11 +221,27 @@ button { cursor: pointer; }
 .wereldbol canvas { width: 140px; height: 140px; border-radius: 50%; pointer-events: auto; cursor: crosshair; box-shadow: 0 0 24px rgba(255, 106, 26, .18); }
 .bolinfo { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(8, 9, 11, .72); color: var(--ink-2); font: 12px/1.3 var(--body); font-variant-numeric: tabular-nums; }
 .bolinfo b { font: 600 22px/1.1 var(--cond); color: var(--ink); letter-spacing: .02em; }
-/* Zoekbalk */
-.zoek { display: flex; gap: 8px; flex: 1; max-width: 420px; margin: 0 16px 0 auto; }
-.zoek input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); font: 15px var(--body); }
-.zoek input::placeholder { color: var(--muted); }
-.zoek input:focus-visible { outline: 2px solid var(--warn); outline-offset: 1px; }
+/* Zoekknop in de kop en zoekvenster (⌘K) */
+.zoekknop { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 420px; height: 44px; margin: 0 16px 0 auto; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--muted); font: 15px var(--body); cursor: pointer; text-align: left; }
+.zoekknop span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.zoekknop:hover { border-color: var(--ink-2); color: var(--ink-2); }
+kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--ink-2); font: 12px var(--body); }
+.zoekscherm { position: fixed; inset: 0; z-index: 2000; display: flex; justify-content: center; align-items: flex-start; padding: 10vh 16px 16px; background: rgba(0, 0, 0, .55); backdrop-filter: blur(2px); }
+.zoekvenster { width: min(620px, 100%); max-height: 75vh; display: flex; flex-direction: column; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line-2); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); overflow: hidden; }
+.zoekregel { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line-2); color: var(--muted); }
+.zoekregel input { flex: 1; min-width: 0; height: 56px; border: 0; background: transparent; color: var(--ink); font: 17px var(--body); outline: none; }
+.zoekregel .sluit { min-height: 32px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--panel); color: var(--muted); font: 12px var(--body); cursor: pointer; }
+.zoekkop { margin: 10px 16px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.zoekmelding { margin: 8px 16px 0; color: var(--warn); font-size: 14px; }
+.zoekvenster ul { list-style: none; margin: 0; padding: 0 8px 8px; overflow-y: auto; }
+.zoekvenster li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 9px; cursor: pointer; }
+.zoekvenster li[aria-selected="true"] { background: var(--panel); box-shadow: inset 3px 0 0 var(--warn); }
+.zoekicoon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: var(--panel); }
+.zoektekst { display: flex; flex-direction: column; min-width: 0; }
+.zoektekst b { font-weight: 600; color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.zoektekst small { color: var(--muted); font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.zoekhulp { margin: 0; padding: 10px 16px; border-top: 1px solid var(--line-2); color: var(--muted); font-size: 12px; }
+.zoekhulp kbd { margin-right: 3px; }
 /* Versheidslampje */
 .vers { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
 .vers.ok { background: #4ADE80; box-shadow: 0 0 8px #4ADE80; }
@@ -274,8 +290,10 @@ button { cursor: pointer; }
 @media (max-width: 700px) {
   .livepage .top { padding-left: 16px; padding-right: 16px; }
   .livepage .top { flex-wrap: wrap; row-gap: 10px; }
-  .zoek { order: 3; flex-basis: 100%; max-width: none; margin: 0; }
-  .zoek .btn, .detailknoppen .btn { width: auto; padding: 0 14px; }
+  .zoekknop { order: 3; flex-basis: 100%; max-width: none; margin: 0; }
+  .zoekknop kbd, .zoekhulp { display: none; }
+  .zoekscherm { padding-top: 12px; }
+  .detailknoppen .btn { width: auto; padding: 0 14px; }
   .wereldbol canvas { width: 92px; height: 92px; }
   .bolinfo b { font-size: 18px; }
   .lagen { position: absolute; z-index: 1100; top: 0; right: 0; bottom: 0; width: min(280px, 85vw); transform: translateX(100%); transition: transform .2s ease; box-shadow: -10px 0 30px rgba(0, 0, 0, .5); }

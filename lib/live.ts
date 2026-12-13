@@ -124,3 +124,33 @@ export function weerWoord(code: number): string {
 /** 52.2, 6.2 → "52,2°N · 6,2°O" */
 export const coordTekst = (lat: number, lon: number) =>
   `${Math.abs(lat).toFixed(1).replace('.', ',')}°${lat >= 0 ? 'N' : 'Z'} · ${Math.abs(lon).toFixed(1).replace('.', ',')}°${lon >= 0 ? 'O' : 'W'}`;
+
+/** "52.1, 4.3" of "52,1 4,3" of "52.1N 4.3E" → [lat, lon]; anders null. */
+export function parseCoord(q: string): [number, number] | null {
+  const m = q.trim().match(/^(-?\d{1,2}(?:[.,]\d+)?)\s*°?\s*([NZS])?\s*[,; ]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*°?\s*([OEW])?$/i);
+  if (!m) return null;
+  let lat = Number(m[1].replace(',', '.')), lon = Number(m[3].replace(',', '.'));
+  if (/[ZS]/i.test(m[2] ?? '')) lat = -Math.abs(lat);
+  if (/W/i.test(m[4] ?? '')) lon = -Math.abs(lon);
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
+}
+
+export interface Treffer { soort: 'vliegtuigen' | 'schepen' | 'rampen' | 'webcams'; titel: string; sub: string; lat: number; lon: number; index: number }
+
+/** Zoekt in de eigen gegevens; vluchtnummers vooraan, dan schepen, rampen en webcams. Hooguit `max` treffers. */
+export function zoekLokaal(
+  q: string,
+  d: { planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: { title: string; place?: string | null; lat?: number | null; lon?: number | null }[] },
+  max = 8,
+): Treffer[] {
+  const s = q.trim().toLowerCase(), flat = s.replace(/\s/g, '');
+  if (s.length < 2) return [];
+  const out: Treffer[] = [];
+  const add = (t: Treffer) => out.length < max && out.push(t);
+  d.planes.forEach((p, i) => p.call.toLowerCase().startsWith(flat) && add({ soort: 'vliegtuigen', titel: p.call, sub: p.country, lat: p.lat, lon: p.lon, index: i }));
+  d.ships.forEach((x, i) => x.name.toLowerCase().includes(s) && add({ soort: 'schepen', titel: x.name, sub: `MMSI ${x.id}`, lat: x.lat, lon: x.lon, index: i }));
+  d.rampen.forEach((x, i) => (x.title.toLowerCase().includes(s) || (x.place ?? '').toLowerCase().includes(s)) && x.lat != null && x.lon != null
+    && add({ soort: 'rampen', titel: x.title, sub: x.place ?? '', lat: x.lat, lon: x.lon, index: i }));
+  d.cams.forEach((x, i) => (x.title.toLowerCase().includes(s) || x.place.toLowerCase().includes(s)) && add({ soort: 'webcams', titel: x.title, sub: x.place, lat: x.lat, lon: x.lon, index: i }));
+  return out;
+}

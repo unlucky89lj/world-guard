@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
+import { cluster, coordTekst, parseCoord, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -66,4 +66,20 @@ test('weer en coördinaten in het Nederlands', () => {
   assert.equal(weerWoord(95), 'Onweer');
   assert.equal(coordTekst(52.21, 6.19), '52,2°N · 6,2°O');
   assert.equal(coordTekst(-33.9, -70.6), '33,9°Z · 70,6°W');
+});
+
+test('coördinaten herkennen in het zoekvak', () => {
+  assert.deepEqual(parseCoord('52.1, 4.3'), [52.1, 4.3]);
+  assert.deepEqual(parseCoord('52,1 4,3'), [52.1, 4.3]);
+  assert.deepEqual(parseCoord('33.9S 70.6W'), [-33.9, -70.6]);
+  assert.equal(parseCoord('Amsterdam'), null);
+  assert.equal(parseCoord('95, 10'), null);
+});
+
+test('lokaal zoeken: vluchtnummer zonder spatie, schip op naamdeel, maximum', () => {
+  const planes = Array.from({ length: 20 }, (_, i) => ({ id: 'x', call: `KLM${i}`, country: 'NL', lat: 1, lon: 1, alt: null, kmh: null, hdg: null }));
+  const d = { planes, ships: [{ id: 1, name: 'ROTTERDAM EXPRESS', lat: 2, lon: 2, sog: 0, cog: 0, time: '' }], cams: [], rampen: [] };
+  assert.equal(zoekLokaal('kl m1', d).length, 8);
+  assert.equal(zoekLokaal('express', d)[0].soort, 'schepen');
+  assert.deepEqual(zoekLokaal('k', d), [], 'minimaal twee tekens');
 });
