@@ -12,7 +12,11 @@ async function planes(id?: string, secret?: string): Promise<Plane[]> {
   if (id && secret) {
     const t = await fetch(OPENSKY_TOKEN, { method: 'POST', signal: AbortSignal.timeout(10_000),
       body: new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret }) });
-    if (!t.ok) throw new Error(`Vliegtuigen: inloggen bij OpenSky mislukt (foutcode ${t.status}), controleer OPENSKY_CLIENT_ID en OPENSKY_CLIENT_SECRET in GitHub`);
+    if (!t.ok) {
+      // Keycloak legt in error/error_description uit waarom (geen geheimen in het antwoord)
+      const why = await t.json().then((j) => [j.error, j.error_description].filter(Boolean).join(': '), () => '');
+      throw new Error(`Vliegtuigen: inloggen bij OpenSky mislukt (foutcode ${t.status}${why ? ', OpenSky zegt: ' + why.slice(0, 120) : ''}), controleer OPENSKY_CLIENT_ID en OPENSKY_CLIENT_SECRET in GitHub`);
+    }
     headers.Authorization = `Bearer ${(await t.json()).access_token}`;
   }
   const r = await fetch('https://opensky-network.org/api/states/all', { headers, signal: AbortSignal.timeout(30_000) });
@@ -74,5 +78,6 @@ await Promise.all([
 ]);
 await mkdir('public/data', { recursive: true });
 await writeFile('public/data/live.json', JSON.stringify(body));
+console.log(`ID-lengte ${OPENSKY_CLIENT_ID?.length ?? 0}, geheim-lengte ${OPENSKY_CLIENT_SECRET?.length ?? 0}`);
 console.log(`${body.planes.length} vliegtuigen, ${body.ships.length} schepen, ${body.cams.length} webcams`);
 for (const e of body.errors) console.warn('  ' + e);
