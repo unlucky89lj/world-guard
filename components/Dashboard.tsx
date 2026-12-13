@@ -157,7 +157,7 @@ export default function Dashboard() {
           <div className="kpi src"><b>{data ? `${srcOk}/${data.sources.length}` : '…'}</b><span>bronnen bereikbaar</span></div>
         </section>
 
-        <WorldMap items={rampen} onSelect={setSelId} activeId={hoverId ?? selId} />
+        <WorldMap items={kind === 'alles' ? rampen : rampen.filter((i) => i.kind === kind)} onSelect={setSelId} activeId={hoverId ?? selId} />
 
         <nav className="tabs" aria-label="Secties">
           {TABS.map((t) => (
