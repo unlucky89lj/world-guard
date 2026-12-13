@@ -190,10 +190,27 @@ button { cursor: pointer; }
 .livepage { display: flex; flex-direction: column; height: 100dvh; }
 .livepage .top { padding-left: 24px; padding-right: 24px; }
 .livepage .top a.btn, .top a.btn { text-decoration: none; }
-.layers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--bar); }
-.layers .chip .num { margin-left: 8px; opacity: .75; }
-.layernotes { color: var(--muted); font-size: 14px; }
 .livewrap { position: relative; flex: 1; display: flex; min-height: 300px; }
+.kaartvak { position: relative; flex: 1; display: flex; min-width: 0; }
+/* Zijbalk met lagen */
+.lagen { width: 250px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--bar); border-left: 1px solid var(--line); overflow-y: auto; }
+.lagenkop { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--warn); }
+.lagenkop h2 { font: 600 18px var(--cond); color: var(--ink); margin: 0; flex: 1; }
+.lagenkop .sluit { display: none; }
+.lagen ul { list-style: none; margin: 0; padding: 6px 0; }
+.lagen li { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; }
+.lagen li + li { border-top: 1px solid var(--line); }
+.lagen li.uit .laagtekst, .lagen li.uit .laagicoon { opacity: .4; }
+.laagicoon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--panel-2); }
+.laagtekst { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.laagtekst b { font: 600 20px/1.1 var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
+.laagtekst small { color: var(--muted); font-size: 13px; }
+.laagtekst em { font-style: normal; color: var(--warn); font-size: 12px; line-height: 1.3; margin-top: 2px; }
+.oog { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.oog:hover { background: var(--panel-2); color: var(--ink); }
+.oog[aria-pressed="false"] { color: var(--muted); }
+.lagenstatus { margin: auto 0 0; padding: 12px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.lagenknop { display: none; }
 .livemap { flex: 1; min-height: 300px; background: var(--bg); }
 /* Keuze satelliet/kaart, linksboven onder de zoomknoppen */
 .achtergrond { position: absolute; z-index: 900; left: 10px; top: 86px; display: flex; padding: 3px; gap: 3px; border-radius: 10px; background: rgba(14, 16, 19, .85); border: 1px solid var(--line-2); }
@@ -233,13 +250,14 @@ button { cursor: pointer; }
 .livemap .leaflet-control-attribution a { color: var(--ink); }
 .livemap .leaflet-bar a { background: var(--panel-2); color: var(--ink); border-color: var(--line-2); }
 @media (max-width: 700px) {
-  .livepage .top, .layers { padding-left: 16px; padding-right: 16px; }
-  .layers { flex-wrap: nowrap; overflow-x: auto; }
-  .layers .chip { flex-shrink: 0; }
-  .layernotes { flex-shrink: 0; }
+  .livepage .top { padding-left: 16px; padding-right: 16px; }
   .livepage .top { flex-wrap: wrap; row-gap: 10px; }
   .zoek { order: 3; flex-basis: 100%; max-width: none; margin: 0; }
   .zoek .btn { width: auto; padding: 0 14px; }
+  .lagen { position: absolute; z-index: 1100; top: 0; right: 0; bottom: 0; width: min(280px, 85vw); transform: translateX(100%); transition: transform .2s ease; box-shadow: -10px 0 30px rgba(0, 0, 0, .5); }
+  .lagen.open { transform: none; }
+  .lagenkop .sluit { display: block; position: static; width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 26px; }
+  .lagenknop { display: flex; align-items: center; gap: 6px; position: absolute; z-index: 900; top: 10px; right: 10px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(14, 16, 19, .9); color: var(--ink); font: 600 14px var(--body); cursor: pointer; }
   .livemap.leaflet-container .leaflet-control-attribution { font-size: 9px; line-height: 1.3; }
   .detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 16px 16px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }

@@ -39,6 +39,20 @@ const ramp = (i: FeedItem): Detail => ({
 
 type Hit = [number, number, Detail];
 
+// Eenvoudige lijn-iconen (24×24), kleur via currentColor
+const PATHS: Record<string, string> = {
+  rampen: 'M12 3 2 20h20L12 3Zm0 6v5m0 3v.5',
+  vliegtuigen: 'M12 2v20m0-12-9 5v2l9-3 9 3v-2l-9-5Zm-3 11h6',
+  schepen: 'M4 15h16l-2 5H6l-2-5Zm2 0V9h12v6M12 9V4m-3 2h6',
+  webcams: 'M3 7h12v10H3zM15 11l6-3v8l-6-3',
+  lagen: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
+  oog: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  oogdicht: 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.8',
+};
+const Icon = ({ name }: { name: string }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
+);
+
 export default function LiveMap() {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
@@ -53,12 +67,13 @@ export default function LiveMap() {
   const [searchNote, setSearchNote] = useState('');
   const [now, setNow] = useState(() => Date.now());
   const [base, setBase] = useState<Base>('satelliet');
+  const [panel, setPanel] = useState(false); // lagenpaneel op de telefoon
   const setBaseRef = useRef<(b: Base) => void>(() => {});
 
   useEffect(() => {
     let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined;
     const tick = setInterval(() => setNow(Date.now()), 60_000);
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setSel(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setSel(null); setPanel(false); } };
     document.addEventListener('keydown', esc);
     (async () => {
       const L = (await import('leaflet')).default;
@@ -225,35 +240,52 @@ export default function LiveMap() {
         </form>
         <a className="btn" href={`${BASE}/`}>Dashboard</a>
       </header>
-      <div className="layers" role="group" aria-label="Kaartlagen">
-        {LAYERS.map((l) => (
-          <button key={l.id} className="chip" aria-pressed={on[l.id]} onClick={() => toggle(l.id)}>
-            <i className="dot" style={{ background: l.color }} />{l.label}
-            <span className="num">{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</span>
-          </button>
-        ))}
-        <span className="layernotes" role="status">
-          {stamp && <i className={`vers ${ageMin < FRESH_MIN ? 'ok' : 'oud'}`} aria-label={ageMin < FRESH_MIN ? 'Gegevens zijn vers' : 'Gegevens zijn ouder dan 20 minuten'} />}
-          {[searchNote, ...LAYERS.map((l) => on[l.id] && notes[l.id]), stamp && `Bijgewerkt ${ago(stamp, now)}`]
-            .filter(Boolean).map((t) => `${t}. `).join('')}
-        </span>
-      </div>
       <div className="livewrap">
-        <div ref={box} className="livemap" aria-label="Live wereldkaart met rampen, vliegtuigen, schepen en webcams" />
-        <div className="achtergrond" role="group" aria-label="Achtergrond">
-          {(['satelliet', 'kaart'] as const).map((b) => (
-            <button key={b} aria-pressed={base === b} onClick={() => chooseBase(b)}>{b === 'satelliet' ? 'Satelliet' : 'Kaart'}</button>
-          ))}
+        <div className="kaartvak">
+          <div ref={box} className="livemap" aria-label="Live wereldkaart met rampen, vliegtuigen, schepen en webcams" />
+          <div className="achtergrond" role="group" aria-label="Achtergrond">
+            {(['satelliet', 'kaart'] as const).map((b) => (
+              <button key={b} aria-pressed={base === b} onClick={() => chooseBase(b)}>{b === 'satelliet' ? 'Satelliet' : 'Kaart'}</button>
+            ))}
+          </div>
+          <button className="lagenknop" aria-expanded={panel} aria-controls="lagen" onClick={() => setPanel(true)}>
+            <Icon name="lagen" /> Lagen
+          </button>
+          {sel && (
+            <aside className="detail" aria-label="Details">
+              <button className="sluit" onClick={() => setSel(null)} aria-label="Sluiten">×</button>
+              <strong style={{ borderColor: sel.color }}>{sel.title}</strong>
+              {sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
+              {sel.lines.filter(Boolean).map((l) => <span key={l}>{l}</span>)}
+              {sel.link && <a href={sel.link[0]} target="_blank" rel="noopener noreferrer">{sel.link[1]}</a>}
+            </aside>
+          )}
         </div>
-        {sel && (
-          <aside className="detail" aria-label="Details">
-            <button className="sluit" onClick={() => setSel(null)} aria-label="Sluiten">×</button>
-            <strong style={{ borderColor: sel.color }}>{sel.title}</strong>
-            {sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
-            {sel.lines.filter(Boolean).map((l) => <span key={l}>{l}</span>)}
-            {sel.link && <a href={sel.link[0]} target="_blank" rel="noopener noreferrer">{sel.link[1]}</a>}
-          </aside>
-        )}
+        <aside id="lagen" className={`lagen${panel ? ' open' : ''}`} aria-label="Lagen en filters">
+          <div className="lagenkop">
+            <Icon name="lagen" /><h2>Lagen</h2>
+            <button className="sluit" onClick={() => setPanel(false)} aria-label="Lagen sluiten">×</button>
+          </div>
+          <ul>
+            {LAYERS.map((l) => (
+              <li key={l.id} className={on[l.id] ? '' : 'uit'}>
+                <span className="laagicoon" style={{ color: l.color }}><Icon name={l.id} /></span>
+                <span className="laagtekst">
+                  <b>{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</b>
+                  <small>{l.label.toLowerCase()}</small>
+                  {on[l.id] && notes[l.id] && <em>{notes[l.id]!.replace(/^[A-Za-z]+: /, '')}</em>}
+                </span>
+                <button className="oog" aria-pressed={on[l.id]} onClick={() => toggle(l.id)} aria-label={`${l.label} ${on[l.id] ? 'verbergen' : 'tonen'}`}>
+                  <Icon name={on[l.id] ? 'oog' : 'oogdicht'} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="lagenstatus" role="status">
+            {stamp && <i className={`vers ${ageMin < FRESH_MIN ? 'ok' : 'oud'}`} aria-hidden="true" />}
+            {[searchNote, stamp && `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}`].filter(Boolean).join('. ')}
+          </p>
+        </aside>
       </div>
     </div>
   );
