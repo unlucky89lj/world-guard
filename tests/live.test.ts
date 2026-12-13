@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAis, parseOpenSky, parseWindy } from '../lib/live.ts';
+import { cluster, nightPolygon, parseAis, parseOpenSky, parseWindy, subsolar } from '../lib/live.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -30,4 +30,24 @@ test('OpenSky: vliegtuigen aan de grond en zonder positie vallen weg', () => {
   assert.equal(planes.length, 1);
   assert.equal(planes[0].call, 'KLM1234');
   assert.equal(planes[0].kmh, 828);
+});
+
+test('zon: midzomer 12:00 UTC staat boven de Kreeftskeerkring bij Greenwich', () => {
+  const s = subsolar(new Date(Date.UTC(2026, 5, 21, 12)));
+  assert.ok(Math.abs(s.lat - 23.44) < 0.5, `lat ${s.lat}`);
+  assert.ok(Math.abs(s.lon) < 1, `lon ${s.lon}`);
+  assert.ok(Math.abs(subsolar(new Date(Date.UTC(2026, 5, 21, 0))).lon) > 179, 'middernacht UTC: zon boven de datumgrens');
+});
+
+test('nacht: in juni is de zuidpool donker, bij middag UTC is Greenwich licht', () => {
+  const poly = nightPolygon(new Date(Date.UTC(2026, 5, 21, 12)));
+  assert.equal(poly.at(-1)![0], -90);
+  const atGreenwich = poly.find(([, lon]) => lon === 0)!;
+  assert.ok(atGreenwich[0] < -60, `grens bij Greenwich op ${atGreenwich[0]}`);
+});
+
+test('cluster: punten in hetzelfde vakje worden één bolletje met het aantal', () => {
+  const c = cluster([{ lat: 52.1, lon: 4.1 }, { lat: 52.9, lon: 4.9 }, { lat: -10, lon: 100 }], 5);
+  assert.equal(c.length, 2);
+  assert.equal(c.find((x) => x.n === 2)!.lat, 52.5);
 });

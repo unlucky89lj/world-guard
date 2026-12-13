@@ -192,21 +192,48 @@ button { cursor: pointer; }
 .layers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--bar); }
 .layers .chip .num { margin-left: 8px; opacity: .75; }
 .layernotes { color: var(--muted); font-size: 14px; }
+.livewrap { position: relative; flex: 1; display: flex; min-height: 300px; }
 .livemap { flex: 1; min-height: 300px; background: var(--bg); }
+/* Zoekbalk */
+.zoek { display: flex; gap: 8px; flex: 1; max-width: 420px; margin: 0 16px 0 auto; }
+.zoek input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); font: 15px var(--body); }
+.zoek input::placeholder { color: var(--muted); }
+.zoek input:focus-visible { outline: 2px solid var(--warn); outline-offset: 1px; }
+/* Versheidslampje */
+.vers { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.vers.ok { background: #4ADE80; box-shadow: 0 0 8px #4ADE80; }
+.vers.oud { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+/* Bolletjes met aantal bij uitzoomen */
+.leaflet-marker-icon.bundel { display: grid; place-items: center; border-radius: 50%; font: 600 12px/1 var(--body); color: #08090B; cursor: pointer; }
+.bundel-vliegtuigen { background: rgba(232, 180, 138, .9); box-shadow: 0 0 0 4px rgba(232, 180, 138, .25); }
+.bundel-schepen { background: rgba(95, 212, 228, .9); box-shadow: 0 0 0 4px rgba(95, 212, 228, .25); }
+/* Pulserende ring om kritieke rampen */
+.puls i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c); animation: puls 2.2s ease-out infinite; }
+@keyframes puls { from { transform: scale(.25); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .puls i { animation: none; transform: scale(.55); opacity: .7; } }
+/* Detailpaneel: rechts op desktop, onderin op de telefoon */
+.detail { position: absolute; z-index: 1000; top: 12px; right: 12px; width: 320px; max-height: calc(100% - 24px); overflow: auto;
+  display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 12px;
+  background: var(--panel-2); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); color: var(--ink-2); }
+.detail strong { font: 600 20px/1.2 var(--cond); color: var(--ink); padding-left: 10px; border-left: 4px solid; margin-right: 36px; }
+.detail img { width: 100%; height: auto; border-radius: 8px; background: var(--panel); margin: 4px 0; }
+.detail a { color: var(--ink); margin-top: 4px; }
+.detail .sluit { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font-size: 24px; cursor: pointer; }
+.detail .sluit:hover { color: var(--ink); background: var(--panel); }
 /* .livemap ervoor: wint van leaflet.css, dat later laadt */
 .livemap.leaflet-container { font: 14px/1.4 var(--body); background: var(--bg); }
 .livemap .leaflet-popup-content-wrapper, .livemap .leaflet-popup-tip { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); }
 .livemap a.leaflet-popup-close-button { color: var(--muted); }
 .livemap.leaflet-container .leaflet-control-attribution { background: rgba(8, 9, 11, .8); color: var(--muted); }
-.livemap .leaflet-control-attribution a, .livemap .pop a { color: var(--ink); }
+.livemap .leaflet-control-attribution a { color: var(--ink); }
 .livemap .leaflet-bar a { background: var(--panel-2); color: var(--ink); border-color: var(--line-2); }
-.pop { display: flex; flex-direction: column; gap: 4px; max-width: 240px; }
-.pop strong { font: 600 17px/1.2 var(--cond); }
-.pop img { width: 100%; height: auto; border-radius: 6px; background: var(--panel); }
-.pop span { color: var(--ink-2); }
 @media (max-width: 700px) {
   .livepage .top, .layers { padding-left: 16px; padding-right: 16px; }
   .layers { flex-wrap: nowrap; overflow-x: auto; }
   .layers .chip { flex-shrink: 0; }
   .layernotes { flex-shrink: 0; }
+  .livepage .top { flex-wrap: wrap; row-gap: 10px; }
+  .zoek { order: 3; flex-basis: 100%; max-width: none; margin: 0; }
+  .zoek .btn { width: auto; padding: 0 14px; }
+  .detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 16px 16px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }
