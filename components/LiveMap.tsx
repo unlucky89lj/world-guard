@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, zoekLokaal, type Treffer, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, type Kabel, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
@@ -11,12 +11,14 @@ import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/for
 type Base = 'satelliet' | 'kaart';
 const BASE_KEY = 'wg-achtergrond';
 const savedBase = (): Base => { try { return localStorage.getItem(BASE_KEY) === 'kaart' ? 'kaart' : 'satelliet'; } catch { return 'satelliet'; } };
-type LayerId = 'rampen' | 'vliegtuigen' | 'schepen' | 'webcams';
+type LayerId = 'rampen' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken';
 const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'rampen', label: 'Rampen', color: '#FF3B2F' },
   { id: 'vliegtuigen', label: 'Vliegtuigen', color: '#E8B48A' },
   { id: 'schepen', label: 'Schepen', color: '#5FD4E4' },
   { id: 'webcams', label: 'Webcams', color: '#9AE66E' },
+  { id: 'kabels', label: 'Zeekabels', color: '#8B9DFF' },
+  { id: 'windparken', label: 'Windparken', color: '#FFD166' },
 ];
 const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<LayerId, string>;
 const SEV_R = { k: 9, w: 7, o: 4 } as const;
@@ -50,6 +52,18 @@ const cam = (c: Cam): Detail => ({
   title: c.title, soort: 'Webcam · Windy', icon: 'webcams', color: COLOR.webcams, lat: c.lat, lon: c.lon, sub: c.place,
   vakjes: [], img: c.img || undefined, link: [c.url, 'Bekijk live op Windy'],
 });
+const kabel = (k: Kabel, lat: number, lon: number): Detail => ({
+  title: k.naam, soort: `Zeekabel · ${k.soort}`, icon: 'kabels', color: COLOR.kabels, lat, lon, sub: k.beheerder || undefined,
+  vakjes: [['Soort', k.soort === 'stroom' ? 'Stroomkabel' : 'Internetkabel'], ['Beheerder', k.beheerder || '—']],
+  link: [`https://www.openstreetmap.org/#map=8/${lat.toFixed(3)}/${lon.toFixed(3)}`, 'Bekijk op OpenStreetMap'],
+});
+const STATUS_NL: Record<string, string> = { production: 'In bedrijf', construction: 'In aanbouw', approved: 'Goedgekeurd', planned: 'Gepland', 'concept/early planning': 'Gepland', dismantled: 'Ontmanteld' };
+const windpark = (w: Windpark): Detail => ({
+  title: w.naam, soort: `Windpark op zee · ${STATUS_NL[w.status.toLowerCase()] ?? (w.status || 'onbekend')}`, icon: 'windparken', color: COLOR.windparken, lat: w.lat, lon: w.lon, sub: w.land || undefined,
+  vakjes: [['Turbines', w.turbines !== null ? nl(w.turbines) : '—'], ['Vermogen', w.mw !== null ? `${nl(w.mw)} MW` : '—'], ['Status', STATUS_NL[w.status.toLowerCase()] ?? (w.status || '—')], ['Land', w.land || '—']],
+  balken: w.mw !== null ? [['Vermogen', w.mw, 1500, `${nl(w.mw)} MW (grootste parken ~1.500 MW)`]] : undefined,
+  link: [`https://www.openstreetmap.org/#map=11/${w.lat}/${w.lon}`, 'Bekijk op OpenStreetMap'],
+});
 const SEV_NUM = { k: 3, w: 2, o: 1 } as const;
 const ramp = (i: FeedItem): Detail => ({
   title: headline(i), soort: `${kindLabel(i.kind)} · ${SEV_LABEL[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!, sub: i.place ?? undefined,
@@ -66,6 +80,8 @@ const PATHS: Record<string, string> = {
   vliegtuigen: 'M12 2v20m0-12-9 5v2l9-3 9 3v-2l-9-5Zm-3 11h6',
   schepen: 'M4 15h16l-2 5H6l-2-5Zm2 0V9h12v6M12 9V4m-3 2h6',
   webcams: 'M3 7h12v10H3zM15 11l6-3v8l-6-3',
+  kabels: 'M3 17c4 0 4-10 9-10s5 10 9 10M3 17h2m14 0h2',
+  windparken: 'M12 12v10m0-10-6-6m6 6 8-3m-8 3-1 8M12 12a1.5 1.5 0 1 0 0-.01',
   lagen: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
   punt: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Zm0-9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   wereld: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18',
@@ -83,7 +99,7 @@ export default function LiveMap() {
   const map = useRef<LMap | null>(null);
   const groups = useRef<Partial<Record<LayerId, LayerGroup>>>({});
   const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[] }>({ planes: [], ships: [], cams: [], rampen: [] });
-  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true });
+  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
@@ -129,7 +145,7 @@ export default function LiveMap() {
       };
       bases[base].addTo(m);
       setBaseRef.current = (b: Base) => { for (const l of Object.values(bases)) l.remove(); bases[b].addTo(m); };
-      m.attributionControl.addAttribution('Vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
+      m.attributionControl.addAttribution('Windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
       let raf = 0; // wereldbol draait mee, maximaal één keer per beeldje
       m.on('move', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const c = m.getCenter().wrap(); setCenter({ lat: c.lat, lon: c.lng }); }); });
@@ -143,6 +159,7 @@ export default function LiveMap() {
       drawNight();
       nightTimer = setInterval(drawNight, 60_000);
 
+      m.createPane('lijnen').style.zIndex = '380'; // kabels en windparken onder de stippen
       for (const l of LAYERS) groups.current[l.id] = L.layerGroup().addTo(m);
       const g = groups.current as Record<LayerId, LayerGroup>;
       const note = (id: LayerId, t: string) => setNotes((n) => ({ ...n, [id]: t }));
@@ -205,6 +222,20 @@ export default function LiveMap() {
         }
         setCount((c) => ({ ...c, rampen: pins.length }));
       }).catch(() => note('rampen', 'Rampen konden niet worden geladen'));
+
+      // Zeekabels en windparken: één keer per week ververst door GitHub Actions
+      fetch(`${BASE}/data/vast.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<VastData>).then((d) => {
+        for (const k of d.kabels) L.polyline(k.lijn, { pane: 'lijnen', color: COLOR.kabels, weight: 1.6, opacity: 0.75, dashArray: k.soort === 'stroom' ? '6 4' : undefined })
+          .on('click', (e) => { L.DomEvent.stopPropagation(e); setSel(kabel(k, e.latlng.lat, e.latlng.lng)); }).addTo(g.kabels);
+        for (const w of d.windparken) {
+          const layer = w.vlak
+            ? L.polygon(w.vlak, { pane: 'lijnen', color: COLOR.windparken, weight: 1.5, fillColor: COLOR.windparken, fillOpacity: 0.15 })
+            : L.circleMarker([w.lat, w.lon], { pane: 'lijnen', radius: 4, color: COLOR.windparken, weight: 1, fillColor: COLOR.windparken, fillOpacity: 0.6 });
+          layer.on('click', (e) => { L.DomEvent.stopPropagation(e); setSel(windpark(w)); }).addTo(g.windparken);
+        }
+        setCount((n) => ({ ...n, kabels: d.kabels.length, windparken: d.windparken.length }));
+        for (const e of d.errors) note(e.startsWith('Windparken') ? 'windparken' : 'kabels', e);
+      }).catch(() => { note('kabels', 'Nog geen gegevens'); note('windparken', 'Nog geen gegevens'); });
 
       // Vliegtuigen, schepen en webcams: momentopname van GitHub Actions (elke ~10 min)
       fetch(`${BASE}/data/live.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<LiveData>).then((d) => {

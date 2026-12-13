@@ -6,6 +6,7 @@
   "scripts": {
     "fetch": "node --experimental-strip-types scripts/fetch-feeds.ts",
     "fetch:live": "node --experimental-strip-types scripts/fetch-live.ts",
+    "fetch:vast": "node --experimental-strip-types scripts/fetch-vast.ts",
     "dev": "next dev",
     "build": "next build",
     "test": "node --test --experimental-strip-types tests/*.test.ts"
