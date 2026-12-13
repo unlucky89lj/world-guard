@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
 import { cluster, nightPolygon, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import { ago, BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 
 type Base = 'satelliet' | 'kaart';
@@ -68,6 +69,8 @@ export default function LiveMap() {
   const [now, setNow] = useState(() => Date.now());
   const [base, setBase] = useState<Base>('satelliet');
   const [panel, setPanel] = useState(false); // lagenpaneel op de telefoon
+  const [center, setCenter] = useState({ lat: 30, lon: 10 });
+  const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
   const setBaseRef = useRef<(b: Base) => void>(() => {});
 
   useEffect(() => {
@@ -101,6 +104,8 @@ export default function LiveMap() {
       setBaseRef.current = (b: Base) => { for (const l of Object.values(bases)) l.remove(); bases[b].addTo(m); };
       m.attributionControl.addAttribution('Vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
+      let raf = 0; // wereldbol draait mee, maximaal één keer per beeldje
+      m.on('move', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const c = m.getCenter().wrap(); setCenter({ lat: c.lat, lon: c.lng }); }); });
 
       // Dag- en nachtgrens, elke minuut bijgewerkt; onder de stippen
       m.createPane('nacht').style.zIndex = '350';
@@ -181,6 +186,12 @@ export default function LiveMap() {
         for (const c of d.cams) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
         setCount((n) => ({ ...n, vliegtuigen: d.planes?.length ?? 0, schepen: d.ships.length, webcams: d.cams.length }));
         setStamp(d.generatedAt);
+        const step = Math.max(1, Math.ceil((d.planes?.length ?? 0) / 4000)); // genoeg punten voor de wereldbol, niet meer
+        setGlobePts([
+          ...(d.planes ?? []).filter((_, i) => i % step === 0).map((p): GlobePoint => [p.lat, p.lon, COLOR.vliegtuigen]),
+          ...d.ships.map((x): GlobePoint => [x.lat, x.lon, COLOR.schepen]),
+          ...d.cams.map((x): GlobePoint => [x.lat, x.lon, COLOR.webcams]),
+        ]);
         for (const e of d.errors) note(e.startsWith('Webcams') ? 'webcams' : e.startsWith('Vliegtuigen') ? 'vliegtuigen' : 'schepen', e);
       }).catch(() => { for (const id of ['vliegtuigen', 'schepen', 'webcams'] as const) note(id, 'Nog geen gegevens'); });
     })();
@@ -248,6 +259,7 @@ export default function LiveMap() {
               <button key={b} aria-pressed={base === b} onClick={() => chooseBase(b)}>{b === 'satelliet' ? 'Satelliet' : 'Kaart'}</button>
             ))}
           </div>
+          <MiniGlobe lat={center.lat} lon={center.lon} points={globePts} onPick={(la, lo) => map.current?.panTo([la, lo])} />
           <button className="lagenknop" aria-expanded={panel} aria-controls="lagen" onClick={() => setPanel(true)}>
             <Icon name="lagen" /> Lagen
           </button>
