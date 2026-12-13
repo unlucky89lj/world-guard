@@ -51,6 +51,22 @@ jobs:
         with:
           path: public/data/vast.json
           key: vast-${{ steps.week.outputs.w }}
+      # Baangegevens van satellieten: één keer per dag
+      - id: dag
+        run: echo "d=$(date +%F)" >> "$GITHUB_OUTPUT"
+      - id: sat-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: public/data/sat.json
+          key: sat-${{ steps.dag.outputs.d }}
+      - id: sat
+        if: steps.sat-cache.outputs.cache-hit != 'true'
+        run: npm run fetch:sat
+      - if: steps.sat.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: public/data/sat.json
+          key: sat-${{ steps.dag.outputs.d }}
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}

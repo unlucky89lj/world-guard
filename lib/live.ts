@@ -201,3 +201,41 @@ export function parseWindparken(json: any): Windpark[] {
   }
   return out;
 }
+
+// Satellieten: baangegevens van CelesTrak, positie wordt in de browser uitgerekend
+/** [naam, NORAD-nummer, epoch (ms), helling°, klimmende knoop°, excentriciteit, perigeumargument°, middelbare anomalie°, omlopen per dag] */
+export type SatEl = [string, number, number, number, number, number, number, number, number];
+export interface SatData { sats: SatEl[]; errors: string[]; generatedAt: string }
+
+/** Antwoord van celestrak.org gp.php?FORMAT=json. */
+export function parseSats(json: any): SatEl[] {
+  const out: SatEl[] = [];
+  for (const s of Array.isArray(json) ? json : []) {
+    const epoch = Date.parse(`${s?.EPOCH}Z`);
+    const v = [s?.INCLINATION, s?.RA_OF_ASC_NODE, s?.ECCENTRICITY, s?.ARG_OF_PERICENTER, s?.MEAN_ANOMALY, s?.MEAN_MOTION].map(Number);
+    if (!Number.isFinite(epoch) || v.some((x) => !Number.isFinite(x)) || v[5] <= 0 || v[2] >= 1 || !Number.isInteger(s.NORAD_CAT_ID)) continue;
+    out.push([txt(s.OBJECT_NAME, 40) || `Satelliet ${s.NORAD_CAT_ID}`, s.NORAD_CAT_ID, epoch, ...v.map((x) => Math.round(x * 1e5) / 1e5)] as SatEl);
+  }
+  return out;
+}
+
+const MU = 398600.4418, RE = 6378.137, J2 = 1.08263e-3, RAD = Math.PI / 180;
+
+/** Positie van een satelliet op tijdstip t (ms).
+ *  shortcut: Kepler-baan met alleen de J2-verschuiving, geen SGP4 (geen luchtweerstand); met baangegevens van hooguit een paar dagen oud zit dit er tientallen km naast, genoeg voor een wereldkaart. Voor precieze posities: satellite.js. */
+export function satPos(s: SatEl, t: number): { lat: number; lon: number; alt: number; kmh: number } {
+  const [, , epoch, incl, raan0, e, argp0, m0, revs] = s;
+  const n = (revs * 2 * Math.PI) / 86400, a = Math.cbrt(MU / (n * n)), i = incl * RAD, dt = (t - epoch) / 1000;
+  const k = 1.5 * J2 * (RE / (a * (1 - e * e))) ** 2 * n;
+  const raan = raan0 * RAD - k * Math.cos(i) * dt, argp = argp0 * RAD + (k / 2) * (5 * Math.cos(i) ** 2 - 1) * dt;
+  const M = m0 * RAD + n * dt;
+  let E = M;
+  for (let j = 0; j < 6; j++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)), r = a * (1 - e * Math.cos(E)), u = argp + nu;
+  const x = r * (Math.cos(raan) * Math.cos(u) - Math.sin(raan) * Math.sin(u) * Math.cos(i));
+  const y = r * (Math.sin(raan) * Math.cos(u) + Math.cos(raan) * Math.sin(u) * Math.cos(i));
+  const z = r * Math.sin(u) * Math.sin(i);
+  const gmst = (280.46061837 + 360.98564736629 * (t / 864e5 + 2440587.5 - 2451545)) * RAD; // draaiing van de aarde
+  const lon = ((((Math.atan2(y, x) - gmst) / RAD) % 360) + 540) % 360 - 180;
+  return { lat: Math.atan2(z, Math.hypot(x, y)) / RAD, lon, alt: r - RE, kmh: Math.sqrt(MU * (2 / r - 1 / a)) * 3600 };
+}

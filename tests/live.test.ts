@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -104,4 +104,14 @@ test('windparken: vlak geeft middelpunt, punt blijft punt, cijfers als getal', (
   assert.ok(Math.abs(w[0].lat - 51.68) < 0.01);
   assert.equal(w[1].vlak, null);
   assert.equal(w[1].turbines, null);
+});
+
+test('satellieten: geostationair blijft boven dezelfde plek op ~35.786 km; ISS-achtige baan klopt', () => {
+  const t0 = Date.UTC(2026, 11, 13, 12);
+  const [geo] = parseSats([{ OBJECT_NAME: 'GEO', NORAD_CAT_ID: 1, EPOCH: '2026-12-13T12:00:00.000000', MEAN_MOTION: 1.00273791, ECCENTRICITY: 0, INCLINATION: 0, RA_OF_ASC_NODE: 0, ARG_OF_PERICENTER: 0, MEAN_ANOMALY: 0 }, { OBJECT_NAME: 'kapot' }]);
+  const a = satPos(geo, t0), b = satPos(geo, t0 + 6 * 3600e3);
+  assert.ok(Math.abs(a.alt - 35786) < 20, `hoogte ${a.alt}`);
+  assert.ok(Math.abs(a.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.5, `lon ${a.lon} → ${b.lon}`);
+  const iss = satPos(['ISS', 25544, t0, 51.64, 100, 0.0005, 50, 10, 15.5], t0 + 3600e3);
+  assert.ok(iss.alt > 380 && iss.alt < 440 && Math.abs(iss.lat) <= 51.7 && Math.abs(iss.kmh - 27600) < 300, JSON.stringify(iss));
 });
