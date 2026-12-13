@@ -8,9 +8,11 @@ import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
-type Base = 'satelliet' | 'kaart';
+type Base = 'gloed' | 'satelliet' | 'kaart';
+const BASES: { id: Base; label: string }[] = [{ id: 'gloed', label: 'Gloed' }, { id: 'satelliet', label: 'Satelliet' }, { id: 'kaart', label: 'Kaart' }];
+const GLOED_MAX = 7; // verder ingezoomd heeft de gloedkaart geen detail meer: dan satelliet
 const BASE_KEY = 'wg-achtergrond';
-const savedBase = (): Base => { try { return localStorage.getItem(BASE_KEY) === 'kaart' ? 'kaart' : 'satelliet'; } catch { return 'satelliet'; } };
+const savedBase = (): Base => { try { const b = localStorage.getItem(BASE_KEY); return BASES.some((x) => x.id === b) ? (b as Base) : 'satelliet'; } catch { return 'satelliet'; } };
 type LayerId = 'rampen' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken' | 'satellieten';
 const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'rampen', label: 'Rampen', color: '#FF3B2F' },
@@ -139,7 +141,7 @@ export default function LiveMap() {
       map.current = m;
       // Twee achtergronden: satelliet (EOX Sentinel-2, gratis niet-commercieel met bronvermelding) en kaart (OSM, donker gemaakt)
       const eox = 'https://tiles.maps.eox.at/wmts/1.0.0';
-      const bases: Record<Base, Layer> = {
+      const bases: Record<Exclude<Base, 'gloed'>, Layer> = {
         satelliet: L.layerGroup([
           L.tileLayer(`${eox}/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg`, {
             maxZoom: 19, maxNativeZoom: 14, className: 'tegels-satelliet',
@@ -152,8 +154,34 @@ export default function LiveMap() {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers',
         }),
       };
-      bases[base].addTo(m);
-      setBaseRef.current = (b: Base) => { for (const l of Object.values(bases)) l.remove(); bases[b].addTo(m); };
+      m.createPane('nacht').style.zIndex = '350'; // nachtschaduw, en bij Gloed ook het land
+      // Gloed: landen als vlakken (Natural Earth) met een oranje gloed; ver ingezoomd neemt de satelliet het over
+      const namen = L.tileLayer(`${eox}/overlay_bright_3857/default/g/{z}/{y}/{x}.png`, { minZoom: 4, maxZoom: 19, maxNativeZoom: 16, opacity: 0.85, attribution: 'Landsgrenzen: <a href="https://www.naturalearthdata.com">Natural Earth</a>, namen &copy; OpenStreetMap-bijdragers, weergave &copy; EOX' });
+      const land = L.layerGroup();
+      let landState: 'leeg' | 'laden' | 'klaar' = 'leeg', cur: Base = base, shown = '';
+      const showBase = (b: Base) => {
+        cur = b;
+        const want = b === 'gloed' ? (m.getZoom() > GLOED_MAX ? 'satelliet' : 'gloed') : b;
+        if (want === shown) return;
+        shown = want;
+        for (const l of [...Object.values(bases), land, namen]) l.remove();
+        if (want !== 'gloed') { bases[want].addTo(m); return; }
+        land.addTo(m); namen.addTo(m);
+        if (landState !== 'leeg') return;
+        landState = 'laden';
+        fetch(`${BASE}/kaart/landen.json`).then((r) => r.json() as Promise<[number, number][][][]>).then((landen) => {
+          // één vlak met alle landen: één tekenopdracht in plaats van 226
+          const vlak = landen.flat().map((ring) => [ring]);
+          // Gloed als twee brede, doorzichtige randen: een CSS-vervaging over het hele canvas kostte te veel bij het slepen
+          // In de laag van de nachtschaduw (scheelt een extra canvas), eronder: bringToBack
+          L.polygon(vlak, { pane: 'nacht', interactive: false, color: '#FF8A3D', weight: 0.8, fillColor: '#141C28', fillOpacity: 1 }).addTo(land).bringToBack();
+          for (const [weight, opacity] of [[5, 0.2], [9, 0.1]]) L.polygon(vlak, { pane: 'nacht', interactive: false, fill: false, color: '#FF6A1A', weight, opacity }).addTo(land).bringToBack();
+          landState = 'klaar';
+        }).catch(() => { landState = 'leeg'; setBase('satelliet'); showBase('satelliet'); }); // zonder landen geen kaart: terug naar satelliet
+      };
+      showBase(base);
+      m.on('zoomend', () => { if (cur === 'gloed') showBase('gloed'); });
+      setBaseRef.current = showBase;
       m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
       // Wereldbol draait mee, hooguit 8 keer per seconde: elke update tekent de hele pagina opnieuw
@@ -167,7 +195,6 @@ export default function LiveMap() {
       m.on('move moveend', center);
 
       // Dag- en nachtgrens, elke minuut bijgewerkt; onder de stippen
-      m.createPane('nacht').style.zIndex = '350';
       const drawNight = () => {
         night?.remove();
         night = L.polygon(nightPolygon(new Date()), { pane: 'nacht', interactive: false, stroke: false, fillColor: '#000', fillOpacity: 0.35 }).addTo(m);
@@ -220,9 +247,8 @@ export default function LiveMap() {
         for (const [id, items] of [['vliegtuigen', planes], ['schepen', ships]] as const) {
           g[id].clearLayers();
           if (z < DETAIL_ZOOM) {
-            for (const c of cluster<Plane | Ship>(items, 360 / 2 ** (z + 2))) {
-              bundel(id, c, z).addTo(g[id]);
-            }
+            const b = m.getBounds().pad(0.3); // alleen wat in beeld is: bij zoom 5 scheelt dat 1500 bolletjes
+            for (const c of cluster<Plane | Ship>(items, 360 / 2 ** (z + 2))) if (b.contains([c.lat, c.lon])) bundel(id, c, z).addTo(g[id]);
           } else if (id === 'vliegtuigen') {
             const b = m.getBounds().pad(0.3); // alleen wat in beeld is: scheelt duizenden pijltjes
             for (const p of planes) if (b.contains([p.lat, p.lon])) new (Arrow as any)([p.lat, p.lon], { radius: 4, hdg: p.hdg, color: COLOR.vliegtuigen, weight: 1, fillColor: COLOR.vliegtuigen, fillOpacity: 0.9 })
@@ -232,7 +258,7 @@ export default function LiveMap() {
           }
         }
       };
-      m.on('moveend', () => drawDense(m.getZoom() >= DETAIL_ZOOM)); // ingezoomd: na elke verschuiving opnieuw (moveend volgt ook op zoomen)
+      m.on('moveend', () => drawDense(true)); // alleen wat in beeld is wordt getekend, dus na elke verschuiving opnieuw (moveend volgt ook op zoomen)
 
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
       fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
@@ -385,7 +411,7 @@ export default function LiveMap() {
   const icoon = useCallback((soort: string) => <span style={{ color: COLOR[soort as LayerId] ?? 'var(--ink-2)' }}><Icon name={soort} /></span>, []);
   const acties = useMemo<Actie[]>(() => [
     ...LAYERS.map((l) => ({ id: `laag-${l.id}`, label: `${l.label} ${on[l.id] ? 'verbergen' : 'tonen'}`, icon: icoon(l.id), doe: () => toggle(l.id) })),
-    { id: 'achtergrond', label: base === 'satelliet' ? 'Wissel naar kaart' : 'Wissel naar satelliet', icon: icoon('lagen'), doe: () => chooseBase(base === 'satelliet' ? 'kaart' : 'satelliet') },
+    ...BASES.filter((b) => b.id !== base).map((b) => ({ id: `achtergrond-${b.id}`, label: `Achtergrond: ${b.label}`, icon: icoon('lagen'), doe: () => chooseBase(b.id) })),
     { id: 'wereld', label: 'Hele wereld tonen', icon: icoon('wereld'), doe: () => map.current?.setView([30, 10], 3) },
     { id: 'locatie', label: 'Ga naar mijn locatie', icon: icoon('locatie'), doe: () => navigator.geolocation?.getCurrentPosition((p) => gaNaar(p.coords.latitude, p.coords.longitude)) },
   ], [on, base, icoon, gaNaar]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -405,8 +431,8 @@ export default function LiveMap() {
         <div className="kaartvak">
           <div ref={box} className="livemap" aria-label="Live wereldkaart met rampen, vliegtuigen, schepen en webcams" />
           <div className="achtergrond" role="group" aria-label="Achtergrond">
-            {(['satelliet', 'kaart'] as const).map((b) => (
-              <button key={b} aria-pressed={base === b} onClick={() => chooseBase(b)}>{b === 'satelliet' ? 'Satelliet' : 'Kaart'}</button>
+            {BASES.map((b) => (
+              <button key={b.id} aria-pressed={base === b.id} onClick={() => chooseBase(b.id)}>{b.label}</button>
             ))}
           </div>
           <MiniGlobe lat={center.lat} lon={center.lon} points={globePts} onPick={(la, lo) => map.current?.panTo([la, lo])} />
@@ -471,7 +497,7 @@ export default function LiveMap() {
           </p>
         </aside>
       </div>
-      <Zoekvenster open={zoekOpen} onClose={sluitZoek} zoek={zoek} kiesTreffer={kiesTreffer} gaNaar={gaNaar} zoekPlaats={zoekPlaats} acties={acties} icoon={icoon} />
+      {zoekOpen && <Zoekvenster onClose={sluitZoek} zoek={zoek} kiesTreffer={kiesTreffer} gaNaar={gaNaar} zoekPlaats={zoekPlaats} acties={acties} icoon={icoon} />}
     </div>
   );
 }

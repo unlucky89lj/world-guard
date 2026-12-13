@@ -5,7 +5,6 @@ import { parseCoord, type Treffer } from '../lib/live.ts';
 export interface Actie { id: string; label: string; icon: ReactNode; doe: () => void }
 
 interface Props {
-  open: boolean;
   onClose: () => void;
   zoek: (q: string) => Treffer[];
   kiesTreffer: (t: Treffer) => void;
@@ -18,13 +17,13 @@ interface Props {
 type Regel = { key: string; icon: ReactNode; titel: string; sub?: string; doe: () => void | Promise<void> };
 
 /** Zoekvenster (⌘K / Ctrl+K): resultaten terwijl je typt, coördinaten, plaatsen en snelkoppelingen. */
-export default function Zoekvenster({ open, onClose, zoek, kiesTreffer, gaNaar, zoekPlaats, acties, icoon }: Props) {
+/** Wordt alleen getoond terwijl het open is: elke keer openen begint dus met een leeg zoekvak. */
+export default function Zoekvenster({ onClose, zoek, kiesTreffer, gaNaar, zoekPlaats, acties, icoon }: Props) {
   const [q, setQ] = useState('');
   const [actief, setActief] = useState(0);
   const [melding, setMelding] = useState('');
   const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { if (open) { setQ(''); setMelding(''); setActief(0); } }, [open]);
 
   const regels = useMemo<Regel[]>(() => {
     const t = q.trim();
@@ -42,7 +41,6 @@ export default function Zoekvenster({ open, onClose, zoek, kiesTreffer, gaNaar, 
 
   useEffect(() => setActief(0), [q]);
 
-  if (!open) return null;
   const toets = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setActief((a) => Math.min(a + 1, regels.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActief((a) => Math.max(a - 1, 0)); }
