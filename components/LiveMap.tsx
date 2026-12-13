@@ -156,7 +156,19 @@ export default function LiveMap() {
       };
       m.createPane('nacht').style.zIndex = '350'; // nachtschaduw, en bij Gloed ook het land
       // Gloed: landen als vlakken (Natural Earth) met een oranje gloed; ver ingezoomd neemt de satelliet het over
-      const namen = L.tileLayer(`${eox}/overlay_bright_3857/default/g/{z}/{y}/{x}.png`, { minZoom: 4, maxZoom: 19, maxNativeZoom: 16, opacity: 0.85, attribution: 'Landsgrenzen: <a href="https://www.naturalearthdata.com">Natural Earth</a>, namen &copy; OpenStreetMap-bijdragers, weergave &copy; EOX' });
+      // Eigen landnamen in het Nederlands: de namen van de satellietkaart zijn donker en vielen hier weg
+      const namen = L.layerGroup([], { attribution: 'Landsgrenzen: <a href="https://www.naturalearthdata.com">Natural Earth</a>' });
+      let landnamen: [string, number, number, number][] = [];
+      const toonNamen = () => {
+        namen.clearLayers();
+        const z = m.getZoom();
+        for (const [naam, lat, lon, vanaf] of landnamen) {
+          if (vanaf > z) continue;
+          const el = document.createElement('span');
+          el.textContent = naam;
+          L.marker([lat, lon], { pane: 'nacht', interactive: false, keyboard: false, icon: L.divIcon({ className: 'landnaam', html: el, iconSize: [0, 0] }) }).addTo(namen);
+        }
+      };
       const land = L.layerGroup();
       let landState: 'leeg' | 'laden' | 'klaar' = 'leeg', cur: Base = base, shown = '';
       const showBase = (b: Base) => {
@@ -177,10 +189,12 @@ export default function LiveMap() {
           L.polygon(vlak, { pane: 'nacht', interactive: false, color: '#FF8A3D', weight: 0.8, fillColor: '#141C28', fillOpacity: 1 }).addTo(land).bringToBack();
           for (const [weight, opacity] of [[5, 0.2], [9, 0.1]]) L.polygon(vlak, { pane: 'nacht', interactive: false, fill: false, color: '#FF6A1A', weight, opacity }).addTo(land).bringToBack();
           landState = 'klaar';
+          // Namen zijn een extra: zonder dit bestand blijft de kaart gewoon werken
+          fetch(`${BASE}/kaart/landnamen.json`).then((r) => r.json()).then((n) => { if (Array.isArray(n)) { landnamen = n.filter((x) => Array.isArray(x) && typeof x[0] === 'string' && x.slice(1, 4).every(Number.isFinite)); toonNamen(); } }).catch(() => {});
         }).catch(() => { landState = 'leeg'; setBase('satelliet'); showBase('satelliet'); }); // zonder landen geen kaart: terug naar satelliet
       };
       showBase(base);
-      m.on('zoomend', () => { if (cur === 'gloed') showBase('gloed'); });
+      m.on('zoomend', () => { if (cur === 'gloed') { showBase('gloed'); toonNamen(); } });
       setBaseRef.current = showBase;
       m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
