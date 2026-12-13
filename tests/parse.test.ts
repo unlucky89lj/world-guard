@@ -52,6 +52,7 @@ test('GDACS: bevingen overgeslagen, alarmniveau naar ernst', () => {
   assert.equal(items[0].kind, 'overstroming');
   assert.equal(items[0].sev, 'w');
   assert.equal(items[0].lat, -23.5);
+  assert.equal(items[0].titleNl, 'Overstroming, oranje alarm: Brazil');
   assert.ok(items[0].details?.some(([k, v]) => k === 'Alarmniveau' && v === 'oranje'));
 });
 
@@ -107,4 +108,11 @@ test('foutmeldingen van bronnen zijn Nederlands', async () => {
   assert.equal(foutNl(new Error('server gaf foutcode 503')), 'server gaf foutcode 503');
   assert.equal(foutNl(new SyntaxError('Unexpected token <')), 'antwoord kon niet worden gelezen');
   assert.equal(foutNl(new TypeError('fetch failed')), 'verbinding mislukt');
+});
+
+test('GDACS: lange landenlijst wordt ingekort in de Nederlandse kop', () => {
+  const xml = `<rss><channel><item><title>Drought</title><link>https://www.gdacs.org/3</link>
+    <pubDate>${now}</pubDate><gdacs:eventtype>DR</gdacs:eventtype><gdacs:alertlevel>Orange</gdacs:alertlevel>
+    <gdacs:country>Ethiopia, Kenya, Nigeria, Rwanda, Somalia</gdacs:country><gdacs:eventid>3</gdacs:eventid></item></channel></rss>`;
+  assert.equal(parseGdacs(xml)[0].titleNl, 'Droogte, oranje alarm: Ethiopia, Kenya en 3 andere');
 });
