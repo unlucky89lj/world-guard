@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseCoord, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
+import { cluster, coordTekst, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -82,4 +82,26 @@ test('lokaal zoeken: vluchtnummer zonder spatie, schip op naamdeel, maximum', ()
   assert.equal(zoekLokaal('kl m1', d).length, 8);
   assert.equal(zoekLokaal('express', d)[0].soort, 'schepen');
   assert.deepEqual(zoekLokaal('k', d), [], 'minimaal twee tekens');
+});
+
+test('kabels: dunt punten uit, houdt het eindpunt, slaat te korte lijnen over', () => {
+  const k = parseKabels({ elements: [
+    { tags: { name: 'NorNed', power: 'cable', operator: 'TenneT' }, geometry: [{ lat: 53.4, lon: 6.8 }, { lat: 53.405, lon: 6.805 }, { lat: 58.27, lon: 6.88 }, { lat: 58.271, lon: 6.881 }] },
+    { tags: { communication: 'line' }, geometry: [{ lat: 1, lon: 1 }] },
+  ] });
+  assert.equal(k.length, 1);
+  assert.equal(k[0].soort, 'stroom');
+  assert.deepEqual(k[0].lijn, [[53.4, 6.8], [58.271, 6.881]]);
+});
+
+test('windparken: vlak geeft middelpunt, punt blijft punt, cijfers als getal', () => {
+  const w = parseWindparken({ features: [
+    { properties: { name: 'Borssele', n_turbines: '94', power_mw: 752, status: 'Production', country: 'Netherlands' },
+      geometry: { type: 'Polygon', coordinates: [[[3, 51.6], [3.2, 51.6], [3.2, 51.8], [3, 51.8], [3, 51.6]]] } },
+    { properties: { name: 'Klein', n_turbines: null }, geometry: { type: 'Point', coordinates: [4, 52] } },
+  ] });
+  assert.equal(w[0].turbines, 94);
+  assert.ok(Math.abs(w[0].lat - 51.68) < 0.01);
+  assert.equal(w[1].vlak, null);
+  assert.equal(w[1].turbines, null);
 });

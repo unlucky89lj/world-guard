@@ -154,3 +154,50 @@ export function zoekLokaal(
   d.cams.forEach((x, i) => (x.title.toLowerCase().includes(s) || x.place.toLowerCase().includes(s)) && add({ soort: 'webcams', titel: x.title, sub: x.place, lat: x.lat, lon: x.lon, index: i }));
   return out;
 }
+
+// Vaste lagen: zeekabels (OpenStreetMap) en windparken op zee (EMODnet), ververst per week
+export interface Kabel { naam: string; soort: 'internet' | 'stroom'; beheerder: string; lijn: [number, number][] }
+export interface Windpark { naam: string; status: string; turbines: number | null; mw: number | null; land: string; lat: number; lon: number; vlak: [number, number][] | null }
+export interface VastData { kabels: Kabel[]; windparken: Windpark[]; errors: string[]; generatedAt: string }
+
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
+
+/** Overpass-antwoord (out geom) met onderzeese kabels; punten dichter dan 0,02° bij elkaar vallen weg. */
+export function parseKabels(json: any): Kabel[] {
+  const out: Kabel[] = [];
+  for (const w of json?.elements ?? []) {
+    const lijn: [number, number][] = [];
+    for (const g of w?.geometry ?? []) {
+      if (!pos(g?.lat, g?.lon)) continue;
+      const prev = lijn.at(-1);
+      if (prev && Math.abs(prev[0] - g.lat) < 0.02 && Math.abs(prev[1] - g.lon) < 0.02) continue;
+      lijn.push([r3(g.lat), r3(g.lon)]);
+    }
+    const last = w?.geometry?.at(-1);
+    if (last && pos(last.lat, last.lon) && lijn.length) lijn[lijn.length - 1] = [r3(last.lat), r3(last.lon)]; // eindpunt altijd mee
+    if (lijn.length < 2) continue;
+    const t = w.tags ?? {};
+    out.push({ naam: txt(t.name || t['name:en'] || t.ref, 60) || 'Naamloze kabel', soort: t.power ? 'stroom' : 'internet', beheerder: txt(t.operator, 60), lijn });
+  }
+  return out;
+}
+
+/** GeoJSON van EMODnet (windfarms of windfarmspoly). */
+export function parseWindparken(json: any): Windpark[] {
+  const out: Windpark[] = [];
+  for (const f of json?.features ?? []) {
+    const p = f?.properties ?? {}, g = f?.geometry;
+    let vlak: [number, number][] | null = null, lat: number | undefined, lon: number | undefined;
+    if (g?.type === 'Point') [lon, lat] = g.coordinates;
+    else if (g?.type === 'Polygon' || g?.type === 'MultiPolygon') {
+      const ring: number[][] = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0]?.[0];
+      vlak = (ring ?? []).filter((c) => pos(c[1], c[0])).map((c) => [r3(c[1]), r3(c[0])] as [number, number]);
+      if (vlak.length < 3) continue;
+      lat = vlak.reduce((s, c) => s + c[0], 0) / vlak.length; lon = vlak.reduce((s, c) => s + c[1], 0) / vlak.length;
+    }
+    if (!pos(lat, lon)) continue;
+    const num = (v: unknown) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
+    out.push({ naam: txt(p.name, 60) || 'Windpark', status: txt(p.status, 30), turbines: num(p.n_turbines), mw: num(p.power_mw), land: txt(p.country, 30), lat: r3(lat!), lon: r3(lon!), vlak });
+  }
+  return out;
+}

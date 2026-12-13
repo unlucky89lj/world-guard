@@ -35,6 +35,22 @@ jobs:
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
           AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
           WINDY_KEY: ${{ secrets.WINDY_KEY }}
+      # Zeekabels en windparken veranderen zelden: één keer per week ophalen, daarna uit de cache
+      - id: week
+        run: echo "w=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+      - id: vast-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: public/data/vast.json
+          key: vast-${{ steps.week.outputs.w }}
+      - id: vast
+        if: steps.vast-cache.outputs.cache-hit != 'true'
+        run: npm run fetch:vast
+      - if: steps.vast.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: public/data/vast.json
+          key: vast-${{ steps.week.outputs.w }}
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
