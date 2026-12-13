@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, nightPolygon, parseAis, parseOpenSky, parseWindy, subsolar } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -50,4 +50,20 @@ test('cluster: punten in hetzelfde vakje worden één bolletje met het aantal', 
   const c = cluster([{ lat: 52.1, lon: 4.1 }, { lat: 52.9, lon: 4.9 }, { lat: -10, lon: 100 }], 5);
   assert.equal(c.length, 2);
   assert.equal(c.find((x) => x.n === 2)!.lat, 52.5);
+});
+
+test('wereldbol: projecteren en terugrekenen geeft hetzelfde punt; achterkant is onzichtbaar', () => {
+  const xy = project(40.7, -74, 52, 5, 100)!;
+  const [lat, lon] = unproject(xy[0], xy[1], 52, 5, 100)!;
+  assert.ok(Math.abs(lat - 40.7) < 1e-6 && Math.abs(lon + 74) < 1e-6, `${lat}, ${lon}`);
+  assert.deepEqual(project(52, 5, 52, 5, 100)!.map((v) => Math.round(v) + 0), [0, 0]);
+  assert.equal(project(-52, -175, 52, 5, 100), null, 'tegenoverliggende kant');
+  assert.equal(unproject(200, 0, 52, 5, 100), null);
+});
+
+test('weer en coördinaten in het Nederlands', () => {
+  assert.equal(weerWoord(3), 'Bewolkt');
+  assert.equal(weerWoord(95), 'Onweer');
+  assert.equal(coordTekst(52.21, 6.19), '52,2°N · 6,2°O');
+  assert.equal(coordTekst(-33.9, -70.6), '33,9°Z · 70,6°W');
 });

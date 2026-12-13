@@ -88,3 +88,39 @@ export function cluster<T extends { lat: number; lon: number }>(items: T[], cell
   }
   return [...cells.values()].map((c) => ({ lat: c.lat / c.n, lon: c.lon / c.n, n: c.n }));
 }
+
+/** Orthografische projectie (wereldbol) rond (lat0, lon0) met straal r. null = achterkant van de bol. */
+export function project(lat: number, lon: number, lat0: number, lon0: number, r: number): [number, number] | null {
+  const R = Math.PI / 180, f = lat * R, f0 = lat0 * R, dl = (lon - lon0) * R;
+  if (Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(dl) < 0) return null;
+  return [r * Math.cos(f) * Math.sin(dl), -r * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(dl))];
+}
+
+/** Omgekeerd: punt (x, y) op de bol terug naar [lat, lon]; null buiten de bol. */
+export function unproject(x: number, y: number, lat0: number, lon0: number, r: number): [number, number] | null {
+  const R = Math.PI / 180, yy = -y, rho = Math.hypot(x, yy);
+  if (rho > r) return null;
+  if (rho === 0) return [lat0, lon0];
+  const c = Math.asin(rho / r), f0 = lat0 * R;
+  const lat = Math.asin(Math.cos(c) * Math.sin(f0) + (yy * Math.sin(c) * Math.cos(f0)) / rho) / R;
+  const lon = lon0 + Math.atan2(x * Math.sin(c), rho * Math.cos(f0) * Math.cos(c) - yy * Math.sin(f0) * Math.sin(c)) / R;
+  return [lat, ((lon + 540) % 360) - 180];
+}
+
+/** WMO-weercode (Open-Meteo) naar een kort Nederlands woord. */
+export function weerWoord(code: number): string {
+  if (code === 0) return 'Helder';
+  if (code <= 2) return 'Licht bewolkt';
+  if (code === 3) return 'Bewolkt';
+  if (code <= 48) return 'Mist';
+  if (code <= 57) return 'Motregen';
+  if (code <= 67) return 'Regen';
+  if (code <= 77) return 'Sneeuw';
+  if (code <= 82) return 'Buien';
+  if (code <= 86) return 'Sneeuwbuien';
+  return 'Onweer';
+}
+
+/** 52.2, 6.2 → "52,2°N · 6,2°O" */
+export const coordTekst = (lat: number, lon: number) =>
+  `${Math.abs(lat).toFixed(1).replace('.', ',')}°${lat >= 0 ? 'N' : 'Z'} · ${Math.abs(lon).toFixed(1).replace('.', ',')}°${lon >= 0 ? 'O' : 'W'}`;
