@@ -31,6 +31,8 @@ jobs:
       - run: npm run fetch
       - run: npm run fetch:live
         env:
+          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
           AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
           WINDY_KEY: ${{ secrets.WINDY_KEY }}
       - run: npm run build

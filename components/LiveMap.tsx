@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef, useState } from 'react';
 import type { Map as LMap, LayerGroup } from 'leaflet';
 import type { FeedResponse } from '../lib/types.ts';
-import { parseOpenSky, type LiveData } from '../lib/live.ts';
+import type { LiveData } from '../lib/live.ts';
 import { ago, BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 
 type LayerId = 'rampen' | 'vliegtuigen' | 'schepen' | 'webcams';
@@ -13,8 +13,6 @@ const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'schepen', label: 'Schepen', color: '#5FD4E4' },
   { id: 'webcams', label: 'Webcams', color: '#9AE66E' },
 ];
-const PLANE_ZOOM = 5;        // daaronder te veel vliegtuigen en te duur voor OpenSky
-const PLANE_MS = 60_000;
 const SEV_R = { k: 9, w: 7, o: 4 } as const;
 
 /** Pop-up zonder innerHTML: alle tekst komt van buiten. */
@@ -36,10 +34,9 @@ export default function LiveMap() {
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
-  const planesRef = useRef(() => {});
 
   useEffect(() => {
-    let dead = false, timer: ReturnType<typeof setTimeout> | undefined, abort: AbortController | undefined;
+    let dead = false;
     (async () => {
       const L = (await import('leaflet')).default;
       if (dead || !box.current) return;
@@ -64,55 +61,21 @@ export default function LiveMap() {
         setCount((c) => ({ ...c, rampen: pins.length }));
       }).catch(() => note('rampen', 'Rampen konden niet worden geladen'));
 
-      // Schepen en webcams: momentopname van GitHub Actions (elke ~10 min)
+      // Vliegtuigen, schepen en webcams: momentopname van GitHub Actions (elke ~10 min)
       fetch(`${BASE}/data/live.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<LiveData>).then((d) => {
+        for (const p of d.planes ?? []) dot(p.lat, p.lon, '#E8B48A', 2.5, pop(p.call, [
+          p.country, p.alt !== null ? `Hoogte ${Math.round(p.alt).toLocaleString('nl-NL')} m` : '', p.kmh !== null ? `${p.kmh} km/u` : '',
+        ], [`https://globe.adsbexchange.com/?icao=${p.id}`, 'Bekijk vlucht'])).addTo(g.vliegtuigen);
         for (const s of d.ships) dot(s.lat, s.lon, '#5FD4E4', 2.5,
           pop(s.name, [`${s.sog.toFixed(1)} knopen, koers ${Math.round(s.cog)}°`, `MMSI ${s.id}`], [`https://www.marinetraffic.com/nl/ais/details/ships/mmsi:${s.id}`, 'Bekijk op MarineTraffic'])).addTo(g.schepen);
         for (const c of d.cams) dot(c.lat, c.lon, '#9AE66E', 4, pop(c.title, [c.place], [c.url, 'Bekijk live op Windy'], c.img || undefined)).addTo(g.webcams);
-        setCount((n) => ({ ...n, schepen: d.ships.length, webcams: d.cams.length }));
+        setCount((n) => ({ ...n, vliegtuigen: d.planes?.length ?? 0, schepen: d.ships.length, webcams: d.cams.length }));
         setStamp(d.generatedAt);
-        for (const e of d.errors) note(e.startsWith('Webcams') || e.startsWith('Windy') ? 'webcams' : 'schepen', e);
-      }).catch(() => { note('schepen', 'Nog geen gegevens'); note('webcams', 'Nog geen gegevens'); });
+        for (const e of d.errors) note(e.startsWith('Webcams') ? 'webcams' : e.startsWith('Vliegtuigen') ? 'vliegtuigen' : 'schepen', e);
+      }).catch(() => { for (const id of ['vliegtuigen', 'schepen', 'webcams'] as const) note(id, 'Nog geen gegevens'); });
 
-      // Vliegtuigen: rechtstreeks uit de browser, alleen voor het zichtbare stuk kaart
-      // shortcut: OpenSky geeft anoniem ongeveer 400 punten per dag per IP-adres (1 tot 4 per verversing); bij meer gebruik een gratis OpenSky-account via een eigen server
-      const planes = async () => {
-        clearTimeout(timer);
-        abort?.abort();
-        if (!m.hasLayer(g.vliegtuigen) || m.getZoom() < PLANE_ZOOM) {
-          g.vliegtuigen.clearLayers(); setCount((c) => ({ ...c, vliegtuigen: 0 }));
-          note('vliegtuigen', m.getZoom() < PLANE_ZOOM ? 'Zoom verder in om vliegtuigen te zien' : '');
-          return;
-        }
-        const b = m.getBounds();
-        abort = new AbortController();
-        try {
-          const r = await fetch(`https://opensky-network.org/api/states/all?lamin=${b.getSouth().toFixed(2)}&lomin=${b.getWest().toFixed(2)}&lamax=${b.getNorth().toFixed(2)}&lomax=${b.getEast().toFixed(2)}`, { signal: abort.signal });
-          if (r.status === 429) throw new Error('OpenSky-limiet voor vandaag bereikt, morgen weer beschikbaar');
-          if (!r.ok) throw new Error(`OpenSky gaf foutcode ${r.status}`);
-          const list = parseOpenSky(await r.json());
-          g.vliegtuigen.clearLayers();
-          for (const p of list) dot(p.lat, p.lon, '#E8B48A', 3, pop(p.call, [
-            p.country, p.alt !== null ? `Hoogte ${Math.round(p.alt).toLocaleString('nl-NL')} m` : '', p.kmh !== null ? `${p.kmh} km/u` : '',
-          ], [`https://globe.adsbexchange.com/?icao=${p.id}`, 'Bekijk vlucht'])).addTo(g.vliegtuigen);
-          setCount((c) => ({ ...c, vliegtuigen: list.length }));
-          note('vliegtuigen', '');
-        } catch (e) {
-          if ((e as Error).name === 'AbortError') return;
-          note('vliegtuigen', (e as Error).message.startsWith('OpenSky') ? (e as Error).message : 'OpenSky niet bereikbaar');
-        }
-        if (!document.hidden) timer = setTimeout(planes, PLANE_MS);
-      };
-      m.on('moveend', planes);
-      document.addEventListener('visibilitychange', planes);
-      planesRef.current = planes;
-      planes();
     })();
-    return () => {
-      dead = true; clearTimeout(timer); abort?.abort();
-      document.removeEventListener('visibilitychange', planesRef.current);
-      map.current?.remove(); map.current = null;
-    };
+    return () => { dead = true; map.current?.remove(); map.current = null; };
   }, []);
 
   const toggle = (id: LayerId) => {
@@ -120,7 +83,6 @@ export default function LiveMap() {
     setOn((o) => ({ ...o, [id]: !o[id] }));
     if (!m || !g) return;
     if (m.hasLayer(g)) m.removeLayer(g); else m.addLayer(g);
-    if (id === 'vliegtuigen') planesRef.current();
   };
 
   return (
@@ -137,7 +99,7 @@ export default function LiveMap() {
           </button>
         ))}
         <span className="layernotes" role="status">
-          {[...LAYERS.map((l) => on[l.id] && notes[l.id]), stamp && `Schepen en webcams bijgewerkt ${ago(stamp, Date.now())}`]
+          {[...LAYERS.map((l) => on[l.id] && notes[l.id]), stamp && `Vliegtuigen, schepen en webcams bijgewerkt ${ago(stamp, Date.now())}`]
             .filter(Boolean).map((t) => `${t}. `).join('')}
         </span>
       </div>

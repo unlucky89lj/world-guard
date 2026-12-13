@@ -4,8 +4,8 @@ import { safeUrl } from './parse.ts';
 
 export interface Ship { id: number; name: string; lat: number; lon: number; sog: number; cog: number; time: string }
 export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string }
-export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null; hdg: number | null }
-export interface LiveData { ships: Ship[]; cams: Cam[]; errors: string[]; generatedAt: string }
+export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null }
+export interface LiveData { planes: Plane[]; ships: Ship[]; cams: Cam[]; errors: string[]; generatedAt: string }
 
 const pos = (lat: unknown, lon: unknown) =>
   typeof lat === 'number' && typeof lon === 'number' && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
@@ -46,10 +46,10 @@ export function parseOpenSky(json: any): Plane[] {
   const out: Plane[] = [];
   for (const s of json?.states ?? []) {
     if (!Array.isArray(s) || s[8] === true || !pos(s[6], s[5])) continue; // s[8] = staat aan de grond
-    const num = (v: unknown) => (typeof v === 'number' ? v : null);
+    const alt = typeof (s[7] ?? s[13]) === 'number' ? Math.round(s[7] ?? s[13]) : null; // barometrisch, anders GPS-hoogte
     out.push({
       id: txt(s[0], 8), call: txt(s[1], 10) || txt(s[0], 8).toUpperCase(), country: txt(s[2], 40),
-      lat: s[6], lon: s[5], alt: num(s[7] ?? s[13]), kmh: num(s[9]) === null ? null : Math.round(s[9] * 3.6), hdg: num(s[10]),
+      lat: +s[6].toFixed(3), lon: +s[5].toFixed(3), alt, kmh: typeof s[9] === 'number' ? Math.round(s[9] * 3.6) : null,
     });
   }
   return out;
