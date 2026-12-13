@@ -8,6 +8,11 @@ const OPENSKY_TOKEN = 'https://auth.opensky-network.org/auth/realms/opensky-netw
 
 // Hele wereld in één opvraging (4 credits). Met gratis account 4000 credits per dag, anoniem 400 (dan raakt het na ~16 uur op).
 async function planes(id?: string, secret?: string): Promise<Plane[]> {
+  // Het hele credentials.json mag ook als OPENSKY_CLIENT_SECRET geplakt worden: dan geen knip- en plakfouten
+  if (secret?.startsWith('{')) {
+    try { const j = JSON.parse(secret); id = j.clientId ?? j.client_id ?? id; secret = j.clientSecret ?? j.client_secret; }
+    catch { throw new Error('Vliegtuigen: OPENSKY_CLIENT_SECRET lijkt op credentials.json maar is onvolledig geplakt'); }
+  }
   const headers: Record<string, string> = {};
   if (id && secret) {
     const t = await fetch(OPENSKY_TOKEN, { method: 'POST', signal: AbortSignal.timeout(10_000),
