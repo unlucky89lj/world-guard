@@ -17,10 +17,12 @@ export default function MiniGlobe({ lat, lon, points, onPick }: Props) {
   const cv = useRef<HTMLCanvasElement>(null);
   const [time, setTime] = useState('');
   const [weer, setWeer] = useState('');
+  const [zone, setZone] = useState(''); // pas in de browser: de bouwserver staat op UTC en dat gaf een verschil bij het laden
 
   useEffect(() => {
     const t = () => setTime(new Date().toLocaleTimeString('nl-NL', { timeZone: TZ }));
     t();
+    setZone(offset());
     const id = setInterval(t, 1000);
     return () => clearInterval(id);
   }, []);
@@ -88,7 +90,7 @@ export default function MiniGlobe({ lat, lon, points, onPick }: Props) {
       <canvas ref={cv} onClick={pick} role="img" aria-label={`Wereldbol rond ${coordTekst(lat, lon)}; klik om de kaart daarheen te verplaatsen`} />
       <div className="bolinfo">
         <b>{time}</b>
-        <span>{offset()}{weer && ` · ${weer}`}</span>
+        <span>{zone}{weer && ` · ${weer}`}</span>
         <span>{coordTekst(lat, lon)}</span>
       </div>
     </div>
