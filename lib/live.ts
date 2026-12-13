@@ -4,7 +4,7 @@ import { safeUrl } from './parse.ts';
 
 export interface Ship { id: number; name: string; lat: number; lon: number; sog: number; cog: number; time: string }
 export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string }
-export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null }
+export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null; hdg: number | null }
 export interface LiveData { planes: Plane[]; ships: Ship[]; cams: Cam[]; errors: string[]; generatedAt: string }
 
 const pos = (lat: unknown, lon: unknown) =>
@@ -49,8 +49,42 @@ export function parseOpenSky(json: any): Plane[] {
     const alt = typeof (s[7] ?? s[13]) === 'number' ? Math.round(s[7] ?? s[13]) : null; // barometrisch, anders GPS-hoogte
     out.push({
       id: txt(s[0], 8), call: txt(s[1], 10) || txt(s[0], 8).toUpperCase(), country: txt(s[2], 40),
-      lat: +s[6].toFixed(3), lon: +s[5].toFixed(3), alt, kmh: typeof s[9] === 'number' ? Math.round(s[9] * 3.6) : null,
+      lat: +s[6].toFixed(3), lon: +s[5].toFixed(3), alt, kmh: typeof s[9] === 'number' ? Math.round(s[9] * 3.6) : null, hdg: typeof s[10] === 'number' ? Math.round(s[10]) : null,
     });
   }
   return out;
+}
+
+/** Punt waar de zon loodrecht boven staat. Zonder tijdsvereffening: hooguit ~4° ernaast, genoeg voor de schaduw. */
+export function subsolar(d: Date): { lat: number; lon: number } {
+  const start = Date.UTC(d.getUTCFullYear(), 0, 0);
+  const day = (d.getTime() - start) / 864e5;
+  const lat = -23.44 * Math.cos((2 * Math.PI / 365) * (day + 10));
+  const hours = d.getUTCHours() + d.getUTCMinutes() / 60;
+  return { lat, lon: ((12 - hours) * 15 + 540) % 360 - 180 };
+}
+
+/** Veelhoek van het nachtgedeelte van de aarde, als [lat, lon]-punten. */
+export function nightPolygon(d: Date): [number, number][] {
+  const sun = subsolar(d);
+  const dec = (Math.max(Math.abs(sun.lat), 0.1) * Math.sign(sun.lat || 1) * Math.PI) / 180; // niet precies 0: deling
+  const pts: [number, number][] = [];
+  for (let lon = -180; lon <= 180; lon += 2) {
+    const ha = ((lon - sun.lon) * Math.PI) / 180;
+    pts.push([(Math.atan(-Math.cos(ha) / Math.tan(dec)) * 180) / Math.PI, lon]);
+  }
+  const pole = dec > 0 ? -90 : 90; // de nacht ligt aan de pool waar de zon niet komt
+  return [...pts, [pole, 180], [pole, -180]];
+}
+
+/** Voegt punten samen per vakje van `cell` graden (voor uitgezoomde kaarten). */
+export function cluster<T extends { lat: number; lon: number }>(items: T[], cell: number) {
+  const cells = new Map<string, { lat: number; lon: number; n: number }>();
+  for (const it of items) {
+    const k = `${Math.floor(it.lat / cell)}:${Math.floor(it.lon / cell)}`;
+    const c = cells.get(k) ?? { lat: 0, lon: 0, n: 0 };
+    c.lat += it.lat; c.lon += it.lon; c.n++;
+    cells.set(k, c);
+  }
+  return [...cells.values()].map((c) => ({ lat: c.lat / c.n, lon: c.lon / c.n, n: c.n }));
 }
