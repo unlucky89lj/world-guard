@@ -1,10 +1,11 @@
 'use client';
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, type Treffer, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
+import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
 type Base = 'satelliet' | 'kaart';
@@ -66,6 +67,10 @@ const PATHS: Record<string, string> = {
   schepen: 'M4 15h16l-2 5H6l-2-5Zm2 0V9h12v6M12 9V4m-3 2h6',
   webcams: 'M3 7h12v10H3zM15 11l6-3v8l-6-3',
   lagen: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
+  punt: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Zm0-9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  wereld: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18',
+  locatie: 'M12 2v4m0 12v4M2 12h4m12 0h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+  zoek: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4',
   oog: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
   oogdicht: 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.8',
 };
@@ -83,8 +88,7 @@ export default function LiveMap() {
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
   const [sel, setSel] = useState<Detail | null>(null);
-  const [query, setQuery] = useState('');
-  const [searchNote, setSearchNote] = useState('');
+  const [zoekOpen, setZoekOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [base, setBase] = useState<Base>('satelliet');
   const [panel, setPanel] = useState(false); // lagenpaneel op de telefoon
@@ -95,7 +99,11 @@ export default function LiveMap() {
   useEffect(() => {
     let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined;
     const tick = setInterval(() => setNow(Date.now()), 60_000);
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setSel(null); setPanel(false); } };
+    const esc = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setZoekOpen(true); return; }
+      if (e.key === '/' && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); setZoekOpen(true); return; }
+      if (e.key === 'Escape') { setSel(null); setPanel(false); }
+    };
     document.addEventListener('keydown', esc);
     (async () => {
       const L = (await import('leaflet')).default;
@@ -233,30 +241,36 @@ export default function LiveMap() {
     if (m.hasLayer(g)) m.removeLayer(g); else m.addLayer(g);
   };
 
-  // Zoeken: eerst in onze eigen gegevens, anders een plaats of land via Nominatim (OpenStreetMap)
-  const search = async (e: FormEvent) => {
-    e.preventDefault();
-    const m = map.current, raw = query.trim(), q = raw.toLowerCase();
-    if (!m || !q) return;
-    const { planes, ships, cams, rampen } = data.current;
-    const has = (s: string) => s.toLowerCase().includes(q);
-    const flat = q.replace(/\s/g, '');
-    const p = planes.find((x) => x.call.toLowerCase().startsWith(flat));
-    const s = ships.find((x) => has(x.name));
-    const r = rampen.find((x) => has(headline(x)) || has(x.place ?? ''));
-    const c = cams.find((x) => has(x.title) || has(x.place));
-    const hit: Hit | undefined = p ? [p.lat, p.lon, plane(p)] : s ? [s.lat, s.lon, ship(s)] : r ? [r.lat!, r.lon!, ramp(r)] : c ? [c.lat, c.lon, cam(c)] : undefined;
-    if (hit) { m.setView([hit[0], hit[1]], Math.max(m.getZoom(), 8)); setSel(hit[2]); setSearchNote(''); return; }
-    setSearchNote('Zoeken…');
+  // Zoekvenster: eigen gegevens, coördinaten, plaatsen (Nominatim) en snelkoppelingen
+  const zoek = useCallback((q: string) => {
+    const d = data.current;
+    return zoekLokaal(q, { ...d, rampen: d.rampen.map((i) => ({ title: headline(i), place: i.place, lat: i.lat, lon: i.lon })) });
+  }, []);
+  const kiesTreffer = useCallback((t: Treffer) => {
+    const d = data.current;
+    const det = t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
+    map.current?.setView([t.lat, t.lon], Math.max(map.current.getZoom(), 8));
+    setSel(det);
+  }, []);
+  const gaNaar = useCallback((lat: number, lon: number) => map.current?.setView([lat, lon], 9), []);
+  const zoekPlaats = useCallback(async (q: string) => {
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=nl&q=${encodeURIComponent(raw)}`);
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=nl&q=${encodeURIComponent(q)}`);
       const [place] = (await res.json()) as { boundingbox: [string, string, string, string] }[];
-      if (!place) { setSearchNote(`Niets gevonden voor "${raw}"`); return; }
+      if (!place) return `Niets gevonden voor "${q}"`;
       const [south, north, west, east] = place.boundingbox.map(Number);
-      m.fitBounds([[south, west], [north, east]], { maxZoom: 10 });
-      setSearchNote('');
-    } catch { setSearchNote('Zoeken lukt nu niet, probeer het later opnieuw'); }
-  };
+      map.current?.fitBounds([[south, west], [north, east]], { maxZoom: 10 });
+      return null;
+    } catch { return 'Zoeken lukt nu niet, probeer het later opnieuw'; }
+  }, []);
+  const sluitZoek = useCallback(() => setZoekOpen(false), []);
+  const icoon = useCallback((soort: string) => <span style={{ color: COLOR[soort as LayerId] ?? 'var(--ink-2)' }}><Icon name={soort} /></span>, []);
+  const acties = useMemo<Actie[]>(() => [
+    ...LAYERS.map((l) => ({ id: `laag-${l.id}`, label: `${l.label} ${on[l.id] ? 'verbergen' : 'tonen'}`, icon: icoon(l.id), doe: () => toggle(l.id) })),
+    { id: 'achtergrond', label: base === 'satelliet' ? 'Wissel naar kaart' : 'Wissel naar satelliet', icon: icoon('lagen'), doe: () => chooseBase(base === 'satelliet' ? 'kaart' : 'satelliet') },
+    { id: 'wereld', label: 'Hele wereld tonen', icon: icoon('wereld'), doe: () => map.current?.setView([30, 10], 3) },
+    { id: 'locatie', label: 'Ga naar mijn locatie', icon: icoon('locatie'), doe: () => navigator.geolocation?.getCurrentPosition((p) => gaNaar(p.coords.latitude, p.coords.longitude)) },
+  ], [on, base, icoon, gaNaar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ageMin = stamp ? (now - Date.parse(stamp)) / 60_000 : Infinity;
 
@@ -264,10 +278,9 @@ export default function LiveMap() {
     <div className="livepage">
       <header className="top">
         <h1>World Guard live</h1>
-        <form className="zoek" role="search" onSubmit={search}>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Zoek vlucht, schip, plaats of land" aria-label="Zoek vlucht, schip, plaats of land" />
-          <button className="btn" type="submit">Zoek</button>
-        </form>
+        <button className="zoekknop" onClick={() => setZoekOpen(true)} aria-haspopup="dialog">
+          <Icon name="zoek" /><span>Zoek vlucht, schip, plaats…</span><kbd>⌘K</kbd>
+        </button>
         <a className="btn" href={`${BASE}/`}>Dashboard</a>
       </header>
       <div className="livewrap">
@@ -336,10 +349,11 @@ export default function LiveMap() {
           </ul>
           <p className="lagenstatus" role="status">
             {stamp && <i className={`vers ${ageMin < FRESH_MIN ? 'ok' : 'oud'}`} aria-hidden="true" />}
-            {[searchNote, stamp && `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}`].filter(Boolean).join('. ')}
+            {[stamp && `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}`].filter(Boolean).join('. ')}
           </p>
         </aside>
       </div>
+      <Zoekvenster open={zoekOpen} onClose={sluitZoek} zoek={zoek} kiesTreffer={kiesTreffer} gaNaar={gaNaar} zoekPlaats={zoekPlaats} acties={acties} icoon={icoon} />
     </div>
   );
 }
