@@ -10,11 +10,12 @@ const py = (lat: number) => 84 - lat;
 type Box = { x1: number; y1: number; x2: number; y2: number };
 const hit = (a: Box, b: Box) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
 
-/** Labels alleen voor rood/oranje, ernstigste eerst; rechts, anders links, anders geen label. */
+/** Labels alleen voor rood/oranje met een waarde, ernstigste eerst; rechts, anders links, anders geen label. */
 export function placeLabels(pins: Item[]): Map<string, 'right' | 'left'> {
   const out = new Map<string, 'right' | 'left'>();
   const boxes: Box[] = [];
-  const order = pins.filter((p) => p.sev !== 'o').sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'k' ? -1 : 1));
+  // Alleen labels met een waarde (M5.6, EF3); het type zelf blijkt al uit de kleur
+  const order = pins.filter((p) => p.sev !== 'o' && p.value).sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'k' ? -1 : 1));
   for (const p of order) {
     if (out.size >= MAX_LABELS) break;
     const x = px(p.lon!), y = py(p.lat!);
