@@ -12,7 +12,7 @@ async function planes(id?: string, secret?: string): Promise<Plane[]> {
   if (id && secret) {
     const t = await fetch(OPENSKY_TOKEN, { method: 'POST', signal: AbortSignal.timeout(10_000),
       body: new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret }) });
-    if (!t.ok) throw new Error(`Vliegtuigen: inloggen bij OpenSky mislukt (foutcode ${t.status})`);
+    if (!t.ok) throw new Error(`Vliegtuigen: inloggen bij OpenSky mislukt (foutcode ${t.status}), controleer OPENSKY_CLIENT_ID en OPENSKY_CLIENT_SECRET in GitHub`);
     headers.Authorization = `Bearer ${(await t.json()).access_token}`;
   }
   const r = await fetch('https://opensky-network.org/api/states/all', { headers, signal: AbortSignal.timeout(30_000) });
@@ -51,7 +51,7 @@ async function camPages(key: string): Promise<Cam[]> {
   for (let offset = 0; offset < 1000; offset += 50) {
     const res = await fetch(`https://api.windy.com/webcams/api/v3/webcams?limit=50&offset=${offset}&include=location,images,urls`,
       { headers: { 'x-windy-api-key': key }, signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) { if (all.length) break; throw new Error(`Webcams: Windy gaf foutcode ${res.status}`); }
+    if (!res.ok) { if (all.length) break; throw new Error(res.status === 401 ? 'Webcams: Windy weigert de sleutel (foutcode 401), controleer WINDY_KEY in GitHub' : `Webcams: Windy gaf foutcode ${res.status}`); }
     const page = parseWindy(await res.json());
     if (!page.length) break;
     all.push(...page);
@@ -60,7 +60,10 @@ async function camPages(key: string): Promise<Cam[]> {
 }
 
 const body: LiveData = { planes: [], ships: [], cams: [], errors: [], generatedAt: new Date().toISOString() };
-const { AISSTREAM_KEY, WINDY_KEY, OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET } = process.env;
+// Geplakte sleutels bevatten vaak spaties, enters of aanhalingstekens uit credentials.json
+const clean = (v?: string) => v?.trim().replace(/^["']+|["',]+$/g, '').trim() || undefined;
+const [AISSTREAM_KEY, WINDY_KEY, OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET] =
+  ['AISSTREAM_KEY', 'WINDY_KEY', 'OPENSKY_CLIENT_ID', 'OPENSKY_CLIENT_SECRET'].map((k) => clean(process.env[k]));
 await Promise.all([
   planes(OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET).then((p) => { body.planes = p; },
     (e) => body.errors.push(e.message?.startsWith('Vliegtuigen') ? e.message : 'Vliegtuigen: OpenSky niet bereikbaar')),
