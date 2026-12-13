@@ -9,6 +9,12 @@ const KINDS: Record<string, string> = {
   vulkaan: 'Vulkaan', droogte: 'Droogte', incident: 'Incident', nieuws: 'Nieuws',
 };
 export const kindLabel = (k: string) => KINDS[k] ?? k;
+// Kleur per ramptype op kaart, legenda en filterknoppen; ernst zit in grootte en pulsatie
+export const KIND_COLOR: Record<string, string> = {
+  bosbrand: '#FF3B2F', storm: '#4C8DFF', aardbeving: '#FF8A1A', droogte: '#FACC15',
+  overstroming: '#2DD4BF', vulkaan: '#B57CFF', incident: '#F2EEE8', nieuws: '#8C9098',
+};
+export const kindColor = (k: string) => KIND_COLOR[k] ?? '#8C9098';
 const SHORT: Record<string, string> = { overstroming: 'Vloed', storm: 'Storm', bosbrand: 'Brand', vulkaan: 'Vulkaan', droogte: 'Droogte', incident: 'Incident', aardbeving: 'Beving' };
 export const kindShort = (k: string) => SHORT[k] ?? '';
 

@@ -125,6 +125,13 @@ export function parseUsgs(json: unknown): Item[] {
 const GDACS_KIND: Record<string, Kind> = { TC: 'storm', FL: 'overstroming', VO: 'vulkaan', DR: 'droogte', WF: 'bosbrand' };
 const GDACS_NL: Record<string, string> = { TC: 'Tropische cycloon', FL: 'Overstroming', VO: 'Vulkaan', DR: 'Droogte', WF: 'Bosbrand' };
 
+/** Korte Nederlandse kop; lange landenlijsten (droogte) ingekort tot twee namen plus aantal. */
+function gdacsKop(soort: string, niveau: string, country: string): string {
+  const landen = country.split(/\s*,\s*/).filter(Boolean);
+  const waar = landen.length > 2 ? `${landen.slice(0, 2).join(', ')} en ${landen.length - 2} andere` : landen.join(', ');
+  return `${soort}${niveau ? `, ${niveau} alarm` : ''}${waar ? `: ${waar}` : ''}`;
+}
+
 export function parseGdacs(body: string): Item[] {
   const items = arr(xml.parse(body)?.rss?.channel?.item);
   return items.flatMap((it: Record<string, unknown>) => {
@@ -149,7 +156,7 @@ export function parseGdacs(body: string): Item[] {
     if (pop) details.push(['Getroffen bevolking', pop]);
     return [{
       id: `gdacs:${text(it['gdacs:eventid']) || url}`, section: 'rampen' as const, kind: GDACS_KIND[type], sev,
-      lang: 'en' as const, title: stripHtml(text(it.title)), summary: clip(stripHtml(text(it.description)), 600),
+      lang: 'en' as const, title: stripHtml(text(it.title)), titleNl: gdacsKop(GDACS_NL[type], levelNl, country), summary: clip(stripHtml(text(it.description)), 600),
       source: 'GDACS', url, time, place: country || undefined,
       lat: Number.isFinite(lat) ? lat : undefined, lon: Number.isFinite(lon) ? lon : undefined,
       details,
