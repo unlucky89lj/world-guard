@@ -3,9 +3,9 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, nightPolygon, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
-import { ago, BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
+import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
 type Base = 'satelliet' | 'kaart';
 const BASE_KEY = 'wg-achtergrond';
@@ -22,20 +22,39 @@ const SEV_R = { k: 9, w: 7, o: 4 } as const;
 const DETAIL_ZOOM = 6;  // daaronder worden vliegtuigen en schepen samengevoegd tot bolletjes
 const FRESH_MIN = 20;   // ouder dan dit: oranje lampje
 
-interface Detail { title: string; lines: string[]; link?: [string, string]; img?: string; color: string }
+// Detailpaneel: kop met icoon en soort, een raster met vakjes, meterbalkjes en knoppen
+interface Detail {
+  title: string; soort: string; icon: string; color: string; lat: number; lon: number;
+  vakjes: [label: string, waarde: string, alarm?: boolean][];
+  balken?: [label: string, waarde: number, max: number, tekst: string][];
+  sub?: string; img?: string; link?: [string, string];
+}
+const nl = (n: number) => n.toLocaleString('nl-NL');
 const plane = (p: Plane): Detail => ({
-  title: p.call, color: COLOR.vliegtuigen,
-  lines: [p.country, p.alt !== null ? `Hoogte ${p.alt.toLocaleString('nl-NL')} m` : '', p.kmh !== null ? `${p.kmh} km/u` : '', p.hdg != null ? `Koers ${p.hdg}°` : ''],
+  title: p.call, soort: 'Vliegtuig · in de lucht', icon: 'vliegtuigen', color: COLOR.vliegtuigen, lat: p.lat, lon: p.lon, sub: p.country,
+  vakjes: [['Hoogte', p.alt !== null ? `${nl(p.alt)} m` : '—'], ['Snelheid', p.kmh !== null ? `${p.kmh} km/u` : '—'], ['Koers', p.hdg != null ? `${p.hdg}°` : '—'], ['Transponder', p.id.toUpperCase()]],
+  balken: [
+    ...(p.alt !== null ? [['Hoogte', p.alt, 13000, `${nl(p.alt)} m van ~13.000 m kruishoogte`] as [string, number, number, string]] : []),
+    ...(p.kmh !== null ? [['Snelheid', p.kmh, 1000, `${p.kmh} km/u`] as [string, number, number, string]] : []),
+  ],
   link: [`https://globe.adsbexchange.com/?icao=${p.id}`, 'Bekijk vlucht'],
 });
 const ship = (s: Ship): Detail => ({
-  title: s.name, color: COLOR.schepen, lines: [`${s.sog.toFixed(1)} knopen, koers ${Math.round(s.cog)}°`, `MMSI ${s.id}`],
+  title: s.name, soort: 'Schip · AIS', icon: 'schepen', color: COLOR.schepen, lat: s.lat, lon: s.lon,
+  vakjes: [['Snelheid', `${s.sog.toFixed(1).replace('.', ',')} kn`], ['Koers', `${Math.round(s.cog)}°`], ['MMSI', String(s.id)], ['Status', s.sog < 0.5 ? 'Stil' : 'Varend']],
+  balken: [['Snelheid', s.sog, 30, `${s.sog.toFixed(1).replace('.', ',')} knopen (${Math.round(s.sog * 1.852)} km/u)`]],
   link: [`https://www.marinetraffic.com/nl/ais/details/ships/mmsi:${s.id}`, 'Bekijk op MarineTraffic'],
 });
-const cam = (c: Cam): Detail => ({ title: c.title, color: COLOR.webcams, lines: [c.place], link: [c.url, 'Bekijk live op Windy'], img: c.img || undefined });
+const cam = (c: Cam): Detail => ({
+  title: c.title, soort: 'Webcam · Windy', icon: 'webcams', color: COLOR.webcams, lat: c.lat, lon: c.lon, sub: c.place,
+  vakjes: [], img: c.img || undefined, link: [c.url, 'Bekijk live op Windy'],
+});
+const SEV_NUM = { k: 3, w: 2, o: 1 } as const;
 const ramp = (i: FeedItem): Detail => ({
-  title: headline(i), color: kindColor(i.kind), link: [i.url, 'Lees meer'],
-  lines: [`${kindLabel(i.kind)}${i.value ? ' ' + i.value : ''}`, i.place ?? '', `${i.source}, ${ago(i.time, Date.now())}`],
+  title: headline(i), soort: `${kindLabel(i.kind)} · ${SEV_LABEL[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!, sub: i.place ?? undefined,
+  vakjes: [['Soort', kindLabel(i.kind)], ['Ernst', SEV_LABEL[i.sev], i.sev === 'k'], ['Waarde', i.value || '—'], ['Bron', i.source], ['Gemeld', ago(i.time, Date.now())]],
+  balken: [['Ernst', SEV_NUM[i.sev], 3, SEV_LABEL[i.sev]]],
+  link: [i.url, 'Lees meer'],
 });
 
 type Hit = [number, number, Detail];
@@ -264,12 +283,34 @@ export default function LiveMap() {
             <Icon name="lagen" /> Lagen
           </button>
           {sel && (
-            <aside className="detail" aria-label="Details">
+            <aside className="detail" aria-label="Details" style={{ '--c': sel.color } as React.CSSProperties}>
               <button className="sluit" onClick={() => setSel(null)} aria-label="Sluiten">×</button>
-              <strong style={{ borderColor: sel.color }}>{sel.title}</strong>
+              <div className="detailkop">
+                <span className="detailicoon"><Icon name={sel.icon} /></span>
+                <div>
+                  <strong>{sel.title}</strong>
+                  <span className="soort">{sel.soort}</span>
+                </div>
+              </div>
+              {sel.sub && <p className="detailsub">{sel.sub}</p>}
               {sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
-              {sel.lines.filter(Boolean).map((l) => <span key={l}>{l}</span>)}
-              {sel.link && <a href={sel.link[0]} target="_blank" rel="noopener noreferrer">{sel.link[1]}</a>}
+              {sel.vakjes.length > 0 && (
+                <dl className="vakjes">
+                  {sel.vakjes.map(([k, v, alarm]) => <div key={k}><dt>{k}</dt><dd className={alarm ? 'alarm' : ''}>{v}</dd></div>)}
+                </dl>
+              )}
+              {sel.balken?.map(([k, v, max, t]) => (
+                <div className="balk" key={k}>
+                  <span>{k}</span>
+                  <meter min={0} max={max} value={Math.min(v, max)} aria-label={`${k}: ${t}`} />
+                  <small>{t}</small>
+                </div>
+              ))}
+              <p className="detailcoord">{coordTekst(sel.lat, sel.lon)}</p>
+              <div className="detailknoppen">
+                <button className="btn" onClick={() => map.current?.setView([sel.lat, sel.lon], Math.max(map.current.getZoom(), 9))}>Centreer</button>
+                {sel.link && <a className="btn" href={sel.link[0]} target="_blank" rel="noopener noreferrer">{sel.link[1]} ↗</a>}
+              </div>
             </aside>
           )}
         </div>
