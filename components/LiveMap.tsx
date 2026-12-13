@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, zoekLokaal, type Kabel, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
@@ -11,7 +11,7 @@ import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/for
 type Base = 'satelliet' | 'kaart';
 const BASE_KEY = 'wg-achtergrond';
 const savedBase = (): Base => { try { return localStorage.getItem(BASE_KEY) === 'kaart' ? 'kaart' : 'satelliet'; } catch { return 'satelliet'; } };
-type LayerId = 'rampen' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken';
+type LayerId = 'rampen' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken' | 'satellieten';
 const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'rampen', label: 'Rampen', color: '#FF3B2F' },
   { id: 'vliegtuigen', label: 'Vliegtuigen', color: '#E8B48A' },
@@ -19,6 +19,7 @@ const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'webcams', label: 'Webcams', color: '#9AE66E' },
   { id: 'kabels', label: 'Zeekabels', color: '#8B9DFF' },
   { id: 'windparken', label: 'Windparken', color: '#FFD166' },
+  { id: 'satellieten', label: 'Satellieten', color: '#D0A8FF' },
 ];
 const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<LayerId, string>;
 const SEV_R = { k: 9, w: 7, o: 4 } as const;
@@ -64,6 +65,12 @@ const windpark = (w: Windpark): Detail => ({
   balken: w.mw !== null ? [['Vermogen', w.mw, 1500, `${nl(w.mw)} MW (grootste parken ~1.500 MW)`]] : undefined,
   link: [`https://www.openstreetmap.org/#map=11/${w.lat}/${w.lon}`, 'Bekijk op OpenStreetMap'],
 });
+const sat = (s: SatEl, p: ReturnType<typeof satPos>): Detail => ({
+  title: s[0], soort: `Satelliet · ${p.alt > 30000 ? 'geostationair' : p.alt > 2000 ? 'middelhoge baan' : 'lage baan'}`, icon: 'satellieten', color: COLOR.satellieten, lat: p.lat, lon: p.lon,
+  vakjes: [['Hoogte', `${nl(Math.round(p.alt))} km`], ['Snelheid', `${nl(Math.round(p.kmh))} km/u`], ['Omlooptijd', `${nl(Math.round(1440 / s[8]))} min`], ['Helling', `${s[3].toFixed(1).replace('.', ',')}°`], ['NORAD-nr.', String(s[1])]],
+  balken: [['Hoogte', Math.min(p.alt, 36000), 36000, `${nl(Math.round(p.alt))} km (geostationair is ~35.786 km)`]],
+  link: [`https://www.n2yo.com/satellite/?s=${s[1]}`, 'Volg op N2YO'],
+});
 const SEV_NUM = { k: 3, w: 2, o: 1 } as const;
 const ramp = (i: FeedItem): Detail => ({
   title: headline(i), soort: `${kindLabel(i.kind)} · ${SEV_LABEL[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!, sub: i.place ?? undefined,
@@ -80,6 +87,7 @@ const PATHS: Record<string, string> = {
   vliegtuigen: 'M12 2v20m0-12-9 5v2l9-3 9 3v-2l-9-5Zm-3 11h6',
   schepen: 'M4 15h16l-2 5H6l-2-5Zm2 0V9h12v6M12 9V4m-3 2h6',
   webcams: 'M3 7h12v10H3zM15 11l6-3v8l-6-3',
+  satellieten: 'm8 8 8 8M5 11l6-6 3 3-6 6-3-3Zm8 8 6-6-3-3M4 20a6 6 0 0 0 5-2',
   kabels: 'M3 17c4 0 4-10 9-10s5 10 9 10M3 17h2m14 0h2',
   windparken: 'M12 12v10m0-10-6-6m6 6 8-3m-8 3-1 8M12 12a1.5 1.5 0 1 0 0-.01',
   lagen: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
@@ -99,7 +107,7 @@ export default function LiveMap() {
   const map = useRef<LMap | null>(null);
   const groups = useRef<Partial<Record<LayerId, LayerGroup>>>({});
   const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[] }>({ planes: [], ships: [], cams: [], rampen: [] });
-  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true });
+  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
@@ -111,9 +119,10 @@ export default function LiveMap() {
   const [center, setCenter] = useState({ lat: 30, lon: 10 });
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
   const setBaseRef = useRef<(b: Base) => void>(() => {});
+  const drawSatsRef = useRef(() => {});
 
   useEffect(() => {
-    let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined;
+    let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined, satTimer: ReturnType<typeof setInterval> | undefined;
     const tick = setInterval(() => setNow(Date.now()), 60_000);
     const esc = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setZoekOpen(true); return; }
@@ -145,7 +154,7 @@ export default function LiveMap() {
       };
       bases[base].addTo(m);
       setBaseRef.current = (b: Base) => { for (const l of Object.values(bases)) l.remove(); bases[b].addTo(m); };
-      m.attributionControl.addAttribution('Windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
+      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
       let raf = 0; // wereldbol draait mee, maximaal één keer per beeldje
       m.on('move', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const c = m.getCenter().wrap(); setCenter({ lat: c.lat, lon: c.lng }); }); });
@@ -166,6 +175,15 @@ export default function LiveMap() {
       const pick = (d: Detail) => (e: { originalEvent?: Event }) => { if (e.originalEvent) L.DomEvent.stopPropagation(e as never); setSel(d); };
       const dot = (lat: number, lon: number, color: string, r: number, d: Detail) =>
         L.circleMarker([lat, lon], { radius: r, color, weight: 1, fillColor: color, fillOpacity: 0.8 }).on('click', pick(d));
+
+      // Bolletje met aantal; klik zoomt in
+      const bundel = (id: LayerId, c: { lat: number; lon: number; n: number }, z: number) => {
+        const size = Math.round(20 + Math.min(20, Math.log10(c.n) * 8));
+        return L.marker([c.lat, c.lon], {
+          icon: L.divIcon({ className: `bundel bundel-${id}`, html: `<span>${c.n > 999 ? (c.n / 1000).toFixed(1).replace('.', ',') + 'k' : c.n}</span>`, iconSize: [size, size] }),
+          keyboard: false, title: `${c.n} ${id}, klik om in te zoomen`,
+        }).on('click', () => m.setView([c.lat, c.lon], Math.min(z + 2, DETAIL_ZOOM)));
+      };
 
       // Pijltje in vliegrichting, op hetzelfde canvas als de stippen (10.000 DOM-elementen zou te traag zijn).
       // shortcut: gebruikt Leaflets interne canvas-functies (_ctx, _fillStroke); controleren bij een Leaflet-update naar 2.x
@@ -196,11 +214,7 @@ export default function LiveMap() {
           g[id].clearLayers();
           if (z < DETAIL_ZOOM) {
             for (const c of cluster<Plane | Ship>(items, 360 / 2 ** (z + 2))) {
-              const size = Math.round(20 + Math.min(20, Math.log10(c.n) * 8));
-              L.marker([c.lat, c.lon], {
-                icon: L.divIcon({ className: `bundel bundel-${id}`, html: `<span>${c.n > 999 ? (c.n / 1000).toFixed(1).replace('.', ',') + 'k' : c.n}</span>`, iconSize: [size, size] }),
-                keyboard: false, title: `${c.n} ${id}, klik om in te zoomen`,
-              }).on('click', () => m.setView([c.lat, c.lon], Math.min(z + 2, DETAIL_ZOOM))).addTo(g[id]);
+              bundel(id, c, z).addTo(g[id]);
             }
           } else if (id === 'vliegtuigen') {
             for (const p of planes) new (Arrow as any)([p.lat, p.lon], { radius: 4, hdg: p.hdg, color: COLOR.vliegtuigen, weight: 1, fillColor: COLOR.vliegtuigen, fillOpacity: 0.9 })
@@ -222,6 +236,26 @@ export default function LiveMap() {
         }
         setCount((c) => ({ ...c, rampen: pins.length }));
       }).catch(() => note('rampen', 'Rampen konden niet worden geladen'));
+
+      // Satellieten: baangegevens per dag opgehaald, positie elke 10 s hier uitgerekend
+      m.removeLayer(g.satellieten); // standaard uit: ze bedekken anders de hele kaart
+      let sats: SatEl[] = [];
+      const drawSats = () => {
+        if (!sats.length || !m.hasLayer(g.satellieten) || document.hidden) return;
+        const t = Date.now(), z = m.getZoom(), pts = sats.map((s) => ({ s, ...satPos(s, t) }));
+        g.satellieten.clearLayers();
+        if (z < DETAIL_ZOOM) { for (const c of cluster(pts, 360 / 2 ** (z + 2))) bundel('satellieten', c, z).addTo(g.satellieten); return; }
+        const b = m.getBounds().pad(0.2); // ingezoomd: alleen wat in beeld is
+        for (const p of pts) if (b.contains([p.lat, p.lon])) dot(p.lat, p.lon, COLOR.satellieten, 3, sat(p.s, p)).addTo(g.satellieten);
+      };
+      drawSatsRef.current = drawSats;
+      m.on('moveend', drawSats);
+      satTimer = setInterval(drawSats, 10_000);
+      fetch(`${BASE}/data/sat.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<SatData>).then((d) => {
+        sats = d.sats; drawSats();
+        setCount((n) => ({ ...n, satellieten: d.sats.length }));
+        for (const e of d.errors) note('satellieten', e);
+      }).catch(() => note('satellieten', 'Nog geen gegevens'));
 
       // Zeekabels en windparken: één keer per week ververst door GitHub Actions
       fetch(`${BASE}/data/vast.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<VastData>).then((d) => {
@@ -254,7 +288,7 @@ export default function LiveMap() {
       }).catch(() => { for (const id of ['vliegtuigen', 'schepen', 'webcams'] as const) note(id, 'Nog geen gegevens'); });
     })();
     return () => {
-      dead = true; clearInterval(tick); clearInterval(nightTimer);
+      dead = true; clearInterval(tick); clearInterval(nightTimer); clearInterval(satTimer);
       document.removeEventListener('keydown', esc);
       map.current?.remove(); map.current = null;
     };
@@ -270,6 +304,7 @@ export default function LiveMap() {
     setOn((o) => ({ ...o, [id]: !o[id] }));
     if (!m || !g) return;
     if (m.hasLayer(g)) m.removeLayer(g); else m.addLayer(g);
+    if (id === 'satellieten') drawSatsRef.current();
   };
 
   // Zoekvenster: eigen gegevens, coördinaten, plaatsen (Nominatim) en snelkoppelingen
