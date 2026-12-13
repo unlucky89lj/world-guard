@@ -148,6 +148,7 @@ button { cursor: pointer; }
   .clocks .utc, .live .txt { display: none; }
   .btn .txt { display: none; }
   .btn { padding: 0; width: 44px; }
+  a.btn { width: auto; padding: 0 12px; }
   .wrap { padding: 12px 16px 32px; gap: 12px; }
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .kpi { flex-direction: column; gap: 4px; padding: 10px 12px; }
@@ -181,4 +182,30 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Live kaart (/live/) */
+.livepage { display: flex; flex-direction: column; height: 100dvh; }
+.livepage .top { padding-left: 24px; padding-right: 24px; }
+.livepage .top a.btn, .top a.btn { text-decoration: none; }
+.layers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--bar); }
+.layers .chip .num { margin-left: 8px; opacity: .75; }
+.layernotes { color: var(--muted); font-size: 14px; }
+.livemap { flex: 1; min-height: 300px; background: var(--bg); }
+/* .livemap ervoor: wint van leaflet.css, dat later laadt */
+.livemap.leaflet-container { font: 14px/1.4 var(--body); background: var(--bg); }
+.livemap .leaflet-popup-content-wrapper, .livemap .leaflet-popup-tip { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); }
+.livemap a.leaflet-popup-close-button { color: var(--muted); }
+.livemap.leaflet-container .leaflet-control-attribution { background: rgba(8, 9, 11, .8); color: var(--muted); }
+.livemap .leaflet-control-attribution a, .livemap .pop a { color: var(--ink); }
+.livemap .leaflet-bar a { background: var(--panel-2); color: var(--ink); border-color: var(--line-2); }
+.pop { display: flex; flex-direction: column; gap: 4px; max-width: 240px; }
+.pop strong { font: 600 17px/1.2 var(--cond); }
+.pop img { width: 100%; height: auto; border-radius: 6px; background: var(--panel); }
+.pop span { color: var(--ink-2); }
+@media (max-width: 700px) {
+  .livepage .top, .layers { padding-left: 16px; padding-right: 16px; }
+  .layers { flex-wrap: nowrap; overflow-x: auto; }
+  .layers .chip { flex-shrink: 0; }
+  .layernotes { flex-shrink: 0; }
 }

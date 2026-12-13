@@ -5,17 +5,20 @@
   "type": "module",
   "scripts": {
     "fetch": "node --experimental-strip-types scripts/fetch-feeds.ts",
+    "fetch:live": "node --experimental-strip-types scripts/fetch-live.ts",
     "dev": "next dev",
     "build": "next build",
     "test": "node --test --experimental-strip-types tests/*.test.ts"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
+    "leaflet": "^1.9.4",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
