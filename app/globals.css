@@ -185,6 +185,7 @@ button { cursor: pointer; }
 }
 
 /* Live kaart (/live/) */
+.tegels-donker { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
 .livepage { display: flex; flex-direction: column; height: 100dvh; }
 .livepage .top { padding-left: 24px; padding-right: 24px; }
 .livepage .top a.btn, .top a.btn { text-decoration: none; }
