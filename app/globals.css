@@ -156,8 +156,6 @@ button { cursor: pointer; }
   .kpi.src { display: none; }
   .map { height: 170px; }
   .legend { display: none; }
-  .map .lbl text { font-size: 8px; }
-  .map .lbl text + text { display: none; }
   .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 -16px; }
   .tabs button { min-height: 48px; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: 600 18px var(--cond); }
   .tabs button[aria-pressed='true'] { color: var(--ink); border-bottom-color: var(--warn); }
