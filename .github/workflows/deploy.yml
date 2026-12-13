@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '*/10 * * * *'   # elke 10 minuten (GitHub kan een paar minuten uitlopen)
+    - cron: '7,17,27,37,47,57 * * * *'   # elke 10 min, niet op het hele uur (dan slaat GitHub vaak runs over)
   workflow_dispatch:
 
 permissions:
