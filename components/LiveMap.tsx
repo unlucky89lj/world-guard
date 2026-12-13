@@ -106,7 +106,7 @@ export default function LiveMap() {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const groups = useRef<Partial<Record<LayerId, LayerGroup>>>({});
-  const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[] }>({ planes: [], ships: [], cams: [], rampen: [] });
+  const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[]; sats: SatEl[] }>({ planes: [], ships: [], cams: [], rampen: [], sats: [] });
   const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
@@ -122,7 +122,7 @@ export default function LiveMap() {
   const drawSatsRef = useRef(() => {});
 
   useEffect(() => {
-    let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined, satTimer: ReturnType<typeof setInterval> | undefined;
+    let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined, satTimer: ReturnType<typeof setInterval> | undefined, liveTimer: ReturnType<typeof setInterval> | undefined, stopLive = () => {};
     const tick = setInterval(() => setNow(Date.now()), 60_000);
     const esc = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setZoekOpen(true); return; }
@@ -156,8 +156,15 @@ export default function LiveMap() {
       setBaseRef.current = (b: Base) => { for (const l of Object.values(bases)) l.remove(); bases[b].addTo(m); };
       m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
-      let raf = 0; // wereldbol draait mee, maximaal één keer per beeldje
-      m.on('move', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const c = m.getCenter().wrap(); setCenter({ lat: c.lat, lon: c.lng }); }); });
+      // Wereldbol draait mee, hooguit 8 keer per seconde: elke update tekent de hele pagina opnieuw
+      let lastCenter = 0;
+      const center = (e: { type: string }) => {
+        const t = performance.now();
+        if (e.type === 'move' && t - lastCenter < 125) return;
+        lastCenter = t;
+        const c = m.getCenter().wrap(); setCenter({ lat: c.lat, lon: c.lng });
+      };
+      m.on('move moveend', center);
 
       // Dag- en nachtgrens, elke minuut bijgewerkt; onder de stippen
       m.createPane('nacht').style.zIndex = '350';
@@ -217,14 +224,15 @@ export default function LiveMap() {
               bundel(id, c, z).addTo(g[id]);
             }
           } else if (id === 'vliegtuigen') {
-            for (const p of planes) new (Arrow as any)([p.lat, p.lon], { radius: 4, hdg: p.hdg, color: COLOR.vliegtuigen, weight: 1, fillColor: COLOR.vliegtuigen, fillOpacity: 0.9 })
+            const b = m.getBounds().pad(0.3); // alleen wat in beeld is: scheelt duizenden pijltjes
+            for (const p of planes) if (b.contains([p.lat, p.lon])) new (Arrow as any)([p.lat, p.lon], { radius: 4, hdg: p.hdg, color: COLOR.vliegtuigen, weight: 1, fillColor: COLOR.vliegtuigen, fillOpacity: 0.9 })
               .on('click', pick(plane(p))).addTo(g.vliegtuigen);
           } else {
             for (const s of ships) dot(s.lat, s.lon, COLOR.schepen, 3, ship(s)).addTo(g.schepen);
           }
         }
       };
-      m.on('zoomend', () => drawDense());
+      m.on('moveend', () => drawDense(m.getZoom() >= DETAIL_ZOOM)); // ingezoomd: na elke verschuiving opnieuw (moveend volgt ook op zoomen)
 
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
       fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
@@ -239,20 +247,47 @@ export default function LiveMap() {
 
       // Satellieten: baangegevens per dag opgehaald, positie elke 10 s hier uitgerekend
       m.removeLayer(g.satellieten); // standaard uit: ze bedekken anders de hele kaart
-      let sats: SatEl[] = [];
+      let sats: SatEl[] = [], satPts: ({ s: SatEl } & ReturnType<typeof satPos>)[] = [], satAt = 0;
+      // Uitgezoomd: alle satellieten als stipjes op één eigen canvas (17.000 losse markers zou te traag zijn)
+      // Het canvas zit in een eigen kaartlaag en schuift tijdens het slepen vanzelf mee; pas na het loslaten wordt opnieuw getekend
+      const satPane = m.createPane('satdots'); satPane.style.zIndex = '390'; satPane.style.pointerEvents = 'none';
+      const cv = L.DomUtil.create('canvas', '', satPane), ctx = cv.getContext('2d')!, PAD = 0.3;
+      const paintSats = () => {
+        const size = m.getSize(), dpr = window.devicePixelRatio || 1, z = m.getZoom();
+        const w = Math.round(size.x * (1 + 2 * PAD)), h = Math.round(size.y * (1 + 2 * PAD)), ox = size.x * PAD, oy = size.y * PAD;
+        const show = satPts.length > 0 && m.hasLayer(g.satellieten) && z < DETAIL_ZOOM;
+        cv.style.display = show ? '' : 'none'; // geen onzichtbare extra laag meeslepen
+        if (!show) return;
+        if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; cv.style.width = `${w}px`; cv.style.height = `${h}px`; }
+        L.DomUtil.setPosition(cv, m.containerPointToLayerPoint([-ox, -oy]));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = COLOR.satellieten; ctx.globalAlpha = 0.85;
+        const W = 256 * 2 ** z; // breedte van één wereld in pixels: de kaart herhaalt zich
+        for (const p of satPts) {
+          const pt = m.latLngToContainerPoint([p.lat, p.lon]);
+          for (let x = (((pt.x + ox) % W) + W) % W; x < w; x += W) ctx.fillRect(x - 1, pt.y + oy - 1, 2, 2);
+        }
+      };
       const drawSats = () => {
-        if (!sats.length || !m.hasLayer(g.satellieten) || document.hidden) return;
-        const t = Date.now(), z = m.getZoom(), pts = sats.map((s) => ({ s, ...satPos(s, t) }));
+        if (!sats.length || document.hidden) return;
         g.satellieten.clearLayers();
-        if (z < DETAIL_ZOOM) { for (const c of cluster(pts, 360 / 2 ** (z + 2))) bundel('satellieten', c, z).addTo(g.satellieten); return; }
-        const b = m.getBounds().pad(0.2); // ingezoomd: alleen wat in beeld is
-        for (const p of pts) if (b.contains([p.lat, p.lon])) dot(p.lat, p.lon, COLOR.satellieten, 3, sat(p.s, p)).addTo(g.satellieten);
+        if (m.hasLayer(g.satellieten)) {
+          const t = Date.now();
+          if (t - satAt > 9000) { satPts = sats.map((s) => ({ s, ...satPos(s, t) })); satAt = t; }
+          if (m.getZoom() >= DETAIL_ZOOM) { // ingezoomd: aanklikbare stippen, alleen wat in beeld is
+            const b = m.getBounds().pad(0.2);
+            for (const p of satPts) if (b.contains([p.lat, p.lon])) dot(p.lat, p.lon, COLOR.satellieten, 3, sat(p.s, p)).addTo(g.satellieten);
+          }
+        }
+        paintSats();
       };
       drawSatsRef.current = drawSats;
-      m.on('moveend', drawSats);
+      m.on('zoomstart', () => { cv.style.display = 'none'; }); // tijdens de zoomanimatie kloppen de posities niet
+      m.on('moveend resize', drawSats);
       satTimer = setInterval(drawSats, 10_000);
       fetch(`${BASE}/data/sat.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<SatData>).then((d) => {
-        sats = d.sats; drawSats();
+        sats = d.sats; data.current.sats = d.sats; drawSats();
         setCount((n) => ({ ...n, satellieten: d.sats.length }));
         for (const e of d.errors) note('satellieten', e);
       }).catch(() => note('satellieten', 'Nog geen gegevens'));
@@ -271,24 +306,36 @@ export default function LiveMap() {
         for (const e of d.errors) note(e.startsWith('Windparken') ? 'windparken' : 'kabels', e);
       }).catch(() => { note('kabels', 'Nog geen gegevens'); note('windparken', 'Nog geen gegevens'); });
 
-      // Vliegtuigen, schepen en webcams: momentopname van GitHub Actions (elke ~10 min)
-      fetch(`${BASE}/data/live.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<LiveData>).then((d) => {
-        data.current = { ...data.current, planes: d.planes ?? [], ships: d.ships, cams: d.cams };
-        drawDense(true);
-        for (const c of d.cams) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
-        setCount((n) => ({ ...n, vliegtuigen: d.planes?.length ?? 0, schepen: d.ships.length, webcams: d.cams.length }));
-        setStamp(d.generatedAt);
-        const step = Math.max(1, Math.ceil((d.planes?.length ?? 0) / 4000)); // genoeg punten voor de wereldbol, niet meer
-        setGlobePts([
-          ...(d.planes ?? []).filter((_, i) => i % step === 0).map((p): GlobePoint => [p.lat, p.lon, COLOR.vliegtuigen]),
-          ...d.ships.map((x): GlobePoint => [x.lat, x.lon, COLOR.schepen]),
-          ...d.cams.map((x): GlobePoint => [x.lat, x.lon, COLOR.webcams]),
-        ]);
-        for (const e of d.errors) note(e.startsWith('Webcams') ? 'webcams' : e.startsWith('Vliegtuigen') ? 'vliegtuigen' : 'schepen', e);
-      }).catch(() => { for (const id of ['vliegtuigen', 'schepen', 'webcams'] as const) note(id, 'Nog geen gegevens'); });
+      // Vliegtuigen, schepen en webcams: momentopname van GitHub Actions (elke ~10 min); de pagina haalt zelf elke 3 min op
+      let lastStamp = '';
+      const loadLive = () => {
+        if (document.hidden) return;
+        fetch(`${BASE}/data/live.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<LiveData>).then((d) => {
+          if (dead || d.generatedAt === lastStamp) return;
+          lastStamp = d.generatedAt;
+          data.current = { ...data.current, planes: d.planes ?? [], ships: d.ships, cams: d.cams };
+          drawDense(true);
+          g.webcams.clearLayers();
+          for (const c of d.cams) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
+          setCount((n) => ({ ...n, vliegtuigen: d.planes?.length ?? 0, schepen: d.ships.length, webcams: d.cams.length }));
+          setStamp(d.generatedAt);
+          const step = Math.max(1, Math.ceil((d.planes?.length ?? 0) / 4000)); // genoeg punten voor de wereldbol, niet meer
+          setGlobePts([
+            ...(d.planes ?? []).filter((_, i) => i % step === 0).map((p): GlobePoint => [p.lat, p.lon, COLOR.vliegtuigen]),
+            ...d.ships.map((x): GlobePoint => [x.lat, x.lon, COLOR.schepen]),
+            ...d.cams.map((x): GlobePoint => [x.lat, x.lon, COLOR.webcams]),
+          ]);
+          setNotes((n) => ({ ...n, vliegtuigen: '', schepen: '', webcams: '' }));
+          for (const e of d.errors) note(e.startsWith('Webcams') ? 'webcams' : e.startsWith('Vliegtuigen') ? 'vliegtuigen' : 'schepen', e);
+        }).catch(() => { if (!lastStamp) for (const id of ['vliegtuigen', 'schepen', 'webcams'] as const) note(id, 'Nog geen gegevens'); });
+      };
+      loadLive();
+      liveTimer = setInterval(loadLive, 180_000);
+      document.addEventListener('visibilitychange', loadLive); // terug op het tabblad: meteen verversen
+      stopLive = () => document.removeEventListener('visibilitychange', loadLive);
     })();
     return () => {
-      dead = true; clearInterval(tick); clearInterval(nightTimer); clearInterval(satTimer);
+      dead = true; clearInterval(tick); clearInterval(nightTimer); clearInterval(satTimer); clearInterval(liveTimer); stopLive();
       document.removeEventListener('keydown', esc);
       map.current?.remove(); map.current = null;
     };
@@ -314,9 +361,14 @@ export default function LiveMap() {
   }, []);
   const kiesTreffer = useCallback((t: Treffer) => {
     const d = data.current;
-    const det = t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
+    if (t.soort === 'satellieten') { // laag aanzetten, anders zie je de gevonden satelliet niet
+      const m = map.current, g = groups.current.satellieten;
+      if (m && g && !m.hasLayer(g)) { m.addLayer(g); setOn((o) => ({ ...o, satellieten: true })); }
+    }
+    const det = t.soort === 'satellieten' ? sat(d.sats[t.index], satPos(d.sats[t.index], Date.now())) : t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
     map.current?.setView([t.lat, t.lon], Math.max(map.current.getZoom(), 8));
     setSel(det);
+    drawSatsRef.current();
   }, []);
   const gaNaar = useCallback((lat: number, lon: number) => map.current?.setView([lat, lon], 9), []);
   const zoekPlaats = useCallback(async (q: string) => {

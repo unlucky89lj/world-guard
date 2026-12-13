@@ -115,3 +115,12 @@ test('satellieten: geostationair blijft boven dezelfde plek op ~35.786 km; ISS-a
   const iss = satPos(['ISS', 25544, t0, 51.64, 100, 0.0005, 50, 10, 15.5], t0 + 3600e3);
   assert.ok(iss.alt > 380 && iss.alt < 440 && Math.abs(iss.lat) <= 51.7 && Math.abs(iss.kmh - 27600) < 300, JSON.stringify(iss));
 });
+
+test('zoeken op satellietnaam: begin van de naam gaat voor', () => {
+  const t0 = Date.UTC(2026, 11, 13, 12);
+  const sats = [['MISSION-1', 1, t0, 50, 0, 0, 0, 0, 15], ['ISS (ZARYA)', 25544, t0, 51.64, 100, 0.0005, 50, 10, 15.5]] as any;
+  const r = zoekLokaal('iss', { planes: [], ships: [], cams: [], rampen: [], sats }, 8, t0);
+  assert.deepEqual(r.map((x) => x.titel), ['ISS (ZARYA)', 'MISSION-1']);
+  assert.equal(r[0].soort, 'satellieten');
+  assert.equal(r[0].index, 1);
+});

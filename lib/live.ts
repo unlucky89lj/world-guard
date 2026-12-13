@@ -135,13 +135,14 @@ export function parseCoord(q: string): [number, number] | null {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
 }
 
-export interface Treffer { soort: 'vliegtuigen' | 'schepen' | 'rampen' | 'webcams'; titel: string; sub: string; lat: number; lon: number; index: number }
+export interface Treffer { soort: 'vliegtuigen' | 'schepen' | 'rampen' | 'webcams' | 'satellieten'; titel: string; sub: string; lat: number; lon: number; index: number }
 
 /** Zoekt in de eigen gegevens; vluchtnummers vooraan, dan schepen, rampen en webcams. Hooguit `max` treffers. */
 export function zoekLokaal(
   q: string,
-  d: { planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: { title: string; place?: string | null; lat?: number | null; lon?: number | null }[] },
+  d: { planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: { title: string; place?: string | null; lat?: number | null; lon?: number | null }[]; sats?: SatEl[] },
   max = 8,
+  now = Date.now(),
 ): Treffer[] {
   const s = q.trim().toLowerCase(), flat = s.replace(/\s/g, '');
   if (s.length < 2) return [];
@@ -152,6 +153,12 @@ export function zoekLokaal(
   d.rampen.forEach((x, i) => (x.title.toLowerCase().includes(s) || (x.place ?? '').toLowerCase().includes(s)) && x.lat != null && x.lon != null
     && add({ soort: 'rampen', titel: x.title, sub: x.place ?? '', lat: x.lat, lon: x.lon, index: i }));
   d.cams.forEach((x, i) => (x.title.toLowerCase().includes(s) || x.place.toLowerCase().includes(s)) && add({ soort: 'webcams', titel: x.title, sub: x.place, lat: x.lat, lon: x.lon, index: i }));
+  // Satellieten: namen die met de zoekterm beginnen eerst ("iss" → ISS (ZARYA) vóór MISSION-1)
+  const sat = (begin: boolean) => d.sats?.forEach((x, i) => {
+    const n = x[0].toLowerCase();
+    if (out.length < max && (begin ? n.startsWith(s) : !n.startsWith(s) && n.includes(s))) { const p = satPos(x, now); add({ soort: 'satellieten', titel: x[0], sub: `Satelliet · ${Math.round(p.alt).toLocaleString('nl-NL')} km hoog`, lat: p.lat, lon: p.lon, index: i }); }
+  });
+  sat(true); sat(false);
   return out;
 }
 
