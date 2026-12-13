@@ -42,9 +42,10 @@ export default function LiveMap() {
       if (dead || !box.current) return;
       const m = L.map(box.current, { preferCanvas: true, worldCopyJump: true, minZoom: 2 }).setView([30, 10], 3);
       map.current = m;
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 18, subdomains: 'abcd',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      // CARTO vraagt sinds kort een sleutel; OSM-tegels worden met CSS donker gemaakt (.tegels-donker)
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, className: 'tegels-donker',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers',
       }).addTo(m);
       m.attributionControl.addAttribution('Vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>');
       for (const l of LAYERS) groups.current[l.id] = L.layerGroup().addTo(m);
