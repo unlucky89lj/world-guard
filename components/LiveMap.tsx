@@ -1,11 +1,14 @@
 'use client';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { Map as LMap, LayerGroup, Polygon } from 'leaflet';
+import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
 import { cluster, nightPolygon, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 import { ago, BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 
+type Base = 'satelliet' | 'kaart';
+const BASE_KEY = 'wg-achtergrond';
+const savedBase = (): Base => { try { return localStorage.getItem(BASE_KEY) === 'kaart' ? 'kaart' : 'satelliet'; } catch { return 'satelliet'; } };
 type LayerId = 'rampen' | 'vliegtuigen' | 'schepen' | 'webcams';
 const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'rampen', label: 'Rampen', color: '#FF3B2F' },
@@ -49,6 +52,8 @@ export default function LiveMap() {
   const [query, setQuery] = useState('');
   const [searchNote, setSearchNote] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const [base, setBase] = useState<Base>('satelliet');
+  const setBaseRef = useRef<(b: Base) => void>(() => {});
 
   useEffect(() => {
     let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined;
@@ -58,13 +63,27 @@ export default function LiveMap() {
     (async () => {
       const L = (await import('leaflet')).default;
       if (dead || !box.current) return;
+      const base = savedBase();
+      setBase(base);
       const m = L.map(box.current, { preferCanvas: true, worldCopyJump: true, minZoom: 2 }).setView([30, 10], 3);
       map.current = m;
-      // CARTO vraagt sinds kort een sleutel; OSM-tegels worden met CSS donker gemaakt (.tegels-donker)
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19, className: 'tegels-donker',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers',
-      }).addTo(m);
+      // Twee achtergronden: satelliet (EOX Sentinel-2, gratis niet-commercieel met bronvermelding) en kaart (OSM, donker gemaakt)
+      const eox = 'https://tiles.maps.eox.at/wmts/1.0.0';
+      const bases: Record<Base, Layer> = {
+        satelliet: L.layerGroup([
+          L.tileLayer(`${eox}/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg`, {
+            maxZoom: 19, maxNativeZoom: 14, className: 'tegels-satelliet',
+            attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> door <a href="https://eox.at">EOX IT Services GmbH</a> (bevat aangepaste Copernicus Sentinel-gegevens 2024)',
+          }),
+          L.tileLayer(`${eox}/overlay_bright_3857/default/g/{z}/{y}/{x}.png`, { maxZoom: 19, maxNativeZoom: 16, attribution: 'Grenzen en namen &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers, weergave &copy; EOX' }),
+        ]),
+        kaart: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19, className: 'tegels-donker',
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers',
+        }),
+      };
+      bases[base].addTo(m);
+      setBaseRef.current = (b: Base) => { for (const l of Object.values(bases)) l.remove(); bases[b].addTo(m); };
       m.attributionControl.addAttribution('Vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
 
@@ -157,6 +176,11 @@ export default function LiveMap() {
     };
   }, []);
 
+  const chooseBase = (b: Base) => {
+    setBase(b); setBaseRef.current(b);
+    try { localStorage.setItem(BASE_KEY, b); } catch { /* privémodus: keuze geldt alleen nu */ }
+  };
+
   const toggle = (id: LayerId) => {
     const m = map.current, g = groups.current[id];
     setOn((o) => ({ ...o, [id]: !o[id] }));
@@ -216,6 +240,11 @@ export default function LiveMap() {
       </div>
       <div className="livewrap">
         <div ref={box} className="livemap" aria-label="Live wereldkaart met rampen, vliegtuigen, schepen en webcams" />
+        <div className="achtergrond" role="group" aria-label="Achtergrond">
+          {(['satelliet', 'kaart'] as const).map((b) => (
+            <button key={b} aria-pressed={base === b} onClick={() => chooseBase(b)}>{b === 'satelliet' ? 'Satelliet' : 'Kaart'}</button>
+          ))}
+        </div>
         {sel && (
           <aside className="detail" aria-label="Details">
             <button className="sluit" onClick={() => setSel(null)} aria-label="Sluiten">×</button>
