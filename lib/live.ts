@@ -12,6 +12,26 @@ const pos = (lat: unknown, lon: unknown) =>
   typeof lat === 'number' && typeof lon === 'number' && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
 const txt = (v: unknown, max = 80) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
+/**
+ * Schepen uit de open gegevens van Fintraffic (meri.digitraffic.fi): posities plus een aparte lijst met namen.
+ * Alleen posities van het laatste uur; de bron bewaart ook schepen die al lang uit beeld zijn.
+ */
+export function parseDigitraffic(posities: any, namen: any, nu: number): Ship[] {
+  const naam = new Map<number, string>();
+  if (Array.isArray(namen)) for (const v of namen) if (Number.isInteger(v?.mmsi)) naam.set(v.mmsi, txt(v.name, 40));
+  if (!Array.isArray(posities?.features)) return [];
+  return posities.features.flatMap((f: any): Ship[] => {
+    const [lon, lat] = f?.geometry?.coordinates ?? [], p = f?.properties ?? {}, id = f?.mmsi;
+    if (!pos(lat, lon) || !Number.isInteger(id) || typeof p.timestampExternal !== 'number' || nu - p.timestampExternal > 3_600_000) return [];
+    return [{
+      id, name: naam.get(id) || `MMSI ${id}`, lat, lon,
+      sog: typeof p.sog === 'number' && p.sog < 102.3 ? p.sog : 0, // 102.3 = onbekend
+      cog: typeof p.cog === 'number' && p.cog < 360 ? p.cog : 0,
+      time: new Date(p.timestampExternal).toISOString(),
+    }];
+  });
+}
+
 /** Eén bericht van wss://stream.aisstream.io (type PositionReport). */
 export function parseAis(msg: any): Ship | null {
   const m = msg?.MetaData, p = msg?.Message?.PositionReport;

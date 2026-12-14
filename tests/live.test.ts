@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor, parseDigitraffic } from '../lib/live.ts';
 import { parseUsgs } from '../lib/parse.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
@@ -195,4 +195,25 @@ test('ringen uit echte meldingen: van de USGS-gegevens via de parser tot de ring
   assert.ok(r[5].length > 0, 'zonder diepte rekent hij met een ondiepe beving');
   assert.ok(r[6].length > 0, 'een negatieve diepte (boven zeeniveau) telt als nul');
   assert.equal(ringenVoor({ kind: 'storm', value: 'Rood' }), undefined);
+});
+
+test('schepen van Digitraffic: naam erbij, oude en kapotte posities eruit, onbekende snelheid en koers op nul', () => {
+  const nu = 1797236960000;
+  const f = (mmsi: unknown, lon: unknown, lat: unknown, props: object) => ({ mmsi, type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { mmsi, ...props } });
+  const posities = { type: 'FeatureCollection', features: [
+    f(230291000, 24.971245, 60.169033, { sog: 10.7, cog: 333, timestampExternal: nu - 17_000 }),
+    f(631010115, 28.599317, 59.91195, { sog: 102.3, cog: 360, timestampExternal: nu - 1000 }),
+    f(111, 25, 60, { sog: 1, cog: 1, timestampExternal: nu - 2 * 3_600_000 }), // twee uur oud
+    f(222, 250, 60, { sog: 1, cog: 1, timestampExternal: nu }),               // onmogelijke lengtegraad
+    f('x', 25, 60, { sog: 1, cog: 1, timestampExternal: nu }),
+    null,
+  ] };
+  const namen = [{ mmsi: 230291000, name: '  SILJA   SERENADE  ', shipType: 60 }, { mmsi: 'kapot' }, null];
+  const s = parseDigitraffic(posities, namen, nu);
+  assert.deepEqual(s.map((x) => x.id), [230291000, 631010115]);
+  assert.equal(s[0].lat, 60.169033);
+  assert.equal(s[0].sog, 10.7);
+  assert.equal(s[0].name, 'SILJA SERENADE');
+  assert.deepEqual([s[1].name, s[1].sog, s[1].cog], ['MMSI 631010115', 0, 0]);
+  assert.deepEqual(parseDigitraffic({ kapot: true }, 'x', nu), []);
 });
