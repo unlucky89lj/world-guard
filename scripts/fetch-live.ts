@@ -2,7 +2,7 @@
 // De sleutels staan als GitHub-secrets (OPENSKY_CLIENT_ID/SECRET, AISSTREAM_KEY, WINDY_KEY) en komen nooit in de browser.
 // Mislukt er iets, dan gaat de build gewoon door: de kaart toont dan de foutmelding.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { parseAis, parseDigitraffic, parseOpenSky, parseRoute, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { parseAis, parseDigitraffic, parseOpenSky, parseOpenWaters, parseRoute, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 
 const OPENSKY_TOKEN = 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
 
@@ -62,6 +62,33 @@ async function oostzee(): Promise<Ship[]> {
   return parseDigitraffic(posities, namen, Date.now());
 }
 
+// Gebieden van 10 bij 10 graden: zonder account mag één vraag hooguit 100 vierkante graden beslaan, en 20 vragen per minuut
+const GEBIEDEN: [naam: string, minLat: number, minLon: number][] = [
+  ['Noordzee west en Kanaal', 50, -6], ['Noordzee oost, Nederland en Denemarken', 50, 4], ['Golf van Biskaje', 40, -10], ['Straat van Gibraltar', 30, -10],
+  ['Middellandse Zee west', 36, 0], ['Adriatische Zee', 36, 10], ['Egeïsche Zee', 30, 20], ['Noorse kust', 58, 4], ['Noord-Noorwegen', 62, 10],
+  ['Noordoostkust VS', 36, -77], ['Golf van Mexico', 24, -98], ['Californië', 32, -123], ['Seattle en Vancouver', 44, -128],
+  ['Singapore', 0, 100], ['Shanghai en Korea', 30, 120], ['Japan', 30, 130],
+];
+
+/** Schepen uit Open Waters: open overheidsbronnen en ontvangers van vrijwilligers, gratis voor eigen gebruik en zonder account. */
+async function openWaters(): Promise<Ship[]> {
+  const alle: Ship[] = [], telling: string[] = [];
+  for (const [naam, lat, lon] of GEBIEDEN) {
+    try {
+      // De dienst vraagt om een User-Agent met de naam van de toepassing en een contact
+      const r = await fetch(`https://ais.openwaters.io/v1/vessels?bbox=${lat},${lon},${lat + 10},${lon + 10}&max_age=30m`,
+        { headers: { 'User-Agent': 'world-guard/1.0 (https://github.com/unlucky89lj/world-guard)' }, signal: AbortSignal.timeout(15_000) });
+      if (!r.ok) throw new Error(String(r.status));
+      const s = parseOpenWaters(await r.json());
+      alle.push(...s); telling.push(`${naam} ${s.length}`);
+    } catch (e) { telling.push(`${naam} mislukt (${(e as Error).message})`); }
+    await new Promise((klaar) => setTimeout(klaar, 3200)); // onder de 20 vragen per minuut blijven
+  }
+  console.log('Open Waters per gebied: ' + telling.join(', '));
+  if (!alle.length) throw new Error('Schepen: Open Waters gaf geen schepen');
+  return alle;
+}
+
 async function cams(key: string): Promise<Cam[]> {
   return camPages(key).catch((e) => { throw new Error(e.message?.startsWith('Webcams') ? e.message : 'Webcams: verbinding met Windy mislukt'); });
 }
@@ -89,9 +116,9 @@ await Promise.all([
   planes(OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET).then((p) => { body.planes = p; },
     (e) => body.errors.push(e.message?.startsWith('Vliegtuigen') ? e.message : 'Vliegtuigen: OpenSky niet bereikbaar')),
   // Schepen: de Oostzee altijd (zonder sleutel), de rest van de wereld erbij zodra er een aisstream-sleutel is
-  Promise.allSettled([oostzee(), AISSTREAM_KEY ? ships(AISSTREAM_KEY) : Promise.resolve<Ship[]>([])]).then(([zee, wereld]) => {
+  Promise.allSettled([oostzee(), openWaters(), AISSTREAM_KEY ? ships(AISSTREAM_KEY) : Promise.resolve<Ship[]>([])]).then((bronnen) => {
     const alle = new Map<number, Ship>();
-    for (const r of [zee, wereld]) if (r.status === 'fulfilled') for (const sh of r.value) alle.set(sh.id, sh); else body.errors.push(r.reason?.message?.startsWith('Schepen') ? r.reason.message : 'Schepen: Digitraffic niet bereikbaar');
+    for (const r of bronnen) if (r.status === 'fulfilled') for (const sh of r.value) alle.set(sh.id, sh); else body.errors.push(r.reason?.message?.startsWith('Schepen') ? r.reason.message : 'Schepen: een bron was niet bereikbaar');
     body.ships = [...alle.values()];
     if (!AISSTREAM_KEY && body.ships.length) body.errors.push('Schepen: alleen de Oostzee; de rest van de wereld volgt met een aisstream-sleutel');
   }),

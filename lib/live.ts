@@ -32,6 +32,21 @@ export function parseDigitraffic(posities: any, namen: any, nu: number): Ship[] 
   });
 }
 
+/** Schepen uit een gebiedsvraag bij Open Waters (ais.openwaters.io): GeoJSON; onbekende waarden ontbreken daar gewoon. */
+export function parseOpenWaters(json: any): Ship[] {
+  if (!Array.isArray(json?.features)) return [];
+  return json.features.flatMap((f: any): Ship[] => {
+    const [lon, lat] = f?.geometry?.coordinates ?? [], p = f?.properties ?? {}, id = Number(f?.id ?? p.mmsi);
+    if (!pos(lat, lon) || !Number.isInteger(id) || id <= 0) return [];
+    return [{
+      id, name: txt(p.name, 40) || `MMSI ${id}`, lat, lon,
+      sog: typeof p.sog === 'number' && p.sog >= 0 && p.sog < 102.3 ? p.sog : 0,
+      cog: typeof p.cog === 'number' && p.cog >= 0 && p.cog < 360 ? p.cog : 0,
+      time: txt(p.seen, 40),
+    }];
+  });
+}
+
 /** Eén bericht van wss://stream.aisstream.io (type PositionReport). */
 export function parseAis(msg: any): Ship | null {
   const m = msg?.MetaData, p = msg?.Message?.PositionReport;
