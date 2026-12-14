@@ -185,6 +185,8 @@ button { cursor: pointer; }
 }
 
 /* Live kaart (/live/) */
+/* Hoort bij het dichten van de naden in LiveMap: overlappende tegelranden mogen niet optellen */
+.livemap .tegels-satelliet img.leaflet-tile, .livemap .tegels-donker img.leaflet-tile { mix-blend-mode: normal; }
 .tegels-satelliet { filter: brightness(.75) saturate(.85) contrast(1.05); }
 .tegels-donker { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
 .livepage { display: flex; flex-direction: column; height: 100dvh; }
