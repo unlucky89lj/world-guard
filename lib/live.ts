@@ -312,7 +312,8 @@ export function perDag(hist: Meting[], nu: number): { dag: string; n: number | n
 
 /** Lijnvluchten (roepnaam van drie letters en een nummer) met de hoogste waarde eerst; voor de vluchtkaartjes. */
 export function topVluchten(planes: Plane[], veld: 'alt' | 'kmh', n = 3): Plane[] {
-  return planes.filter((p) => /^[A-Z]{3}\d/.test(p.call) && p[veld] !== null).sort((a, b) => b[veld]! - a[veld]!).slice(0, n);
+  // Boven 1.250 km/u of 14 km is het een meetfout, geen lijnvlucht
+  return planes.filter((p) => /^[A-Z]{3}\d/.test(p.call) && p[veld] !== null && (p.kmh ?? 0) <= 1250 && (p.alt ?? 0) <= 14_000).sort((a, b) => b[veld]! - a[veld]!).slice(0, n);
 }
 
 /** Antwoord van adsbdb.com (route bij een roepnaam) naar vertrek en aankomst; null als het geen bruikbare route is. */

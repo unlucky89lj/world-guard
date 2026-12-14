@@ -121,6 +121,8 @@ export default function LiveMap() {
   const [panel, setPanel] = useState(false); // lagenpaneel op de telefoon
   const [hist, setHist] = useState<Meting[]>([]);
   const [routes, setRoutes] = useState<Record<string, Route>>({});
+  const [toets, setToets] = useState('⌘K'); // pas in de browser bepalen, anders verschilt de pagina van de gebouwde versie
+  useEffect(() => { if (!/Mac|iPhone|iPad/.test(navigator.platform)) setToets('Ctrl K'); }, []);
   const [beeld, setBeeld] = useState<'overzicht' | 'kaart'>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
   const [center, setCenter] = useState({ lat: 30, lon: 10 });
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
@@ -448,7 +450,7 @@ export default function LiveMap() {
       <header className="top">
         <h1>World Guard live</h1>
         <button className="zoekknop" onClick={() => setZoekOpen(true)} aria-haspopup="dialog">
-          <Icon name="zoek" /><span>Zoek vlucht, schip, plaats…</span><kbd>⌘K</kbd>
+          <Icon name="zoek" /><span>Zoek vlucht, schip, plaats…</span><kbd>{toets}</kbd>
         </button>
         <button className="btn" aria-pressed={beeld === 'kaart'} onClick={() => setBeeld(beeld === 'kaart' ? 'overzicht' : 'kaart')}>{beeld === 'kaart' ? 'Overzicht' : 'Kaart'}</button>
         <a className="btn" href={`${BASE}/`}>Dashboard</a>

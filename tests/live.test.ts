@@ -155,7 +155,7 @@ test('geschiedenis: ongeldige regels vallen weg, ouder dan een week ook, per dag
 
 test('vluchtkaartjes: alleen lijnvluchten, hoogste eerst; route alleen met twee geldige luchthavens', () => {
   const p = (call: string, alt: number | null, kmh: number | null) => ({ id: call, call, country: '', lat: 0, lon: 0, alt, kmh, hdg: null });
-  const planes = [p('KLM1023', 10_000, 900), p('N123AB', 15_000, 400), p('UAE148', 12_000, 950), p('DLH400', null, 800), p('', 13_000, 990)];
+  const planes = [p('KLM1023', 10_000, 900), p('N123AB', 15_000, 400), p('UAE148', 12_000, 950), p('DLH400', null, 800), p('', 13_000, 990), p('RYR5N', 10_973, 4912), p('TST1', 30_000, 800)];
   assert.deepEqual(topVluchten(planes, 'alt').map((x) => x.call), ['UAE148', 'KLM1023']);
   assert.deepEqual(topVluchten(planes, 'kmh', 2).map((x) => x.call), ['UAE148', 'KLM1023']);
   const antwoord = { response: { flightroute: { origin: { iata_code: 'AMS', municipality: 'Amsterdam', name: 'Schiphol' }, destination: { iata_code: 'JFK', name: 'John F Kennedy' } } } };
