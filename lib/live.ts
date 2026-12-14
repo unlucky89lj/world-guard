@@ -246,3 +246,22 @@ export function satPos(s: SatEl, t: number): { lat: number; lon: number; alt: nu
   const lon = ((((Math.atan2(y, x) - gmst) / RAD) % 360) + 540) % 360 - 180;
   return { lat: Math.atan2(z, Math.hypot(x, y)) / RAD, lon, alt: r - RE, kmh: Math.sqrt(MU * (2 / r - 1 / a)) * 3600 };
 }
+
+// ---------- overzichtsscherm ----------
+
+/** Verdeelt waarden over gelijke vakken tussen min en max; waarden erbuiten tellen in het eerste of laatste vak. */
+export function verdeling(waarden: (number | null)[], min: number, max: number, vakken: number): number[] {
+  const uit = new Array<number>(vakken).fill(0);
+  for (const w of waarden) {
+    if (w === null || !Number.isFinite(w)) continue;
+    uit[Math.min(vakken - 1, Math.max(0, Math.floor(((w - min) / (max - min)) * vakken)))]++;
+  }
+  return uit;
+}
+
+/** Telt hoe vaak elke naam voorkomt, meest voorkomende eerst. */
+export function telPer(namen: string[]): [string, number][] {
+  const m = new Map<string, number>();
+  for (const n of namen) m.set(n, (m.get(n) ?? 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}

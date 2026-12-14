@@ -6,6 +6,7 @@ import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
 import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
+import Overzicht from './Overzicht.tsx';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
 type Base = 'gloed' | 'satelliet' | 'kaart';
@@ -118,6 +119,7 @@ export default function LiveMap() {
   const [now, setNow] = useState(() => Date.now());
   const [base, setBase] = useState<Base>('satelliet');
   const [panel, setPanel] = useState(false); // lagenpaneel op de telefoon
+  const [beeld, setBeeld] = useState<'overzicht' | 'kaart'>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
   const [center, setCenter] = useState({ lat: 30, lon: 10 });
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
   const setBaseRef = useRef<(b: Base) => void>(() => {});
@@ -407,16 +409,18 @@ export default function LiveMap() {
     }
     const det = t.soort === 'satellieten' ? sat(d.sats[t.index], satPos(d.sats[t.index], Date.now())) : t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
     map.current?.setView([t.lat, t.lon], Math.max(map.current.getZoom(), 8));
+    setBeeld('kaart');
     setSel(det);
     drawSatsRef.current();
   }, []);
-  const gaNaar = useCallback((lat: number, lon: number) => map.current?.setView([lat, lon], 9), []);
+  const gaNaar = useCallback((lat: number, lon: number) => { setBeeld('kaart'); map.current?.setView([lat, lon], 9); }, []);
   const zoekPlaats = useCallback(async (q: string) => {
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=nl&q=${encodeURIComponent(q)}`);
       const [place] = (await res.json()) as { boundingbox: [string, string, string, string] }[];
       if (!place) return `Niets gevonden voor "${q}"`;
       const [south, north, west, east] = place.boundingbox.map(Number);
+      setBeeld('kaart');
       map.current?.fitBounds([[south, west], [north, east]], { maxZoom: 10 });
       return null;
     } catch { return 'Zoeken lukt nu niet, probeer het later opnieuw'; }
@@ -426,11 +430,13 @@ export default function LiveMap() {
   const acties = useMemo<Actie[]>(() => [
     ...LAYERS.map((l) => ({ id: `laag-${l.id}`, label: `${l.label} ${on[l.id] ? 'verbergen' : 'tonen'}`, icon: icoon(l.id), doe: () => toggle(l.id) })),
     ...BASES.filter((b) => b.id !== base).map((b) => ({ id: `achtergrond-${b.id}`, label: `Achtergrond: ${b.label}`, icon: icoon('lagen'), doe: () => chooseBase(b.id) })),
-    { id: 'wereld', label: 'Hele wereld tonen', icon: icoon('wereld'), doe: () => map.current?.setView([30, 10], 3) },
+    { id: 'wereld', label: 'Hele wereld tonen', icon: icoon('wereld'), doe: () => { setBeeld('kaart'); map.current?.setView([30, 10], 3); } },
     { id: 'locatie', label: 'Ga naar mijn locatie', icon: icoon('locatie'), doe: () => navigator.geolocation?.getCurrentPosition((p) => gaNaar(p.coords.latitude, p.coords.longitude)) },
   ], [on, base, icoon, gaNaar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ageMin = stamp ? (now - Date.parse(stamp)) / 60_000 : Infinity;
+  const status = stamp ? `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}` : '';
+  const naarKaart = useCallback((lat?: number, lon?: number) => { setBeeld('kaart'); if (lat !== undefined && lon !== undefined) map.current?.setView([lat, lon], 6); }, []);
 
   return (
     <div className="livepage">
@@ -439,6 +445,7 @@ export default function LiveMap() {
         <button className="zoekknop" onClick={() => setZoekOpen(true)} aria-haspopup="dialog">
           <Icon name="zoek" /><span>Zoek vlucht, schip, plaats…</span><kbd>⌘K</kbd>
         </button>
+        <button className="btn" aria-pressed={beeld === 'kaart'} onClick={() => setBeeld(beeld === 'kaart' ? 'overzicht' : 'kaart')}>{beeld === 'kaart' ? 'Overzicht' : 'Kaart'}</button>
         <a className="btn" href={`${BASE}/`}>Dashboard</a>
       </header>
       <div className="livewrap">
@@ -507,9 +514,15 @@ export default function LiveMap() {
           </ul>
           <p className="lagenstatus" role="status">
             {stamp && <i className={`vers ${ageMin < FRESH_MIN ? 'ok' : 'oud'}`} aria-hidden="true" />}
-            {[stamp && `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}`].filter(Boolean).join('. ')}
+            {status}
           </p>
         </aside>
+        {beeld === 'overzicht' && (
+          <Overzicht
+            planes={data.current.planes} rampen={data.current.rampen} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart}
+            tellers={[['Satellieten', count.satellieten, COLOR.satellieten], ['Rampen', count.rampen, COLOR.rampen], ['Webcams', count.webcams, COLOR.webcams], ['Zeekabels', count.kabels, COLOR.kabels], ['Windparken', count.windparken, COLOR.windparken]]}
+          />
+        )}
       </div>
       {zoekOpen && <Zoekvenster onClose={sluitZoek} zoek={zoek} kiesTreffer={kiesTreffer} gaNaar={gaNaar} zoekPlaats={zoekPlaats} acties={acties} icoon={icoon} />}
     </div>

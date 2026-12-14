@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling } from '../lib/live.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -123,4 +123,12 @@ test('zoeken op satellietnaam: begin van de naam gaat voor', () => {
   assert.deepEqual(r.map((x) => x.titel), ['ISS (ZARYA)', 'MISSION-1']);
   assert.equal(r[0].soort, 'satellieten');
   assert.equal(r[0].index, 1);
+});
+
+test('verdeling: vakken, randen en lege waarden', () => {
+  assert.deepEqual(verdeling([0, 999, 1000, 5000, 12999, 13000, 20000, -5, null, NaN], 0, 13000, 13), [3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3]);
+});
+
+test('telPer: meest voorkomende eerst, gelijke op naam', () => {
+  assert.deepEqual(telPer(['storm', 'aardbeving', 'storm', 'bosbrand']), [['storm', 2], ['aardbeving', 1], ['bosbrand', 1]]);
 });
