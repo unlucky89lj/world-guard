@@ -404,12 +404,44 @@ const ZAKENJETS = /^(EJA|NJE|VJT|LXJ)\d/;
  */
 export const isPrive = (call: string): boolean => call.length >= 3 && (ZAKENJETS.test(call) || !/^[A-Z]{3}\d/.test(call));
 
+// Zelfde regel als in de iPhone-widget (scriptable/World Guard.js): hetzelfde verhaal bij minstens twee verschillende bronnen
+const STOPWOORDEN = new Set(('about after again against their there these those which while where would could should ' +
+  'people says said over under into from with this that have been were will more than year years after ' +
+  'nieuwe wordt worden hebben heeft naar over onder door voor tegen omdat zijn haar deze die dat niet').split(' '));
+const woorden = (tekst: string) => new Set(tekst.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !STOPWOORDEN.has(w)));
+type Bericht = { id: string; section: string; time: string; title: string; source: string };
+
 /**
- * Nieuwsblok: de vijf nieuwste berichten, waarvan twee tech als die er zijn. Wereldnieuws komt veel vaker binnen en drukt tech er anders uit.
- * Heeft een van de twee te weinig berichten, dan vult de ander aan.
+ * Belangrijk nieuws van de laatste drie uur: per verhaal het eerste bericht met het aantal bronnen dat erover schrijft.
+ * De andere berichten over hetzelfde verhaal krijgen 0, zodat het blok ze niet nog eens toont.
  */
-export function kiesNieuws<T extends { section: string; time: string }>(items: T[], n = 5, tech = 2): T[] {
-  const nieuwste = (soort: boolean) => items.filter((i) => (i.section === 'tech') === soort).sort((a, b) => b.time.localeCompare(a.time));
-  const t = nieuwste(true), w = nieuwste(false).slice(0, n - Math.min(tech, t.length));
-  return [...w, ...t.slice(0, n - w.length)].sort((a, b) => b.time.localeCompare(a.time));
+export function belangrijkNieuws<T extends Bericht>(items: T[], nu: number): Map<string, number> {
+  const recent = items.filter((i) => i.section !== 'rampen' && nu - Date.parse(i.time) < 3 * 3600_000).map((i) => ({ item: i, w: woorden(i.title) }));
+  const uit = new Map<string, number>(), gebruikt = new Set<string>();
+  for (const a of recent) {
+    if (gebruikt.has(a.item.id)) continue;
+    const bronnen = new Set([a.item.source.replace(/ .*/, '')]), zelfde: string[] = [];
+    for (const b of recent) {
+      const bron = b.item.source.replace(/ .*/, '');
+      if (b === a || gebruikt.has(b.item.id) || bronnen.has(bron)) continue;
+      let gedeeld = 0;
+      for (const w of a.w) if (b.w.has(w)) gedeeld++;
+      if (gedeeld >= 3) { bronnen.add(bron); gebruikt.add(b.item.id); zelfde.push(b.item.id); }
+    }
+    if (bronnen.size >= 2) { gebruikt.add(a.item.id); uit.set(a.item.id, bronnen.size); for (const id of zelfde) uit.set(id, 0); }
+  }
+  return uit;
+}
+
+/**
+ * Nieuwsblok: belangrijk nieuws altijd bovenaan, daaronder de nieuwste berichten, waarvan twee tech als die er zijn.
+ * Wereldnieuws komt veel vaker binnen en drukt tech er anders uit. Heeft een van de twee te weinig berichten, dan vult de ander aan.
+ */
+export function kiesNieuws<T extends Bericht>(items: T[], belangrijk: ReadonlyMap<string, number> = new Map(), n = 5, tech = 2): T[] {
+  const opTijd = (a: T, b: T) => b.time.localeCompare(a.time);
+  const top = items.filter((i) => belangrijk.get(i.id)).sort(opTijd).slice(0, n), rest = items.filter((i) => !belangrijk.has(i.id));
+  const over = n - top.length, t = rest.filter((i) => i.section === 'tech').sort(opTijd);
+  const w = rest.filter((i) => i.section !== 'tech').sort(opTijd).slice(0, Math.max(0, over - Math.min(tech, t.length)));
+  return [...top, ...[...w, ...t.slice(0, Math.max(0, over - w.length))].sort(opTijd)];
 }
