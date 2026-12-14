@@ -213,7 +213,7 @@ export default function LiveMap() {
       showBase(base);
       m.on('zoomend', () => { if (cur === 'gloed') { showBase('gloed'); toonNamen(); } });
       setBaseRef.current = showBase;
-      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://openwaters.io">Open Waters</a>, <a href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</a> (CC BY 4.0) en <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
+      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://openwaters.io/ais/">Open Waters AIS</a> (met gegevens van AISHub, aisstream.io en BarentsWatch; bevat gegevens onder de Noorse licentie voor open overheidsgegevens, NLOD, verspreid door Kystverket), <a href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</a> (CC BY 4.0) en <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
       // Wereldbol draait mee, hooguit 8 keer per seconde: elke update tekent de hele pagina opnieuw
       let lastCenter = 0;
