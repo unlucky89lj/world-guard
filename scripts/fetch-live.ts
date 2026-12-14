@@ -60,7 +60,7 @@ async function oostzee(): Promise<Ship[]> {
   };
   const [posities, namen] = await Promise.all([haal('locations'), haal('vessels').catch(() => [])]); // zonder namen tonen we het nummer
   const uit = parseDigitraffic(posities, namen, Date.now());
-  console.log(`Oostzee: ${uit.length} schepen, waarvan ${uit.filter((x) => x.jacht).length} jachten; velden scheepslijst: ${Object.keys(namen?.[0] ?? {}).join(',')}`);
+  console.log(`Oostzee: ${uit.length} schepen, waarvan ${uit.filter((x) => x.jacht).length} jachten`);
   return uit;
 }
 
@@ -107,7 +107,6 @@ async function camPages(key: string): Promise<Cam[]> {
       { headers: { 'x-windy-api-key': key }, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) { if (all.length) break; throw new Error(res.status === 401 ? 'Webcams: Windy weigert de sleutel (foutcode 401), controleer WINDY_KEY in GitHub' : `Webcams: Windy gaf foutcode ${res.status}`); }
     const json = await res.json();
-    if (!offset) console.log('Windy speler, voorbeeld:', JSON.stringify(json?.webcams?.[0]?.player));
     const page = parseWindy(json);
     if (!page.length) break;
     all.push(...page);

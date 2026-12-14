@@ -145,6 +145,8 @@ export default function LiveMap() {
     setAlleen(alleenRef.current);
     hertekenRef.current();
   };
+  // Gezocht of aangeklikt wat het filter nu verbergt: dan gaat het filter uit, anders opent het kaartje zonder dat je iets op de kaart ziet
+  const toonOndanksFilter = (id: 'vliegtuigen' | 'schepen', hoortErbij: boolean) => { if (alleenRef.current[id] && !hoortErbij) wisselAlleen(id); };
   const [beeld, setBeeld] = useState<Beeld>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
   const [nieuwsOpen, setNieuwsOpen] = useState(false); // het nieuws laadt pas als je het opent en blijft daarna staan (zoekterm en filter blijven bewaard)
   // Het adres onthoudt de weergave (#kaart, #nieuws), zodat een link of herladen op dezelfde plek uitkomt
@@ -343,13 +345,18 @@ export default function LiveMap() {
 
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
       // Elke minuut opnieuw: het bestand is klein, en belangrijk nieuws en nieuwe rampen moeten er zonder herladen staan
-      let feedStamp = '';
+      let feedStamp = '', feedEtag = '';
       const loadFeeds = () => { if (document.hidden) return;
         // Ouder dan een dag is geen nieuws meer: dan liever niets tonen
         fetch(`${BASE}/data/nieuwsupdate.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<Nieuwsupdate | null>)
           .then((u) => { if (!dead) setUpdate(u && Date.now() - Date.parse(u.tijd) < 24 * 3600_000 ? u : null); }).catch(() => {});
-        fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
-        if (dead || d.generatedAt === feedStamp) return;
+        // Elke minuut vragen is alleen goedkoop als er bij 'niet gewijzigd' niets binnenkomt (ETag), net als bij de vliegtuigen
+        fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store', headers: feedEtag ? { 'If-None-Match': feedEtag } : {} }).then((r) => {
+          if (r.status === 304) return null;
+          feedEtag = r.headers.get('ETag') ?? '';
+          return r.json() as Promise<FeedResponse>;
+        }).then((d) => {
+        if (dead || !d || d.generatedAt === feedStamp) return;
         feedStamp = d.generatedAt;
         g.rampen.clearLayers();
         const pins = d.items.filter((i) => i.section === 'rampen' && Number.isFinite(i.lat) && Number.isFinite(i.lon));
@@ -535,6 +542,8 @@ export default function LiveMap() {
       const m = map.current, g = groups.current.satellieten;
       if (m && g && !m.hasLayer(g)) { m.addLayer(g); setOn((o) => ({ ...o, satellieten: true })); }
     }
+    if (t.soort === 'vliegtuigen') toonOndanksFilter('vliegtuigen', isPrive(d.planes[t.index].call));
+    if (t.soort === 'schepen') toonOndanksFilter('schepen', !!d.ships[t.index].jacht);
     const det = t.soort === 'satellieten' ? sat(d.sats[t.index], satPos(d.sats[t.index], Date.now())) : t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
     map.current?.setView([t.lat, t.lon], Math.max(map.current.getZoom(), 8));
     setBeeld('kaart');
@@ -565,14 +574,14 @@ export default function LiveMap() {
   useEffect(() => ringenRef.current(sel), [sel]);
   const ageMin = stamp ? (now - Date.parse(stamp)) / 60_000 : Infinity;
   const status = stamp ? `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}` : '';
-  const toonVlucht = useCallback((p: Plane) => { setBeeld('kaart'); map.current?.setView([p.lat, p.lon], Math.max(map.current.getZoom(), 6)); setSel(plane(p)); }, []);
+  const toonVlucht = useCallback((p: Plane) => { toonOndanksFilter('vliegtuigen', isPrive(p.call)); setBeeld('kaart'); map.current?.setView([p.lat, p.lon], Math.max(map.current.getZoom(), 6)); setSel(plane(p)); }, []);
   const naarKaart = useCallback((lat?: number, lon?: number) => { setBeeld('kaart'); if (lat !== undefined && lon !== undefined) map.current?.setView([lat, lon], 6); }, []);
 
   return (
     <div className="livepage">
       <header className="top">
         <h1>World Guard</h1>
-        <button className="zoekknop" onClick={() => setZoekOpen(true)} aria-haspopup="dialog">
+        <button className="zoekknop" onClick={() => setZoekOpen(true)} aria-haspopup="dialog" aria-label="Zoek vlucht, schip of plaats">
           <Icon name="zoek" /><span>Zoek vlucht, schip, plaats…</span><kbd>{toets}</kbd>
         </button>
         <nav className="beelden" aria-label="Weergave">
@@ -580,7 +589,7 @@ export default function LiveMap() {
         </nav>
       </header>
       <div className="livewrap">
-        <div className="kaartvak">
+        <div className="kaartvak" inert={beeld !== 'kaart'}>
           <div ref={box} className="livemap" aria-label="Live wereldkaart met rampen, vliegtuigen, schepen en webcams" />
           <div className="achtergrond" role="group" aria-label="Achtergrond">
             {BASES.map((b) => (
@@ -638,7 +647,7 @@ export default function LiveMap() {
             </aside>
           )}
         </div>
-        <aside id="lagen" className={`lagen${panel ? ' open' : ''}`} aria-label="Lagen en filters">
+        <aside id="lagen" className={`lagen${panel ? ' open' : ''}`} aria-label="Lagen en filters" inert={beeld !== 'kaart'}>
           <div className="lagenkop">
             <Icon name="lagen" /><h2>Lagen</h2>
             <button className="sluit" onClick={() => setPanel(false)} aria-label="Lagen sluiten">×</button>
@@ -650,7 +659,7 @@ export default function LiveMap() {
                 <span className="laagtekst">
                   <b>{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</b>
                   <small>{l.label.toLowerCase()}</small>
-                  {(l.id === 'vliegtuigen' || l.id === 'schepen') && prive[l.id] > 0 && (
+                  {(l.id === 'vliegtuigen' || l.id === 'schepen') && (prive[l.id] > 0 || alleen[l.id]) && (
                     <button className="waarvan" aria-pressed={alleen[l.id]} onClick={() => wisselAlleen(l.id as 'vliegtuigen' | 'schepen')} title={alleen[l.id] ? 'Alles weer tonen' : 'Alleen deze tonen'}>
                       <i style={{ background: PRIVE[l.id] }} />{prive[l.id].toLocaleString('nl-NL')} {l.id === 'schepen' ? 'jachten' : 'privé'}
                     </button>
