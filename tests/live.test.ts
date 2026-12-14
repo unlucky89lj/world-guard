@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor, parseDigitraffic, parseOpenWaters } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor, parseDigitraffic, parseOpenWaters, isPrive } from '../lib/live.ts';
 import { parseUsgs } from '../lib/parse.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
@@ -229,4 +229,14 @@ test('schepen van Open Waters: voorbeeld uit de documentatie, ontbrekende waarde
   assert.deepEqual(s.map((x) => [x.id, x.name, x.sog, x.cog]), [[368168720, 'CERULEAN', 0, 237.4], [257090090, 'MMSI 257090090', 0, 0]]);
   assert.equal(s[0].lon, -70.63165);
   assert.deepEqual(parseOpenWaters('kapot'), []);
+});
+
+test('privé: vliegtuigen op roepnaam, jachten op scheepstype', () => {
+  assert.deepEqual(['KLM1023', 'PHABC', 'N123AB', 'EJA165', 'DLH4', '', 'AB'].map(isPrive), [false, true, true, true, false, false, false]);
+  const f = (id: number, type?: number) => ({ type: 'Feature', id, geometry: { type: 'Point', coordinates: [4, 52] }, properties: { mmsi: id, sog: 5, type } });
+  assert.deepEqual(parseOpenWaters({ features: [f(1, 37), f(2, 36), f(3, 70), f(4)] }).map((x) => x.jacht ?? false), [true, true, false, false]);
+  const nu = 1797236960000;
+  const pos = (mmsi: number) => ({ mmsi, geometry: { coordinates: [25, 60] }, properties: { sog: 5, cog: 10, timestampExternal: nu } });
+  const d = parseDigitraffic({ features: [pos(10), pos(11)] }, [{ mmsi: 10, name: 'ZEILJACHT', shipType: 36 }, { mmsi: 11, name: 'VRACHT', shipType: 70 }], nu);
+  assert.deepEqual(d.map((x) => [x.name, x.jacht ?? false]), [['ZEILJACHT', true], ['VRACHT', false]]);
 });

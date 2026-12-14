@@ -2,7 +2,9 @@
 // Alles wat van buiten komt gaat door deze parsers: onbruikbare regels vallen weg.
 import { safeUrl } from './parse.ts';
 
-export interface Ship { id: number; name: string; lat: number; lon: number; sog: number; cog: number; time: string }
+export interface Ship { id: number; name: string; lat: number; lon: number; sog: number; cog: number; time: string; jacht?: true }
+/** AIS-scheepstype 36 (zeilvaartuig) en 37 (pleziervaartuig): jachten en andere privéboten. */
+const isJacht = (type: unknown) => type === 36 || type === 37;
 export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string }
 export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null; hdg: number | null }
 export interface Route { van: string; vanPlaats: string; naar: string; naarPlaats: string }
@@ -17,8 +19,8 @@ const txt = (v: unknown, max = 80) => String(v ?? '').replace(/\s+/g, ' ').trim(
  * Alleen posities van het laatste uur; de bron bewaart ook schepen die al lang uit beeld zijn.
  */
 export function parseDigitraffic(posities: any, namen: any, nu: number): Ship[] {
-  const naam = new Map<number, string>();
-  if (Array.isArray(namen)) for (const v of namen) if (Number.isInteger(v?.mmsi)) naam.set(v.mmsi, txt(v.name, 40));
+  const naam = new Map<number, string>(), jachten = new Set<number>();
+  if (Array.isArray(namen)) for (const v of namen) if (Number.isInteger(v?.mmsi)) { naam.set(v.mmsi, txt(v.name, 40)); if (isJacht(v.shipType)) jachten.add(v.mmsi); }
   if (!Array.isArray(posities?.features)) return [];
   return posities.features.flatMap((f: any): Ship[] => {
     const [lon, lat] = f?.geometry?.coordinates ?? [], p = f?.properties ?? {}, id = f?.mmsi;
@@ -28,6 +30,7 @@ export function parseDigitraffic(posities: any, namen: any, nu: number): Ship[] 
       sog: typeof p.sog === 'number' && p.sog < 102.3 ? p.sog : 0, // 102.3 = onbekend
       cog: typeof p.cog === 'number' && p.cog < 360 ? p.cog : 0,
       time: new Date(p.timestampExternal).toISOString(),
+      ...(jachten.has(id) ? { jacht: true as const } : {}),
     }];
   });
 }
@@ -43,6 +46,7 @@ export function parseOpenWaters(json: any): Ship[] {
       sog: typeof p.sog === 'number' && p.sog >= 0 && p.sog < 102.3 ? p.sog : 0,
       cog: typeof p.cog === 'number' && p.cog >= 0 && p.cog < 360 ? p.cog : 0,
       time: txt(p.seen, 40),
+      ...(isJacht(p.type) ? { jacht: true as const } : {}),
     }];
   });
 }
@@ -390,3 +394,12 @@ export function ringenVoor(i: { kind: string; value?: string; details?: [string,
     ...(i.details?.some((d) => d[0] === 'Tsunami') ? tsunamiRingen() : []),
   ];
 }
+
+// Bekende maatschappijen die alleen zakenvliegtuigen vliegen: NetJets, NetJets Europe, VistaJet, Flexjet
+const ZAKENJETS = /^(EJA|NJE|VJT|LXJ)\d/;
+/**
+ * Privévlucht of klein verkeer: geen lijnvlucht. De bron zegt niet wat voor vlucht het is, dus dit gaat op de roepnaam:
+ * een lijnvlucht heeft drie letters van de maatschappij en een nummer (KLM1023), een privévliegtuig vliegt meestal onder zijn registratie (PHABC, N123AB).
+ * shortcut: ook politie-, trauma- en legervluchten zonder maatschappijcode vallen hieronder; nauwkeuriger kan alleen met een vliegtuigregister.
+ */
+export const isPrive = (call: string): boolean => call.length >= 3 && (ZAKENJETS.test(call) || !/^[A-Z]{3}\d/.test(call));
