@@ -34,11 +34,15 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
   const lastLoad = useRef(0);
   const close = useCallback(() => setSelId(null), []);
 
+  const etag = useRef('');
   const load = useCallback(async () => {
     setStatus('loading');
     try {
-      const res = await fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' });
+      // Alleen binnenhalen als het bestand veranderd is (ETag); bij 'niet gewijzigd' blijft staan wat er stond
+      const res = await fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store', headers: etag.current ? { 'If-None-Match': etag.current } : {} });
+      if (res.status === 304) { setStatus('ok'); return; }
       if (!res.ok) throw new Error(String(res.status));
+      etag.current = res.headers.get('ETag') ?? '';
       const json = (await res.json()) as FeedResponse;
       const ids = new Set(json.items.map((i) => i.id));
       // Nieuwe items alleen markeren na de eerste keer laden
