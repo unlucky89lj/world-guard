@@ -127,6 +127,13 @@ export default function LiveMap() {
   const [toets, setToets] = useState('⌘K'); // pas in de browser bepalen, anders verschilt de pagina van de gebouwde versie
   useEffect(() => { if (!/Mac|iPhone|iPad/.test(navigator.platform)) setToets('Ctrl K'); }, []);
   const [prive, setPrive] = useState({ vliegtuigen: 0, schepen: 0 });
+  const [alleen, setAlleen] = useState({ vliegtuigen: false, schepen: false }); // alleen privévluchten of jachten tonen
+  const alleenRef = useRef(alleen), hertekenRef = useRef<() => void>(() => {});
+  const wisselAlleen = (id: 'vliegtuigen' | 'schepen') => {
+    alleenRef.current = { ...alleenRef.current, [id]: !alleenRef.current[id] };
+    setAlleen(alleenRef.current);
+    hertekenRef.current();
+  };
   const [beeld, setBeeld] = useState<'overzicht' | 'kaart'>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
   const [center, setCenter] = useState({ lat: 30, lon: 10 });
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
@@ -288,7 +295,9 @@ export default function LiveMap() {
         const z = m.getZoom(), key = z < DETAIL_ZOOM ? `c${z}` : 'los';
         if (key === lastKey && !force) return;
         lastKey = key;
-        const { planes, ships } = data.current;
+        const kies = alleenRef.current;
+        const planes = kies.vliegtuigen ? data.current.planes.filter((p) => isPrive(p.call)) : data.current.planes;
+        const ships = kies.schepen ? data.current.ships.filter((s) => s.jacht) : data.current.ships;
         for (const [id, items] of [['vliegtuigen', planes], ['schepen', ships]] as const) {
           g[id].clearLayers();
           if (z < DETAIL_ZOOM) {
@@ -304,6 +313,7 @@ export default function LiveMap() {
           }
         }
       };
+      hertekenRef.current = () => drawDense(true);
       m.on('moveend', () => drawDense(true)); // alleen wat in beeld is wordt getekend, dus na elke verschuiving opnieuw (moveend volgt ook op zoomen)
 
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
@@ -590,7 +600,9 @@ export default function LiveMap() {
                   <b>{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</b>
                   <small>{l.label.toLowerCase()}</small>
                   {(l.id === 'vliegtuigen' || l.id === 'schepen') && prive[l.id] > 0 && (
-                    <small className="waarvan"><i style={{ background: PRIVE[l.id] }} />{prive[l.id].toLocaleString('nl-NL')} {l.id === 'schepen' ? 'jachten' : 'privé'}</small>
+                    <button className="waarvan" aria-pressed={alleen[l.id]} onClick={() => wisselAlleen(l.id as 'vliegtuigen' | 'schepen')} title={alleen[l.id] ? 'Alles weer tonen' : 'Alleen deze tonen'}>
+                      <i style={{ background: PRIVE[l.id] }} />{prive[l.id].toLocaleString('nl-NL')} {l.id === 'schepen' ? 'jachten' : 'privé'}
+                    </button>
                   )}
                   {on[l.id] && notes[l.id] && <em>{notes[l.id]!.replace(/^[A-Za-z]+: /, '')}</em>}
                 </span>
