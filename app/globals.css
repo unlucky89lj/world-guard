@@ -343,6 +343,10 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 .ov-lijst, .ov-balken { list-style: none; margin: 0; padding: 0; }
 .ov-lijst button { display: grid; grid-template-columns: 44px 1fr; gap: 0 8px; width: 100%; min-height: 44px; padding: 5px 4px; background: none; border: 0; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .ov-lijst button:hover { background: rgba(232,230,225,.08); }
+.ov-nieuws a { display: grid; grid-template-columns: 44px 1fr; gap: 0 8px; min-height: 44px; padding: 5px 4px; color: inherit; font-size: 13px; text-decoration: none; }
+.ov-nieuws a:hover { background: rgba(232,230,225,.08); }
+.ov-lijst.ov-nieuws em { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--ink-2); }
+.ov-meer { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--warn); }
 .ov-lijst time { grid-row: span 2; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ov-lijst span { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .ov-lijst em { font-style: normal; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

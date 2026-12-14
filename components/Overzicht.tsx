@@ -7,6 +7,7 @@ import type { Item } from '../lib/types.ts';
 interface Props {
   planes: Plane[];
   rampen: Item[];
+  nieuws: Item[];
   sats: SatEl[];
   hist: Meting[];
   routes: Record<string, Route>;
@@ -31,7 +32,7 @@ function Staven({ waarden, kleur = INKT }: { waarden: number[]; kleur?: string }
 }
 
 /** Overzichtsscherm: wereldbol van stippen met de tellers en verdelingen van dit moment eromheen. */
-export default function Overzicht({ planes, rampen, sats, hist, routes, nu, onVlucht, tellers, status, vers, onKaart }: Props) {
+export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, nu, onVlucht, tellers, status, vers, onKaart }: Props) {
   const cv = useRef<HTMLCanvasElement>(null);
   const kijk = useRef({ lat: 28, lon: 5 });
   const stippen = useRef<[number, number][]>([]);
@@ -50,6 +51,7 @@ export default function Overzicht({ planes, rampen, sats, hist, routes, nu, onVl
     return { titel, p: top.find((p) => routes[p.call]) ?? top[0] };
   }).filter((k) => k.p), [planes, routes]);
   const europa = useMemo(() => planes.filter((p) => p.lat > 35 && p.lat < 71 && p.lon > -11 && p.lon < 40).length, [planes]);
+  const berichten = useMemo(() => nieuws.filter((i) => /^https?:\/\//.test(i.url)).sort((a, b) => b.time.localeCompare(a.time)).slice(0, 5), [nieuws]);
   const laatste = useMemo(() => [...rampen].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 3), [rampen]);
   const kritiek = rampen.filter((r) => r.sev === 'k').length, waarsch = rampen.filter((r) => r.sev === 'w').length;
 
@@ -169,6 +171,22 @@ export default function Overzicht({ planes, rampen, sats, hist, routes, nu, onVl
               <li key={land}><span>{landNl(land)}</span><i style={{ width: `${(n / landen[0][1]) * 100}%`, background: ORANJE }} /><b>{nl(n)}</b></li>
             ))}
           </ul>
+        </div>
+        <div className="ov-vak">
+          <h2>Laatste nieuws <small>wereld en tech</small></h2>
+          {berichten.length === 0 && <p className="ov-leeg">Nog geen nieuws geladen.</p>}
+          <ul className="ov-lijst ov-nieuws">
+            {berichten.map((i) => (
+              <li key={i.id}>
+                <a href={i.url} target="_blank" rel="noopener noreferrer">
+                  <time dateTime={i.time}>{new Date(i.time).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}</time>
+                  <span><i style={{ background: i.section === 'tech' ? 'var(--tech)' : 'var(--world)' }} />{i.section === 'tech' ? 'Tech' : 'Wereld'} · {i.source}</span>
+                  <em>{headline(i)}</em>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a className="ov-meer" href={`${BASE}/`}>Alle nieuws op het dashboard</a>
         </div>
       </div>
 
