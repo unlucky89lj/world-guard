@@ -59,7 +59,9 @@ async function oostzee(): Promise<Ship[]> {
     return r.json();
   };
   const [posities, namen] = await Promise.all([haal('locations'), haal('vessels').catch(() => [])]); // zonder namen tonen we het nummer
-  return parseDigitraffic(posities, namen, Date.now());
+  const uit = parseDigitraffic(posities, namen, Date.now());
+  console.log(`Oostzee: ${uit.length} schepen, waarvan ${uit.filter((x) => x.jacht).length} jachten; velden scheepslijst: ${Object.keys(namen?.[0] ?? {}).join(',')}`);
+  return uit;
 }
 
 // Alleen varende schepen (vanaf een halve knoop): met alles wat stilligt erbij waren het er ruim 33.000 en werd de kaart te zwaar
