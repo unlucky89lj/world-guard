@@ -17,6 +17,7 @@ interface Props {
   status: string;
   vers: boolean;
   onKaart: (lat?: number, lon?: number) => void;
+  onNieuws: () => void;
 }
 
 const INKT = '#E8E6E1', ORANJE = '#FF8A2A', ROOD = '#FF3B2F';
@@ -32,7 +33,7 @@ function Staven({ waarden, kleur = INKT }: { waarden: number[]; kleur?: string }
 }
 
 /** Overzichtsscherm: wereldbol van stippen met de tellers en verdelingen van dit moment eromheen. */
-export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, nu, onVlucht, tellers, status, vers, onKaart }: Props) {
+export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, nu, onVlucht, tellers, status, vers, onKaart, onNieuws }: Props) {
   const cv = useRef<HTMLCanvasElement>(null);
   const kijk = useRef({ lat: 28, lon: 5 });
   const stippen = useRef<[number, number][]>([]);
@@ -188,7 +189,7 @@ export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, 
               </li>
             ))}
           </ul>
-          <a className="ov-meer" href={`${BASE}/`}>Alle nieuws op het dashboard</a>
+          <button className="ov-meer" onClick={onNieuws}>Alle nieuws</button>
         </div>
       </div>
 
