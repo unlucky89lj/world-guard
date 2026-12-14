@@ -346,7 +346,7 @@ export default function LiveMap() {
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
       // Elke minuut opnieuw: het bestand is klein, en belangrijk nieuws en nieuwe rampen moeten er zonder herladen staan
       let feedStamp = '', feedEtag = '';
-      const loadFeeds = () => { if (document.hidden) return;
+      const loadFeeds = () => { if (document.hidden && feedStamp) return; // de eerste keer altijd, ook als het tabblad op de achtergrond opent
         // Ouder dan een dag is geen nieuws meer: dan liever niets tonen
         fetch(`${BASE}/data/nieuwsupdate.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<Nieuwsupdate | null>)
           .then((u) => { if (!dead) setUpdate(u && Date.now() - Date.parse(u.tijd) < 24 * 3600_000 ? u : null); }).catch(() => {});
