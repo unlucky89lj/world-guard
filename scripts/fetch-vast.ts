@@ -1,6 +1,6 @@
 // Haalt zeekabels (OpenStreetMap via Overpass) en windparken op zee (EMODnet) op en schrijft public/data/vast.json.
 // Draait hooguit één keer per week: GitHub Actions bewaart het bestand tussen de runs (zie deploy.yml).
-import { appendFile, mkdir, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parseKabels, parseWindparken, type VastData } from '../lib/live.ts';
 
 // Meerdere openbare Overpass-servers: de eerste die antwoordt wint
@@ -43,13 +43,21 @@ async function windparken() {
 }
 
 const body: VastData = { kabels: [], windparken: [], errors: [], generatedAt: new Date().toISOString() };
+// De stand van vorige week (uit de cache): lukt ophalen niet, dan blijft die staan in plaats van een lege laag
+const oud: Partial<VastData> = await readFile('public/data/vast.json', 'utf8').then(JSON.parse).catch(() => ({}));
+let mislukt = false;
+const terugval = (deel: 'kabels' | 'windparken', melding: string) => {
+  mislukt = true;
+  if (Array.isArray(oud[deel]) && oud[deel]!.length) (body[deel] as unknown[]) = oud[deel]!;
+  else body.errors.push(melding);
+};
 await Promise.all([
-  kabels().then((k) => { body.kabels = k; }, (e) => body.errors.push(e.message?.startsWith('Zeekabels') ? e.message : 'Zeekabels: OpenStreetMap niet bereikbaar')),
-  windparken().then((w) => { body.windparken = w; }, (e) => body.errors.push(e.message)),
+  kabels().then((k) => { body.kabels = k; }, (e) => terugval('kabels', e.message?.startsWith('Zeekabels') ? e.message : 'Zeekabels: OpenStreetMap niet bereikbaar')),
+  windparken().then((w) => { body.windparken = w; }, (e) => terugval('windparken', e.message)),
 ]);
 await mkdir('public/data', { recursive: true });
 await writeFile('public/data/vast.json', JSON.stringify(body));
-console.log(`${body.kabels.length} zeekabels, ${body.windparken.length} windparken`);
+console.log(`${body.kabels.length} zeekabels, ${body.windparken.length} windparken${mislukt ? ' (deels de stand van vorige keer)' : ''}`);
 for (const e of body.errors) console.warn('  ' + e);
 // Alleen bewaren voor de rest van de week als alles gelukt is; anders volgende run opnieuw proberen
-if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `ok=${body.errors.length ? 'false' : 'true'}\n`);
+if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `ok=${mislukt ? 'false' : 'true'}\n`);

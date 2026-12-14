@@ -56,6 +56,7 @@ jobs:
         with:
           path: public/data/vast.json
           key: vast-${{ steps.week.outputs.w }}
+          restore-keys: vast-   # nieuwe week en ophalen mislukt: dan de stand van vorige week
       - id: vast
         if: steps.vast-cache.outputs.cache-hit != 'true'
         run: npm run fetch:vast
