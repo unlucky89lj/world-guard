@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen } from '../lib/live.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -162,4 +162,16 @@ test('vluchtkaartjes: alleen lijnvluchten, hoogste eerst; route alleen met twee 
   assert.deepEqual(parseRoute(antwoord), { van: 'AMS', vanPlaats: 'Amsterdam', naar: 'JFK', naarPlaats: 'John F Kennedy' });
   assert.equal(parseRoute({ response: 'unknown callsign' }), null);
   assert.equal(parseRoute({ response: { flightroute: { origin: { iata_code: '<b>' }, destination: { iata_code: 'JFK' } } } }), null);
+});
+
+test('ringen: sterker dichtbij, grotere beving reikt verder, diepe beving minder, onzin geeft niets', () => {
+  const m6 = bevingRingen(6, 10), m7 = bevingRingen(7, 10);
+  assert.deepEqual(m6.map((r) => r.label.split(' ')[0]), ['VI', 'V', 'IV', 'III']);
+  assert.ok(m6.every((r, i) => i === 0 || r.km > m6[i - 1].km), JSON.stringify(m6));
+  assert.ok(Math.abs(m6.find((r) => r.label.startsWith('IV'))!.km - 135) < 3);
+  assert.ok(m7.find((r) => r.label.startsWith('IV'))!.km > m6.find((r) => r.label.startsWith('IV'))!.km);
+  assert.ok(bevingRingen(6, 150).length < m6.length);
+  assert.deepEqual(bevingRingen(NaN, 10), []);
+  assert.deepEqual(bevingRingen(2.5, 10), []);
+  assert.deepEqual(tsunamiRingen().map((r) => r.km), [700, 1400, 2100]);
 });
