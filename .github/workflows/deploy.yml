@@ -91,6 +91,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'   # een proefrun op een andere tak bouwt wel, maar publiceert niet
     runs-on: ubuntu-latest
     environment:
       name: github-pages

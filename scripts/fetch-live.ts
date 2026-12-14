@@ -92,5 +92,5 @@ for (const p of [...topVluchten(body.planes, 'kmh'), ...topVluchten(body.planes,
 await mkdir('public/data', { recursive: true });
 await writeFile('public/data/live.json', JSON.stringify(body));
 console.log(`ID-lengte ${OPENSKY_CLIENT_ID?.length ?? 0}, geheim-lengte ${OPENSKY_CLIENT_SECRET?.length ?? 0}`);
-console.log(`${body.planes.length} vliegtuigen, ${body.ships.length} schepen, ${body.cams.length} webcams`);
+console.log(`${body.planes.length} vliegtuigen, ${body.ships.length} schepen, ${body.cams.length} webcams, ${Object.keys(body.routes).length} routes: ${Object.entries(body.routes).map(([c, r]) => `${c} ${r.van}-${r.naar}`).join(', ')}`);
 for (const e of body.errors) console.warn('  ' + e);
