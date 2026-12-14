@@ -1,4 +1,5 @@
 'use client';
+import type { Nieuwsupdate } from '../lib/live.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FeedResponse, Item, Section } from '../lib/types.ts';
 import { ago, BASE, clock, headline, kindColor, kindLabel, kindShort, SEV_LABEL } from '../lib/format.ts';
@@ -18,7 +19,7 @@ const Refresh = ({ spin }: { spin?: boolean }) => (
 );
 
 /** ingebed: als weergave Nieuws binnen de gezamenlijke pagina; die heeft zelf al de titel en de knoppen. */
-export default function Dashboard({ ingebed = false }: { ingebed?: boolean }) {
+export default function Dashboard({ ingebed = false, update = null }: { ingebed?: boolean; update?: Nieuwsupdate | null }) {
   const [data, setData] = useState<FeedResponse | null>(null);
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
   const [now, setNow] = useState(0); // 0 = nog niet in de browser; voorkomt verschil met de server-render
@@ -152,6 +153,29 @@ export default function Dashboard({ ingebed = false }: { ingebed?: boolean }) {
       </div>
 
       <main className="wrap" inert={!!selected}>
+        {update && (
+          <details className="nieuwsupdate" open>
+            <summary><h2>Nieuwsupdate</h2><span>van {new Date(update.tijd).toLocaleString('nl-NL', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}, samengesteld door Claude</span></summary>
+            {update.conclusie && <p className="nu-conclusie">{update.conclusie}</p>}
+            <div className="nu-kolommen">
+              {([['rampen', 'Rampen en incidenten', 'Ramp', 'var(--crit)'], ['wereld', 'Wereldnieuws', 'Wereld', 'var(--world)'], ['tech', 'Tech en AI', 'Tech', 'var(--tech)']] as const).map(([id, titel, kort, kleur]) => (
+                <section key={id} aria-label={titel}>
+                  <h3 style={{ borderColor: kleur }}>{titel}</h3>
+                  {update[id].length === 0 && <p className="nu-leeg">Niets nieuws in dit uur.</p>}
+                  <ol>
+                    {update[id].map((i, n) => (
+                      <li key={n}>
+                        <strong><span style={{ color: kleur }}>{kort} #{n + 1}</span> {i.kop}</strong>
+                        <p>{i.tekst}</p>
+                        <small>{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer">{i.bron || 'Bron'}</a> : i.bron}{i.leeftijd && ` · ${i.leeftijd}`}</small>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ))}
+            </div>
+          </details>
+        )}
         <section className="kpis" aria-label="Kerncijfers">
           <div className="kpi"><b className={crit ? 'sev-k' : undefined}>{crit}</b><span>{crit === 1 ? 'kritieke melding' : 'kritieke meldingen'}</span></div>
           <div className="kpi"><b className={warn ? 'sev-w' : undefined}>{warn}</b><span>waarschuwingen</span></div>

@@ -403,3 +403,19 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 .camspeler { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #000; }
 .camuitleg { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .camstream { margin-top: 8px; text-decoration: none; }
+
+/* Nieuwsupdate: het uuroverzicht van de geplande taak, bovenaan Nieuws en als samenvatting in het overzicht */
+.nieuwsupdate { margin-bottom: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.nieuwsupdate summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 44px; padding: 12px 18px; cursor: pointer; color: var(--muted); font-size: 14px; }
+.nieuwsupdate summary h2 { margin: 0; font: 600 22px var(--cond); color: var(--ink); }
+.nu-conclusie { margin: 0 18px 14px; padding-left: 12px; border-left: 2px solid var(--warn); color: var(--ink); line-height: 1.5; max-width: 80ch; }
+.nu-kolommen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 0 18px 18px; }
+.nu-kolommen h3 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid; font: 600 16px var(--cond); letter-spacing: .04em; text-transform: uppercase; }
+.nu-kolommen ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.nu-kolommen strong { display: block; line-height: 1.3; }
+.nu-kolommen p { margin: 4px 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.nu-kolommen small, .nu-leeg { color: var(--muted); font-size: 13px; }
+.nu-kolommen a { color: inherit; }
+@media (max-width: 900px) { .nu-kolommen { grid-template-columns: 1fr; } }
+.ov-update { display: block; width: 100%; margin: 0 0 8px; padding: 8px 10px; text-align: left; background: rgba(255,106,26,.08); border: 0; border-left: 2px solid var(--warn); color: var(--ink-2); font: inherit; font-size: 13px; line-height: 1.45; cursor: pointer; }
+.ov-update small { display: block; margin-bottom: 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--warn); }

@@ -273,3 +273,16 @@ test('webcams: speler en livestream uit beide vormen van het Windy-antwoord; all
   assert.deepEqual(cams.map((c) => [c.speler?.slice(-5), c.live]), [['1/day', undefined], ['2/day', 'https://stream.example.org/2'], [undefined, undefined], [undefined, undefined], [undefined, undefined]]);
   assert.deepEqual(['https://webcams.windy.com/a', 'https://windy.com/a', 'https://windy.com.evil.org/a', 'http://webcams.windy.com/a'].map(vanWindy), [true, true, false, false]);
 });
+
+test('nieuwsupdate: streng inlezen, onveilige adressen en lege items eruit, zonder geldige tijd niets', async () => {
+  const { parseNieuwsupdate } = await import('../lib/live.ts');
+  const item = (kop: string, url = 'https://www.reuters.com/a') => ({ kop, tekst: 'Twee zinnen. Nog een.', bron: 'Reuters', url, leeftijd: '2 uur geleden' });
+  const u = parseNieuwsupdate({ tijd: '2026-12-14T14:48:00+01:00', rampen: [item('Beving'), { kop: '', tekst: 'x' }, item('Script', 'javascript:alert(1)')],
+    wereld: Array.from({ length: 12 }, (_, i) => item(`W${i}`)), tech: 'geen lijst', conclusie: '  Rustig   uur. ', extra: '<script>' })!;
+  assert.equal(u.tijd, '2026-12-14T13:48:00.000Z');
+  assert.deepEqual(u.rampen.map((i) => [i.kop, i.url]), [['Beving', 'https://www.reuters.com/a'], ['Script', '']]);
+  assert.deepEqual([u.wereld.length, u.tech.length, u.conclusie, Object.keys(u).length], [8, 0, 'Rustig uur.', 5]);
+  assert.equal(parseNieuwsupdate({ tijd: 'gisteren', conclusie: 'x' }), null);
+  assert.equal(parseNieuwsupdate({ tijd: '2026-12-14T14:48:00Z' }), null);
+  assert.equal(parseNieuwsupdate(null), null);
+});

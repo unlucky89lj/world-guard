@@ -453,3 +453,19 @@ export function kiesNieuws<T extends Bericht>(items: T[], belangrijk: ReadonlyMa
   const w = rest.filter((i) => i.section !== 'tech').sort(opTijd).slice(0, Math.max(0, over - Math.min(tech, t.length)));
   return [...top, ...[...w, ...t.slice(0, Math.max(0, over - w.length))].sort(opTijd)];
 }
+
+/** Nieuwsupdate: het overzicht dat de geplande taak van Claude elk uur schrijft (tak 'nieuwsupdate', bestand nieuwsupdate.json). */
+export interface UpdateItem { kop: string; tekst: string; bron: string; url: string; leeftijd: string }
+export interface Nieuwsupdate { tijd: string; rampen: UpdateItem[]; wereld: UpdateItem[]; tech: UpdateItem[]; conclusie: string }
+
+/** Leest de nieuwsupdate streng in: het bestand komt van buiten de build, dus alles wordt ingekort, geteld en op adres gecontroleerd. */
+export function parseNieuwsupdate(json: any): Nieuwsupdate | null {
+  const t = Date.parse(json?.tijd);
+  if (!Number.isFinite(t)) return null;
+  const lijst = (x: unknown): UpdateItem[] => (Array.isArray(x) ? x : []).slice(0, 8).flatMap((i: any): UpdateItem[] => {
+    const kop = txt(i?.kop, 140), tekst = txt(i?.tekst, 700);
+    return kop && tekst ? [{ kop, tekst, bron: txt(i?.bron, 60), url: safeUrl(i?.url), leeftijd: txt(i?.leeftijd, 40) }] : [];
+  });
+  const uit = { tijd: new Date(t).toISOString(), rampen: lijst(json.rampen), wereld: lijst(json.wereld), tech: lijst(json.tech), conclusie: txt(json.conclusie, 700) };
+  return uit.rampen.length + uit.wereld.length + uit.tech.length || uit.conclusie ? uit : null;
+}
