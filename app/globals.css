@@ -423,5 +423,6 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 /* Overzicht op een breed scherm: de bol blijft in beeld staan terwijl de kolommen schuiven */
 @media (min-width: 1001px) {
   .overzicht { container-type: size; }
-  .ov-midden { position: sticky; top: 0; align-self: start; height: calc(100cqh - 28px); }
+  /* eerst een schatting voor oudere browsers (kopbalk 73 px + marges), daarna de precieze hoogte van het vak */
+  .ov-midden { position: sticky; top: 0; align-self: start; height: calc(100vh - 102px); height: calc(100cqh - 28px); }
 }

@@ -343,13 +343,18 @@ export default function LiveMap() {
 
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
       // Elke minuut opnieuw: het bestand is klein, en belangrijk nieuws en nieuwe rampen moeten er zonder herladen staan
-      let feedStamp = '';
+      let feedStamp = '', feedEtag = '';
       const loadFeeds = () => { if (document.hidden) return;
         // Ouder dan een dag is geen nieuws meer: dan liever niets tonen
         fetch(`${BASE}/data/nieuwsupdate.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<Nieuwsupdate | null>)
           .then((u) => { if (!dead) setUpdate(u && Date.now() - Date.parse(u.tijd) < 24 * 3600_000 ? u : null); }).catch(() => {});
-        fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
-        if (dead || d.generatedAt === feedStamp) return;
+        // Elke minuut vragen is alleen goedkoop als er bij 'niet gewijzigd' niets binnenkomt (ETag), net als bij de vliegtuigen
+        fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store', headers: feedEtag ? { 'If-None-Match': feedEtag } : {} }).then((r) => {
+          if (r.status === 304) return null;
+          feedEtag = r.headers.get('ETag') ?? '';
+          return r.json() as Promise<FeedResponse>;
+        }).then((d) => {
+        if (dead || !d || d.generatedAt === feedStamp) return;
         feedStamp = d.generatedAt;
         g.rampen.clearLayers();
         const pins = d.items.filter((i) => i.section === 'rampen' && Number.isFinite(i.lat) && Number.isFinite(i.lon));
@@ -580,7 +585,7 @@ export default function LiveMap() {
         </nav>
       </header>
       <div className="livewrap">
-        <div className="kaartvak">
+        <div className="kaartvak" inert={beeld !== 'kaart'}>
           <div ref={box} className="livemap" aria-label="Live wereldkaart met rampen, vliegtuigen, schepen en webcams" />
           <div className="achtergrond" role="group" aria-label="Achtergrond">
             {BASES.map((b) => (
@@ -638,7 +643,7 @@ export default function LiveMap() {
             </aside>
           )}
         </div>
-        <aside id="lagen" className={`lagen${panel ? ' open' : ''}`} aria-label="Lagen en filters">
+        <aside id="lagen" className={`lagen${panel ? ' open' : ''}`} aria-label="Lagen en filters" inert={beeld !== 'kaart'}>
           <div className="lagenkop">
             <Icon name="lagen" /><h2>Lagen</h2>
             <button className="sluit" onClick={() => setPanel(false)} aria-label="Lagen sluiten">×</button>
@@ -650,7 +655,7 @@ export default function LiveMap() {
                 <span className="laagtekst">
                   <b>{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</b>
                   <small>{l.label.toLowerCase()}</small>
-                  {(l.id === 'vliegtuigen' || l.id === 'schepen') && prive[l.id] > 0 && (
+                  {(l.id === 'vliegtuigen' || l.id === 'schepen') && (prive[l.id] > 0 || alleen[l.id]) && (
                     <button className="waarvan" aria-pressed={alleen[l.id]} onClick={() => wisselAlleen(l.id as 'vliegtuigen' | 'schepen')} title={alleen[l.id] ? 'Alles weer tonen' : 'Alleen deze tonen'}>
                       <i style={{ background: PRIVE[l.id] }} />{prive[l.id].toLocaleString('nl-NL')} {l.id === 'schepen' ? 'jachten' : 'privé'}
                     </button>
