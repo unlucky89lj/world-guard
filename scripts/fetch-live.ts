@@ -2,7 +2,7 @@
 // De sleutels staan als GitHub-secrets (OPENSKY_CLIENT_ID/SECRET, AISSTREAM_KEY, WINDY_KEY) en komen nooit in de browser.
 // Mislukt er iets, dan gaat de build gewoon door: de kaart toont dan de foutmelding.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { parseAis, parseOpenSky, parseRoute, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { parseAis, parseDigitraffic, parseOpenSky, parseRoute, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 
 const OPENSKY_TOKEN = 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
 
@@ -50,6 +50,18 @@ async function ships(key: string): Promise<Ship[]> {
   return [...seen.values()];
 }
 
+/** Schepen op de Oostzee uit de open gegevens van Fintraffic: gratis, zonder sleutel. */
+async function oostzee(): Promise<Ship[]> {
+  const haal = async (pad: string) => {
+    // Fintraffic vraagt om je als toepassing bekend te maken
+    const r = await fetch(`https://meri.digitraffic.fi/api/ais/v1/${pad}`, { headers: { 'Digitraffic-User': 'unlucky89lj/world-guard', 'Accept-Encoding': 'gzip' }, signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) throw new Error(`Schepen: Digitraffic antwoordt met ${r.status}`);
+    return r.json();
+  };
+  const [posities, namen] = await Promise.all([haal('locations'), haal('vessels').catch(() => [])]); // zonder namen tonen we het nummer
+  return parseDigitraffic(posities, namen, Date.now());
+}
+
 async function cams(key: string): Promise<Cam[]> {
   return camPages(key).catch((e) => { throw new Error(e.message?.startsWith('Webcams') ? e.message : 'Webcams: verbinding met Windy mislukt'); });
 }
@@ -76,8 +88,13 @@ const [AISSTREAM_KEY, WINDY_KEY, OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET] =
 await Promise.all([
   planes(OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET).then((p) => { body.planes = p; },
     (e) => body.errors.push(e.message?.startsWith('Vliegtuigen') ? e.message : 'Vliegtuigen: OpenSky niet bereikbaar')),
-  AISSTREAM_KEY ? ships(AISSTREAM_KEY).then((s) => { body.ships = s; }, (e) => body.errors.push(e.message))
-    : body.errors.push('Schepen: geen AISSTREAM_KEY ingesteld'),
+  // Schepen: de Oostzee altijd (zonder sleutel), de rest van de wereld erbij zodra er een aisstream-sleutel is
+  Promise.allSettled([oostzee(), AISSTREAM_KEY ? ships(AISSTREAM_KEY) : Promise.resolve<Ship[]>([])]).then(([zee, wereld]) => {
+    const alle = new Map<number, Ship>();
+    for (const r of [zee, wereld]) if (r.status === 'fulfilled') for (const sh of r.value) alle.set(sh.id, sh); else body.errors.push(r.reason?.message?.startsWith('Schepen') ? r.reason.message : 'Schepen: Digitraffic niet bereikbaar');
+    body.ships = [...alle.values()];
+    if (!AISSTREAM_KEY && body.ships.length) body.errors.push('Schepen: alleen de Oostzee; de rest van de wereld volgt met een aisstream-sleutel');
+  }),
   WINDY_KEY ? cams(WINDY_KEY).then((c) => { body.cams = c; }, (e) => body.errors.push(e.message))
     : body.errors.push('Webcams: geen WINDY_KEY ingesteld'),
 ]);

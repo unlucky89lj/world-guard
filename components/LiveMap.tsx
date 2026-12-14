@@ -213,7 +213,7 @@ export default function LiveMap() {
       showBase(base);
       m.on('zoomend', () => { if (cur === 'gloed') { showBase('gloed'); toonNamen(); } });
       setBaseRef.current = showBase;
-      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
+      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</a> (CC BY 4.0) en <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
       // Wereldbol draait mee, hooguit 8 keer per seconde: elke update tekent de hele pagina opnieuw
       let lastCenter = 0;
@@ -371,8 +371,9 @@ export default function LiveMap() {
         const trilling = d?.ringen?.filter((r) => r.soort === 'trilling') ?? [];
         if (!d || !zoom || !trilling.length) return;
         const km = trilling[trilling.length - 1].km * 1.15, dLat = km / 111.2, dLon = dLat / Math.max(0.2, Math.cos(d.lat * Math.PI / 180));
-        // Rechts staat het detailpaneel: daar ruimte voor laten, zodat de ringen er niet onder vallen
-        m.fitBounds([[d.lat - dLat, d.lon - dLon], [d.lat + dLat, d.lon + dLon]], { maxZoom: 9, paddingBottomRight: [m.getSize().x > 700 ? 340 : 0, 0] });
+        // Ruimte laten voor het detailpaneel: rechts op een breed scherm, onderaan op de telefoon
+        const paneel = document.querySelector('.detail')?.getBoundingClientRect();
+        m.fitBounds([[d.lat - dLat, d.lon - dLon], [d.lat + dLat, d.lon + dLon]], { maxZoom: 9, paddingBottomRight: paneel ? (m.getSize().x > 700 ? [paneel.width + 20, 0] : [0, paneel.height]) : [0, 0] });
       };
       m.on('zoomstart', () => { cv.style.display = 'none'; }); // tijdens de zoomanimatie kloppen de posities niet
       m.on('moveend resize', drawSats);
