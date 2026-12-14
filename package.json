@@ -8,6 +8,7 @@
     "fetch:live": "node --experimental-strip-types scripts/fetch-live.ts",
     "fetch:vast": "node --experimental-strip-types scripts/fetch-vast.ts",
     "fetch:sat": "node --experimental-strip-types scripts/fetch-sat.ts",
+    "geschiedenis": "node --experimental-strip-types scripts/geschiedenis.ts",
     "dev": "next dev",
     "build": "next build",
     "test": "node --test --experimental-strip-types tests/*.test.ts"

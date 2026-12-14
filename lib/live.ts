@@ -5,7 +5,8 @@ import { safeUrl } from './parse.ts';
 export interface Ship { id: number; name: string; lat: number; lon: number; sog: number; cog: number; time: string }
 export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string }
 export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null; hdg: number | null }
-export interface LiveData { planes: Plane[]; ships: Ship[]; cams: Cam[]; errors: string[]; generatedAt: string }
+export interface Route { van: string; vanPlaats: string; naar: string; naarPlaats: string }
+export interface LiveData { planes: Plane[]; ships: Ship[]; cams: Cam[]; errors: string[]; generatedAt: string; routes?: Record<string, Route> }
 
 const pos = (lat: unknown, lon: unknown) =>
   typeof lat === 'number' && typeof lon === 'number' && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
@@ -245,4 +246,80 @@ export function satPos(s: SatEl, t: number): { lat: number; lon: number; alt: nu
   const gmst = (280.46061837 + 360.98564736629 * (t / 864e5 + 2440587.5 - 2451545)) * RAD; // draaiing van de aarde
   const lon = ((((Math.atan2(y, x) - gmst) / RAD) % 360) + 540) % 360 - 180;
   return { lat: Math.atan2(z, Math.hypot(x, y)) / RAD, lon, alt: r - RE, kmh: Math.sqrt(MU * (2 / r - 1 / a)) * 3600 };
+}
+
+// ---------- overzichtsscherm ----------
+
+/** Verdeelt waarden over gelijke vakken tussen min en max; waarden erbuiten tellen in het eerste of laatste vak. */
+export function verdeling(waarden: (number | null)[], min: number, max: number, vakken: number): number[] {
+  const uit = new Array<number>(vakken).fill(0);
+  for (const w of waarden) {
+    if (w === null || !Number.isFinite(w)) continue;
+    uit[Math.min(vakken - 1, Math.max(0, Math.floor(((w - min) / (max - min)) * vakken)))]++;
+  }
+  return uit;
+}
+
+/** Telt hoe vaak elke naam voorkomt, meest voorkomende eerst. */
+export function telPer(namen: string[]): [string, number][] {
+  const m = new Map<string, number>();
+  for (const n of namen) m.set(n, (m.get(n) ?? 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+// Namen zoals OpenSky ze geeft en die afwijken van de gewone Engelse landnaam
+const LAND_ALIAS: Record<string, string> = {
+  'Russian Federation': 'RU', 'Republic of Korea': 'KR', "Democratic People's Republic of Korea": 'KP', 'Kingdom of the Netherlands': 'NL', 'Viet Nam': 'VN',
+  'Republic of Moldova': 'MD', 'Iran, Islamic Republic of': 'IR', 'Syrian Arab Republic': 'SY', 'Czech Republic': 'CZ', 'Turkey': 'TR', 'Brunei Darussalam': 'BN',
+  "Lao People's Democratic Republic": 'LA', 'The former Yugoslav Republic of Macedonia': 'MK', 'Democratic Republic of the Congo': 'CD', 'Libyan Arab Jamahiriya': 'LY',
+  'United Republic of Tanzania': 'TZ', "Côte d'Ivoire": 'CI', 'Micronesia, Federated States of': 'FM',
+};
+let landCodes: Map<string, string> | null = null;
+/** Engelse landnaam naar de Nederlandse; een onbekende naam blijft staan zoals hij is. */
+export function landNl(naam: string): string {
+  if (!landCodes) {
+    landCodes = new Map(Object.entries(LAND_ALIAS));
+    const en = new Intl.DisplayNames('en', { type: 'region' }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (const a of A) for (const b of A) { const n = en.of(a + b); if (n && n !== a + b && !landCodes.has(n)) landCodes.set(n, a + b); }
+  }
+  const code = landCodes.get(naam);
+  return code ? new Intl.DisplayNames('nl', { type: 'region' }).of(code) ?? naam : naam;
+}
+
+/** Eén meting voor de grafieken over tijd: [tijd in ms, vliegtuigen, rampen, waarvan kritiek]. */
+export type Meting = [number, number, number, number];
+const WEEK = 7 * 86_400_000;
+
+export function parseGeschiedenis(json: any): Meting[] {
+  return Array.isArray(json) ? json.filter((m): m is Meting => Array.isArray(m) && m.length === 4 && m.every(Number.isFinite)) : [];
+}
+
+/** Voegt een meting toe en gooit weg wat ouder is dan een week (of van na de nieuwe meting). */
+export function metingErbij(hist: Meting[], m: Meting): Meting[] {
+  return [...hist.filter((h) => h[0] > m[0] - WEEK && h[0] < m[0]), m];
+}
+
+/** De laatste zeven dagen tot en met vandaag: per dag het hoogste aantal rampen; null = die dag niets gemeten. */
+export function perDag(hist: Meting[], nu: number): { dag: string; n: number | null }[] {
+  const sleutel = (t: number) => new Date(t).toLocaleDateString('sv');
+  const max = new Map<string, number>();
+  for (const [t, , rampen] of hist) max.set(sleutel(t), Math.max(max.get(sleutel(t)) ?? 0, rampen));
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(nu); d.setDate(d.getDate() - (6 - i));
+    return { dag: d.toLocaleDateString('nl-NL', { weekday: 'short' }), n: max.get(sleutel(d.getTime())) ?? null };
+  });
+}
+
+/** Lijnvluchten (roepnaam van drie letters en een nummer) met de hoogste waarde eerst; voor de vluchtkaartjes. */
+export function topVluchten(planes: Plane[], veld: 'alt' | 'kmh', n = 3): Plane[] {
+  return planes.filter((p) => /^[A-Z]{3}\d/.test(p.call) && p[veld] !== null).sort((a, b) => b[veld]! - a[veld]!).slice(0, n);
+}
+
+/** Antwoord van adsbdb.com (route bij een roepnaam) naar vertrek en aankomst; null als het geen bruikbare route is. */
+export function parseRoute(json: any): Route | null {
+  const r = json?.response?.flightroute, o = r?.origin, d = r?.destination;
+  const tekst = (x: unknown) => (typeof x === 'string' ? x.trim().slice(0, 60) : '');
+  const van = tekst(o?.iata_code), naar = tekst(d?.iata_code);
+  if (!/^[A-Z]{3}$/.test(van) || !/^[A-Z]{3}$/.test(naar)) return null;
+  return { van, vanPlaats: tekst(o.municipality) || tekst(o.name), naar, naarPlaats: tekst(d.municipality) || tekst(d.name) };
 }

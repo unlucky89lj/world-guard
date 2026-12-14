@@ -35,6 +35,19 @@ jobs:
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
           AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
           WINDY_KEY: ${{ secrets.WINDY_KEY }}
+      # Metingen voor de grafieken over tijd: de vorige stand uit de cache, er één bij, weer bewaren
+      - uses: actions/cache/restore@v4
+        with:
+          path: public/data/geschiedenis.json
+          key: hist-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hist-
+      - run: npm run geschiedenis
+        env:
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      - uses: actions/cache/save@v4
+        with:
+          path: public/data/geschiedenis.json
+          key: hist-${{ github.run_id }}-${{ github.run_attempt }}
       # Zeekabels en windparken veranderen zelden: één keer per week ophalen, daarna uit de cache
       - id: week
         run: echo "w=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
@@ -78,6 +91,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'   # een proefrun op een andere tak bouwt wel, maar publiceert niet
     runs-on: ubuntu-latest
     environment:
       name: github-pages

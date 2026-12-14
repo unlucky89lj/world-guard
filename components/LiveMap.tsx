@@ -3,9 +3,10 @@ import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
+import Overzicht from './Overzicht.tsx';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
 type Base = 'gloed' | 'satelliet' | 'kaart';
@@ -37,7 +38,7 @@ interface Detail {
 }
 const nl = (n: number) => n.toLocaleString('nl-NL');
 const plane = (p: Plane): Detail => ({
-  title: p.call, soort: 'Vliegtuig · in de lucht', icon: 'vliegtuigen', color: COLOR.vliegtuigen, lat: p.lat, lon: p.lon, sub: p.country,
+  title: p.call, soort: 'Vliegtuig · in de lucht', icon: 'vliegtuigen', color: COLOR.vliegtuigen, lat: p.lat, lon: p.lon, sub: landNl(p.country),
   vakjes: [['Hoogte', p.alt !== null ? `${nl(p.alt)} m` : '—'], ['Snelheid', p.kmh !== null ? `${p.kmh} km/u` : '—'], ['Koers', p.hdg != null ? `${p.hdg}°` : '—'], ['Transponder', p.id.toUpperCase()]],
   balken: [
     ...(p.alt !== null ? [['Hoogte', p.alt, 13000, `${nl(p.alt)} m van ~13.000 m kruishoogte`] as [string, number, number, string]] : []),
@@ -118,6 +119,9 @@ export default function LiveMap() {
   const [now, setNow] = useState(() => Date.now());
   const [base, setBase] = useState<Base>('satelliet');
   const [panel, setPanel] = useState(false); // lagenpaneel op de telefoon
+  const [hist, setHist] = useState<Meting[]>([]);
+  const [routes, setRoutes] = useState<Record<string, Route>>({});
+  const [beeld, setBeeld] = useState<'overzicht' | 'kaart'>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
   const [center, setCenter] = useState({ lat: 30, lon: 10 });
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
   const setBaseRef = useRef<(b: Base) => void>(() => {});
@@ -359,6 +363,8 @@ export default function LiveMap() {
           for (const c of d.cams) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
           setCount((n) => ({ ...n, vliegtuigen: d.planes?.length ?? 0, schepen: d.ships.length, webcams: d.cams.length }));
           setStamp(d.generatedAt);
+          setRoutes(d.routes && typeof d.routes === 'object' ? d.routes : {});
+          fetch(`${BASE}/data/geschiedenis.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!dead) setHist(parseGeschiedenis(j)); }).catch(() => {}); // grafieken over tijd zijn een extra
           const step = Math.max(1, Math.ceil((d.planes?.length ?? 0) / 4000)); // genoeg punten voor de wereldbol, niet meer
           setGlobePts([
             ...(d.planes ?? []).filter((_, i) => i % step === 0).map((p): GlobePoint => [p.lat, p.lon, COLOR.vliegtuigen]),
@@ -407,16 +413,18 @@ export default function LiveMap() {
     }
     const det = t.soort === 'satellieten' ? sat(d.sats[t.index], satPos(d.sats[t.index], Date.now())) : t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
     map.current?.setView([t.lat, t.lon], Math.max(map.current.getZoom(), 8));
+    setBeeld('kaart');
     setSel(det);
     drawSatsRef.current();
   }, []);
-  const gaNaar = useCallback((lat: number, lon: number) => map.current?.setView([lat, lon], 9), []);
+  const gaNaar = useCallback((lat: number, lon: number) => { setBeeld('kaart'); map.current?.setView([lat, lon], 9); }, []);
   const zoekPlaats = useCallback(async (q: string) => {
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=nl&q=${encodeURIComponent(q)}`);
       const [place] = (await res.json()) as { boundingbox: [string, string, string, string] }[];
       if (!place) return `Niets gevonden voor "${q}"`;
       const [south, north, west, east] = place.boundingbox.map(Number);
+      setBeeld('kaart');
       map.current?.fitBounds([[south, west], [north, east]], { maxZoom: 10 });
       return null;
     } catch { return 'Zoeken lukt nu niet, probeer het later opnieuw'; }
@@ -426,11 +434,14 @@ export default function LiveMap() {
   const acties = useMemo<Actie[]>(() => [
     ...LAYERS.map((l) => ({ id: `laag-${l.id}`, label: `${l.label} ${on[l.id] ? 'verbergen' : 'tonen'}`, icon: icoon(l.id), doe: () => toggle(l.id) })),
     ...BASES.filter((b) => b.id !== base).map((b) => ({ id: `achtergrond-${b.id}`, label: `Achtergrond: ${b.label}`, icon: icoon('lagen'), doe: () => chooseBase(b.id) })),
-    { id: 'wereld', label: 'Hele wereld tonen', icon: icoon('wereld'), doe: () => map.current?.setView([30, 10], 3) },
+    { id: 'wereld', label: 'Hele wereld tonen', icon: icoon('wereld'), doe: () => { setBeeld('kaart'); map.current?.setView([30, 10], 3); } },
     { id: 'locatie', label: 'Ga naar mijn locatie', icon: icoon('locatie'), doe: () => navigator.geolocation?.getCurrentPosition((p) => gaNaar(p.coords.latitude, p.coords.longitude)) },
   ], [on, base, icoon, gaNaar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ageMin = stamp ? (now - Date.parse(stamp)) / 60_000 : Infinity;
+  const status = stamp ? `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}` : '';
+  const toonVlucht = useCallback((p: Plane) => { setBeeld('kaart'); map.current?.setView([p.lat, p.lon], Math.max(map.current.getZoom(), 6)); setSel(plane(p)); }, []);
+  const naarKaart = useCallback((lat?: number, lon?: number) => { setBeeld('kaart'); if (lat !== undefined && lon !== undefined) map.current?.setView([lat, lon], 6); }, []);
 
   return (
     <div className="livepage">
@@ -439,6 +450,7 @@ export default function LiveMap() {
         <button className="zoekknop" onClick={() => setZoekOpen(true)} aria-haspopup="dialog">
           <Icon name="zoek" /><span>Zoek vlucht, schip, plaats…</span><kbd>⌘K</kbd>
         </button>
+        <button className="btn" aria-pressed={beeld === 'kaart'} onClick={() => setBeeld(beeld === 'kaart' ? 'overzicht' : 'kaart')}>{beeld === 'kaart' ? 'Overzicht' : 'Kaart'}</button>
         <a className="btn" href={`${BASE}/`}>Dashboard</a>
       </header>
       <div className="livewrap">
@@ -507,9 +519,15 @@ export default function LiveMap() {
           </ul>
           <p className="lagenstatus" role="status">
             {stamp && <i className={`vers ${ageMin < FRESH_MIN ? 'ok' : 'oud'}`} aria-hidden="true" />}
-            {[stamp && `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}`].filter(Boolean).join('. ')}
+            {status}
           </p>
         </aside>
+        {beeld === 'overzicht' && (
+          <Overzicht
+            planes={data.current.planes} rampen={data.current.rampen} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart}
+            tellers={[['Satellieten', count.satellieten, COLOR.satellieten], ['Rampen', count.rampen, COLOR.rampen], ['Webcams', count.webcams, COLOR.webcams], ['Zeekabels', count.kabels, COLOR.kabels], ['Windparken', count.windparken, COLOR.windparken]]}
+          />
+        )}
       </div>
       {zoekOpen && <Zoekvenster onClose={sluitZoek} zoek={zoek} kiesTreffer={kiesTreffer} gaNaar={gaNaar} zoekPlaats={zoekPlaats} acties={acties} icoon={icoon} />}
     </div>

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute } from '../lib/live.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -123,4 +123,43 @@ test('zoeken op satellietnaam: begin van de naam gaat voor', () => {
   assert.deepEqual(r.map((x) => x.titel), ['ISS (ZARYA)', 'MISSION-1']);
   assert.equal(r[0].soort, 'satellieten');
   assert.equal(r[0].index, 1);
+});
+
+test('verdeling: vakken, randen en lege waarden', () => {
+  assert.deepEqual(verdeling([0, 999, 1000, 5000, 12999, 13000, 20000, -5, null, NaN], 0, 13000, 13), [3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3]);
+});
+
+test('telPer: meest voorkomende eerst, gelijke op naam', () => {
+  assert.deepEqual(telPer(['storm', 'aardbeving', 'storm', 'bosbrand']), [['storm', 2], ['aardbeving', 1], ['bosbrand', 1]]);
+});
+
+test('landNl: gewone naam, afwijkende naam van OpenSky en onbekende naam', () => {
+  assert.equal(landNl('Germany'), 'Duitsland');
+  assert.equal(landNl('United States'), 'Verenigde Staten');
+  assert.equal(landNl('Kingdom of the Netherlands'), 'Nederland');
+  assert.equal(landNl('Russian Federation'), 'Rusland');
+  assert.equal(landNl('Atlantis'), 'Atlantis');
+});
+
+test('geschiedenis: ongeldige regels vallen weg, ouder dan een week ook, per dag het hoogste aantal', () => {
+  const dag = 86_400_000, nu = new Date(2026, 11, 14, 12).getTime();
+  assert.deepEqual(parseGeschiedenis([[1, 2, 3, 4], [1, 2, 3], 'x', [1, 2, NaN, 4]]), [[1, 2, 3, 4]]);
+  assert.deepEqual(parseGeschiedenis({ kapot: true }), []);
+  const hist = metingErbij([[nu - 8 * dag, 1, 1, 0], [nu - 2 * dag, 9000, 30, 2], [nu - 2 * dag + 600_000, 9100, 34, 3], [nu + 5, 1, 1, 1]], [nu, 10_000, 28, 1]);
+  assert.deepEqual(hist.map((m) => m[1]), [9000, 9100, 10_000]);
+  const d = perDag(hist, nu);
+  assert.equal(d.length, 7);
+  assert.deepEqual(d.map((x) => x.n), [null, null, null, null, 34, null, 28]);
+  assert.equal(d[6].dag, 'ma');
+});
+
+test('vluchtkaartjes: alleen lijnvluchten, hoogste eerst; route alleen met twee geldige luchthavens', () => {
+  const p = (call: string, alt: number | null, kmh: number | null) => ({ id: call, call, country: '', lat: 0, lon: 0, alt, kmh, hdg: null });
+  const planes = [p('KLM1023', 10_000, 900), p('N123AB', 15_000, 400), p('UAE148', 12_000, 950), p('DLH400', null, 800), p('', 13_000, 990)];
+  assert.deepEqual(topVluchten(planes, 'alt').map((x) => x.call), ['UAE148', 'KLM1023']);
+  assert.deepEqual(topVluchten(planes, 'kmh', 2).map((x) => x.call), ['UAE148', 'KLM1023']);
+  const antwoord = { response: { flightroute: { origin: { iata_code: 'AMS', municipality: 'Amsterdam', name: 'Schiphol' }, destination: { iata_code: 'JFK', name: 'John F Kennedy' } } } };
+  assert.deepEqual(parseRoute(antwoord), { van: 'AMS', vanPlaats: 'Amsterdam', naar: 'JFK', naarPlaats: 'John F Kennedy' });
+  assert.equal(parseRoute({ response: 'unknown callsign' }), null);
+  assert.equal(parseRoute({ response: { flightroute: { origin: { iata_code: '<b>' }, destination: { iata_code: 'JFK' } } } }), null);
 });

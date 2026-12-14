@@ -2,7 +2,7 @@
 // De sleutels staan als GitHub-secrets (OPENSKY_CLIENT_ID/SECRET, AISSTREAM_KEY, WINDY_KEY) en komen nooit in de browser.
 // Mislukt er iets, dan gaat de build gewoon door: de kaart toont dan de foutmelding.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { parseAis, parseOpenSky, parseWindy, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { parseAis, parseOpenSky, parseRoute, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 
 const OPENSKY_TOKEN = 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
 
@@ -81,8 +81,16 @@ await Promise.all([
   WINDY_KEY ? cams(WINDY_KEY).then((c) => { body.cams = c; }, (e) => body.errors.push(e.message))
     : body.errors.push('Webcams: geen WINDY_KEY ingesteld'),
 ]);
+// Route (vertrek en aankomst) voor de vluchtkaartjes: het radiosignaal bevat die niet, adsbdb.com zoekt hem op bij de roepnaam
+body.routes = {};
+for (const p of [...topVluchten(body.planes, 'kmh'), ...topVluchten(body.planes, 'alt')]) {
+  try {
+    const r = parseRoute(await (await fetch(`https://api.adsbdb.com/v0/callsign/${encodeURIComponent(p.call)}`, { signal: AbortSignal.timeout(8000) })).json());
+    if (r) body.routes[p.call] = r;
+  } catch { /* geen route is geen fout: het kaartje toont dan alleen de vlucht */ }
+}
 await mkdir('public/data', { recursive: true });
 await writeFile('public/data/live.json', JSON.stringify(body));
 console.log(`ID-lengte ${OPENSKY_CLIENT_ID?.length ?? 0}, geheim-lengte ${OPENSKY_CLIENT_SECRET?.length ?? 0}`);
-console.log(`${body.planes.length} vliegtuigen, ${body.ships.length} schepen, ${body.cams.length} webcams`);
+console.log(`${body.planes.length} vliegtuigen, ${body.ships.length} schepen, ${body.cams.length} webcams, ${Object.keys(body.routes).length} routes: ${Object.entries(body.routes).map(([c, r]) => `${c} ${r.van}-${r.naar}`).join(', ')}`);
 for (const e of body.errors) console.warn('  ' + e);
