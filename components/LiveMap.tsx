@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, bevingRingen, tsunamiRingen, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import Overzicht from './Overzicht.tsx';
@@ -81,11 +81,7 @@ const ramp = (i: FeedItem): Detail => ({
   vakjes: [['Soort', kindLabel(i.kind)], ['Ernst', SEV_LABEL[i.sev], i.sev === 'k'], ['Waarde', i.value || '—'], ['Bron', i.source], ['Gemeld', ago(i.time, Date.now())]],
   balken: [['Ernst', SEV_NUM[i.sev], 3, SEV_LABEL[i.sev]]],
   link: [i.url, 'Lees meer'],
-  // Magnitude en diepte staan alleen als tekst in de melding ("M5.2", "59 km")
-  ringen: i.kind === 'aardbeving' ? [
-    ...bevingRingen(parseFloat((i.value ?? '').replace(/^M/, '')), parseFloat(i.details?.find((d) => d[0] === 'Diepte')?.[1] ?? '')),
-    ...(i.details?.some((d) => d[0] === 'Tsunami') ? tsunamiRingen() : []),
-  ] : undefined,
+  ringen: ringenVoor(i),
 });
 
 type Hit = [number, number, Detail];
@@ -520,6 +516,9 @@ export default function LiveMap() {
                 </div>
               </div>
               {sel.sub && <p className="detailsub">{sel.sub}</p>}
+              {sel.ringen && !sel.ringen.some((r) => r.soort === 'trilling') && (
+                <p className="ringuitleg">Geen ringen: deze beving is te zwak of ligt te diep om aan de oppervlakte duidelijk gevoeld te worden.</p>
+              )}
               {sel.ringen && sel.ringen.length > 0 && (
                 <p className="ringuitleg">
                   Ringen: tot waar de beving naar schatting gevoeld wordt (schaal van Mercalli), berekend uit magnitude en diepte. Het is geen meting.

@@ -346,3 +346,12 @@ export function bevingRingen(mag: number, diepteKm: number): Ring[] {
 
 /** Geschatte aankomst van een tsunamigolf op open oceaan (ongeveer 700 km/u bij 4 km diep water); land en ondiep water remmen de golf sterk af. */
 export const tsunamiRingen = (): Ring[] => [1, 2, 3].map((u) => ({ km: u * 700, label: `+${u} uur`, soort: 'tsunami' as const }));
+
+/** Ringen bij een melding: alleen voor aardbevingen. Magnitude en diepte staan in de melding als tekst ("M5.2", "59 km"). */
+export function ringenVoor(i: { kind: string; value?: string; details?: [string, string][] }): Ring[] | undefined {
+  if (i.kind !== 'aardbeving') return undefined;
+  return [
+    ...bevingRingen(parseFloat((i.value ?? '').replace(/^M/, '')), parseFloat(i.details?.find((d) => d[0] === 'Diepte')?.[1] ?? '')),
+    ...(i.details?.some((d) => d[0] === 'Tsunami') ? tsunamiRingen() : []),
+  ];
+}
