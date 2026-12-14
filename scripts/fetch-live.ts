@@ -103,13 +103,16 @@ async function camPages(key: string): Promise<Cam[]> {
   const all: Cam[] = [];
   // shortcut: het gratis Windy-abonnement geeft maximaal 1000 webcams (offset tot 1000); meer kan alleen met een betaald abonnement
   for (let offset = 0; offset < 1000; offset += 50) {
-    const res = await fetch(`https://api.windy.com/webcams/api/v3/webcams?limit=50&offset=${offset}&include=location,images,urls`,
+    const res = await fetch(`https://api.windy.com/webcams/api/v3/webcams?limit=50&offset=${offset}&include=location,images,urls,player`,
       { headers: { 'x-windy-api-key': key }, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) { if (all.length) break; throw new Error(res.status === 401 ? 'Webcams: Windy weigert de sleutel (foutcode 401), controleer WINDY_KEY in GitHub' : `Webcams: Windy gaf foutcode ${res.status}`); }
-    const page = parseWindy(await res.json());
+    const json = await res.json();
+    if (!offset) console.log('Windy speler, voorbeeld:', JSON.stringify(json?.webcams?.[0]?.player));
+    const page = parseWindy(json);
     if (!page.length) break;
     all.push(...page);
   }
+  console.log(`Webcams: ${all.filter((c) => c.speler).length} met speler, ${all.filter((c) => c.live).length} met livestream (${[...new Set(all.filter((c) => c.live).map((c) => new URL(c.live!).host))].join(', ') || 'geen'})`);
   return all;
 }
 

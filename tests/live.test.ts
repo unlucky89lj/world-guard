@@ -260,3 +260,16 @@ test('nieuwsblok: drie wereld en twee tech, nieuwste eerst; de ander vult aan; b
   assert.deepEqual([...bel], [['w13', 2], ['w14', 0]]);
   assert.deepEqual(kiesNieuws([...groot, ...tech], bel).map((x) => x.id), ['w13', 'w15', 'w9', 't3', 't2'], 'belangrijk bovenaan, het tweede bericht over hetzelfde verhaal niet nog eens');
 });
+
+test('webcams: speler en livestream uit beide vormen van het Windy-antwoord; alleen Windy mag in een iframe', async () => {
+  const { parseWindy, vanWindy } = await import('../lib/live.ts');
+  const w = (id: number, player?: unknown) => ({ webcamId: id, title: 'Cam', location: { latitude: 1, longitude: 2, city: 'A', country: 'B' }, urls: { detail: 'https://www.windy.com/webcams/1' }, player });
+  const cams = parseWindy({ webcams: [
+    w(1, { day: 'https://webcams.windy.com/webcams/public/embed/player/1/day', live: '' }),
+    w(2, { day: { available: true, embed: 'https://webcams.windy.com/webcams/public/embed/player/2/day' }, live: { available: true, embed: 'https://stream.example.org/2' } }),
+    w(3, { day: 'https://evil.example.org/windy.com/', live: { available: false, embed: 'https://webcams.windy.com/x' } }),
+    w(4, { day: 'javascript:alert(1)' }), w(5),
+  ] });
+  assert.deepEqual(cams.map((c) => [c.speler?.slice(-5), c.live]), [['1/day', undefined], ['2/day', 'https://stream.example.org/2'], [undefined, undefined], [undefined, undefined], [undefined, undefined]]);
+  assert.deepEqual(['https://webcams.windy.com/a', 'https://windy.com/a', 'https://windy.com.evil.org/a', 'http://webcams.windy.com/a'].map(vanWindy), [true, true, false, false]);
+});

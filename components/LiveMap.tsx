@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, isPrive, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, isPrive, vanWindy, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import Overzicht from './Overzicht.tsx';
@@ -38,7 +38,7 @@ interface Detail {
   title: string; soort: string; icon: string; color: string; lat: number; lon: number;
   vakjes: [label: string, waarde: string, alarm?: boolean][];
   balken?: [label: string, waarde: number, max: number, tekst: string][];
-  sub?: string; img?: string; link?: [string, string];
+  sub?: string; img?: string; speler?: string; isLive?: boolean; stream?: string; link?: [string, string];
   ringen?: Ring[];
 }
 const nl = (n: number) => n.toLocaleString('nl-NL');
@@ -59,7 +59,9 @@ const ship = (s: Ship): Detail => ({
 });
 const cam = (c: Cam): Detail => ({
   title: c.title, soort: 'Webcam · Windy', icon: 'webcams', color: COLOR.webcams, lat: c.lat, lon: c.lon, sub: c.place,
-  vakjes: [], img: c.img || undefined, link: [c.url, 'Bekijk live op Windy'],
+  vakjes: [], img: c.img || undefined, link: [c.url, 'Bekijk op Windy'],
+  // Livestream van Windy zelf gaat voor; anders de speler met de beelden van vandaag
+  speler: c.live && vanWindy(c.live) ? c.live : c.speler, isLive: !!c.live && vanWindy(c.live), stream: c.live && !vanWindy(c.live) ? c.live : undefined,
 });
 const kabel = (k: Kabel, lat: number, lon: number): Detail => ({
   title: k.naam, soort: `Zeekabel · ${k.soort}`, icon: 'kabels', color: COLOR.kabels, lat, lon, sub: k.beheerder || undefined,
@@ -589,7 +591,13 @@ export default function LiveMap() {
                   {sel.ringen.some((r) => r.soort === 'tsunami') && ' Blauwe ringen: geschatte aankomst van een golf op open oceaan. Volg altijd de lokale instanties.'}
                 </p>
               )}
-              {sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
+              {sel.speler ? (
+                <>
+                  <iframe className="camspeler" key={sel.speler} src={sel.speler} title={`${sel.isLive ? 'Livestream' : 'Webcambeelden van vandaag'}: ${sel.title}`} allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups" referrerPolicy="strict-origin-when-cross-origin" />
+                  <p className="camuitleg">{sel.isLive ? 'Livestream.' : 'Beelden van vandaag; druk op afspelen. Deze webcam maakt foto\'s, geen video.'}</p>
+                </>
+              ) : sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
+              {sel.stream && <a className="btn camstream" href={sel.stream} target="_blank" rel="noopener noreferrer">Bekijk de livestream ↗</a>}
               {sel.vakjes.length > 0 && (
                 <dl className="vakjes">
                   {sel.vakjes.map(([k, v, alarm]) => <div key={k}><dt>{k}</dt><dd className={alarm ? 'alarm' : ''}>{v}</dd></div>)}
