@@ -6,6 +6,7 @@ import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
 import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, isPrive, type Nieuwsupdate, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
+import { preload } from 'react-dom';
 import Overzicht from './Overzicht.tsx';
 import Dashboard from './Dashboard.tsx';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
@@ -26,6 +27,7 @@ const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'satellieten', label: 'Satellieten', color: '#D0A8FF' },
 ];
 const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<LayerId, string>;
+const LIVE_URL = `${BASE}/data/live.json`;
 type Beeld = 'overzicht' | 'kaart' | 'nieuws';
 const BEELDEN: [Beeld, string][] = [['overzicht', 'Overzicht'], ['kaart', 'Kaart'], ['nieuws', 'Nieuws']];
 const PRIVE = { vliegtuigen: '#FF6FB5', schepen: '#F2EEE8' }; // privévluchten roze, jachten wit
@@ -115,6 +117,7 @@ const Icon = ({ name }: { name: string }) => (
 );
 
 export default function LiveMap() {
+  preload(LIVE_URL, { as: 'fetch', crossOrigin: 'anonymous' }); // begint al met ophalen voordat de kaartcode geladen is
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const groups = useRef<Partial<Record<LayerId, LayerGroup>>>({});
@@ -439,6 +442,8 @@ export default function LiveMap() {
       m.on('zoomstart', () => { cv.style.display = 'none'; }); // tijdens de zoomanimatie kloppen de posities niet
       m.on('moveend resize', drawSats);
       satTimer = setInterval(drawSats, 10_000);
+      // Satellieten, zeekabels en windparken laden pas na de eerste vliegtuigen: samen zijn ze groot en ze verdringen anders wat je het eerst wilt zien
+      const laadRest = () => {
       fetch(`${BASE}/data/sat.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<SatData>).then((d) => {
         sats = d.sats; data.current.sats = d.sats; drawSats();
         setCount((n) => ({ ...n, satellieten: d.sats.length }));
@@ -458,14 +463,16 @@ export default function LiveMap() {
         setCount((n) => ({ ...n, kabels: d.kabels.length, windparken: d.windparken.length }));
         for (const e of d.errors) note(e.startsWith('Windparken') ? 'windparken' : 'kabels', e);
       }).catch(() => { note('kabels', 'Nog geen gegevens'); note('windparken', 'Nog geen gegevens'); });
+      };
 
       // Vliegtuigen, schepen en webcams: momentopname van GitHub Actions (elke ~10 min); de pagina haalt zelf elke 3 min op
       let lastStamp = '';
       let liveEtag = '';
-      const loadLive = () => {
-        if (document.hidden) return;
-        // Het bestand is groot: vraag eerst of het veranderd is (ETag); bij 'niet gewijzigd' komt er niets binnen
-        fetch(`${BASE}/data/live.json?t=${Date.now()}`, { cache: 'no-store', headers: liveEtag ? { 'If-None-Match': liveEtag } : {} }).then((r) => {
+      const loadLive = (eerste = false) => {
+        if (document.hidden && !eerste) return;
+        // De eerste keer het adres zonder toevoeging: dat is al opgevraagd terwijl de pagina nog laadde (preload in de kop), dus de bol vult zich meteen.
+        // Daarna: het bestand is groot, vraag eerst of het veranderd is (ETag); bij 'niet gewijzigd' komt er niets binnen
+        return (eerste ? fetch(LIVE_URL) : fetch(`${LIVE_URL}?t=${Date.now()}`, { cache: 'no-store', headers: liveEtag ? { 'If-None-Match': liveEtag } : {} })).then((r) => {
           if (r.status === 304) return null;
           liveEtag = r.headers.get('ETag') ?? '';
           return r.json() as Promise<LiveData>;
@@ -491,10 +498,11 @@ export default function LiveMap() {
           for (const e of d.errors) note(e.startsWith('Webcams') ? 'webcams' : e.startsWith('Vliegtuigen') ? 'vliegtuigen' : 'schepen', e);
         }).catch(() => { if (!lastStamp) for (const id of ['vliegtuigen', 'schepen', 'webcams'] as const) note(id, 'Nog geen gegevens'); });
       };
-      loadLive();
-      liveTimer = setInterval(loadLive, 180_000);
-      document.addEventListener('visibilitychange', loadLive); // terug op het tabblad: meteen verversen
-      stopLive = () => document.removeEventListener('visibilitychange', loadLive);
+      loadLive(true)!.finally(laadRest);
+      const ververs = () => { loadLive(); };
+      liveTimer = setInterval(ververs, 180_000);
+      document.addEventListener('visibilitychange', ververs); // terug op het tabblad: meteen verversen
+      stopLive = () => document.removeEventListener('visibilitychange', ververs);
     })();
     return () => {
       dead = true; clearInterval(tick); clearInterval(nightTimer); clearInterval(satTimer); clearInterval(liveTimer); clearInterval(feedTimer); stopLive(); stopFeeds();
