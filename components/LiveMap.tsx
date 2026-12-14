@@ -250,25 +250,34 @@ export default function LiveMap() {
         }).on('click', () => m.setView([c.lat, c.lon], Math.min(z + 2, DETAIL_ZOOM)));
       };
 
-      // Pijltje in vliegrichting, op hetzelfde canvas als de stippen (10.000 DOM-elementen zou te traag zijn).
+      // Vliegtuig- en satellietvorm op hetzelfde canvas als de stippen (10.000 DOM-elementen zou te traag zijn).
+      // De vorm past binnen de straal van de marker, zodat aanklikken en opnieuw tekenen van Leaflet blijven kloppen.
       // shortcut: gebruikt Leaflets interne canvas-functies (_ctx, _fillStroke); controleren bij een Leaflet-update naar 2.x
-      const Arrow = L.CircleMarker.extend({
+      const VLIEGTUIG: [number, number][] = [[0, -2.2], [0.28, -1.4], [0.3, -0.5], [2.1, 0.55], [2.1, 0.95], [0.3, 0.35], [0.25, 1.3], [0.95, 1.95], [0.95, 2.25], [0, 2]]; // rechterhelft, neus omhoog
+      const SATELLIET: [number, number, number, number][] = [[-0.6, -0.85, 1.2, 1.7], [-2.3, -0.5, 0.62, 1], [-1.58, -0.5, 0.62, 1], [0.96, -0.5, 0.62, 1], [1.68, -0.5, 0.62, 1], [-0.96, -0.1, 0.36, 0.2], [0.6, -0.1, 0.36, 0.2], [-0.08, -1.25, 0.16, 0.4]]; // kast, vier paneeldelen, twee armen, antennesteel
+      const Vorm = L.CircleMarker.extend({
         _updatePath(this: any) {
-          const r = this._renderer, ctx = r._ctx as CanvasRenderingContext2D, p = this._point, s = this._radius;
+          const r = this._renderer, ctx = r._ctx as CanvasRenderingContext2D, p = this._point, k = this._radius / 2.3;
           if (!r._drawing || this._empty()) return;
-          const a = ((this.options.hdg ?? 0) * Math.PI) / 180;
-          const pt = (d: number, ang: number): [number, number] => [p.x + Math.sin(a + ang) * d, p.y - Math.cos(a + ang) * d];
+          ctx.save();
+          ctx.translate(p.x, p.y);
           ctx.beginPath();
-          ctx.moveTo(...pt(s * 1.8, 0));
-          ctx.lineTo(...pt(s, 2.5));
-          ctx.lineTo(...pt(s * 0.4, Math.PI));
-          ctx.lineTo(...pt(s, -2.5));
-          ctx.closePath();
+          if (this.options.vorm === 'satelliet') {
+            ctx.rotate(-0.5); // schuin, zoals een satelliet meestal getekend wordt
+            for (const [x, y, w, h] of SATELLIET) ctx.rect(x * k, y * k, w * k, h * k);
+            ctx.moveTo(0.42 * k, -1.55 * k); ctx.arc(0, -1.55 * k, 0.42 * k, 0, Math.PI * 2); // schotel
+          } else {
+            ctx.rotate(((this.options.hdg ?? 0) * Math.PI) / 180);
+            VLIEGTUIG.forEach(([x, y], i) => (i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k)));
+            for (let i = VLIEGTUIG.length - 2; i > 0; i--) ctx.lineTo(-VLIEGTUIG[i][0] * k, VLIEGTUIG[i][1] * k); // linkerhelft gespiegeld
+            ctx.closePath();
+          }
+          ctx.restore(); // het pad blijft staan; de lijndikte hoort niet mee te draaien of te schalen
           r._fillStroke(ctx, this);
         },
       });
 
-      // Vliegtuigen en schepen: bolletjes met aantal bij uitzoomen, losse pijltjes/stippen bij inzoomen
+      // Vliegtuigen en schepen: bolletjes met aantal bij uitzoomen, losse vliegtuigjes en stippen bij inzoomen
       let lastKey = '';
       const drawDense = (force = false) => {
         const z = m.getZoom(), key = z < DETAIL_ZOOM ? `c${z}` : 'los';
@@ -281,8 +290,8 @@ export default function LiveMap() {
             const b = m.getBounds().pad(0.3); // alleen wat in beeld is: bij zoom 5 scheelt dat 1500 bolletjes
             for (const c of cluster<Plane | Ship>(items, 360 / 2 ** (z + 2))) if (b.contains([c.lat, c.lon])) bundel(id, c, z).addTo(g[id]);
           } else if (id === 'vliegtuigen') {
-            const b = m.getBounds().pad(0.3); // alleen wat in beeld is: scheelt duizenden pijltjes
-            for (const p of planes) if (b.contains([p.lat, p.lon])) new (Arrow as any)([p.lat, p.lon], { radius: 4, hdg: p.hdg, color: COLOR.vliegtuigen, weight: 1, fillColor: COLOR.vliegtuigen, fillOpacity: 0.9 })
+            const b = m.getBounds().pad(0.3); // alleen wat in beeld is: scheelt duizenden vliegtuigjes
+            for (const p of planes) if (b.contains([p.lat, p.lon])) new (Vorm as any)([p.lat, p.lon], { radius: 9, hdg: p.hdg, color: '#08090B', weight: 0.8, fillColor: COLOR.vliegtuigen, fillOpacity: 1 })
               .on('click', pick(plane(p))).addTo(g.vliegtuigen);
           } else {
             for (const s of ships) dot(s.lat, s.lon, COLOR.schepen, 3, ship(s)).addTo(g.schepen);
@@ -334,7 +343,7 @@ export default function LiveMap() {
           if (t - satAt > 9000) { satPts = sats.map((s) => ({ s, ...satPos(s, t) })); satAt = t; }
           if (m.getZoom() >= DETAIL_ZOOM) { // ingezoomd: aanklikbare stippen, alleen wat in beeld is
             const b = m.getBounds().pad(0.2);
-            for (const p of satPts) if (b.contains([p.lat, p.lon])) dot(p.lat, p.lon, COLOR.satellieten, 3, sat(p.s, p)).addTo(g.satellieten);
+            for (const p of satPts) if (b.contains([p.lat, p.lon])) new (Vorm as any)([p.lat, p.lon], { radius: 12, vorm: 'satelliet', color: '#08090B', weight: 0.8, fillColor: COLOR.satellieten, fillOpacity: 1 }).on('click', pick(sat(p.s, p))).addTo(g.satellieten);
           }
         }
         paintSats();
