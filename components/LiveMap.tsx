@@ -371,8 +371,9 @@ export default function LiveMap() {
         const trilling = d?.ringen?.filter((r) => r.soort === 'trilling') ?? [];
         if (!d || !zoom || !trilling.length) return;
         const km = trilling[trilling.length - 1].km * 1.15, dLat = km / 111.2, dLon = dLat / Math.max(0.2, Math.cos(d.lat * Math.PI / 180));
-        // Rechts staat het detailpaneel: daar ruimte voor laten, zodat de ringen er niet onder vallen
-        m.fitBounds([[d.lat - dLat, d.lon - dLon], [d.lat + dLat, d.lon + dLon]], { maxZoom: 9, paddingBottomRight: [m.getSize().x > 700 ? 340 : 0, 0] });
+        // Ruimte laten voor het detailpaneel: rechts op een breed scherm, onderaan op de telefoon
+        const paneel = document.querySelector('.detail')?.getBoundingClientRect();
+        m.fitBounds([[d.lat - dLat, d.lon - dLon], [d.lat + dLat, d.lon + dLon]], { maxZoom: 9, paddingBottomRight: paneel ? (m.getSize().x > 700 ? [paneel.width + 20, 0] : [0, paneel.height]) : [0, 0] });
       };
       m.on('zoomstart', () => { cv.style.display = 'none'; }); // tijdens de zoomanimatie kloppen de posities niet
       m.on('moveend resize', drawSats);
