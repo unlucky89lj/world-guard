@@ -151,6 +151,28 @@ export default function Overzicht({ planes, rampen, nieuws, update, sats, hist, 
           {tellers.slice(0, 2).map(([label, n, kleur]) => <div key={label}><small><i style={{ background: kleur }} />{label}</small><b>{nl(n)}</b></div>)}
         </div>
         <div className="ov-vak">
+          <h2>Laatste nieuws <small>wereld en tech</small></h2>
+          {update?.conclusie && (
+            <button className="ov-update" onClick={onNieuws}>
+              <small>Nieuwsupdate van {uur(update.tijd)}</small>{update.conclusie}
+            </button>
+          )}
+          {berichten.length === 0 && <p className="ov-leeg">Nog geen nieuws geladen.</p>}
+          <ul className="ov-lijst ov-nieuws">
+            {berichten.map((i) => (
+              <li key={i.id} className={belangrijk.get(i.id) ? 'belangrijk' : undefined}>
+                <a href={i.url} target="_blank" rel="noopener noreferrer">
+                  <time dateTime={i.time}>{new Date(i.time).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}</time>
+                  <span><i style={{ background: i.section === 'tech' ? 'var(--tech)' : 'var(--world)' }} />{i.section === 'tech' ? 'Tech' : 'Wereld'} · {i.source}</span>
+                  {belangrijk.get(i.id) && <strong>Belangrijk · {belangrijk.get(i.id)} bronnen</strong>}
+                  <em>{headline(i)}</em>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button className="ov-meer" onClick={onNieuws}>Alle nieuws</button>
+        </div>
+        <div className="ov-vak">
           <h2>Vliegtuigen <small>laatste 24 uur</small></h2>
           {dag24.length < 2 ? <p className="ov-leeg">Nog te weinig metingen. Deze grafiek vult zich vanzelf, elke tien minuten een punt.</p> : (() => {
             const lo = Math.min(...dag24.map((m) => m[1])), hi = Math.max(...dag24.map((m) => m[1])), t0 = dag24[0][0], dt = dag24[dag24.length - 1][0] - t0 || 1;
@@ -176,28 +198,6 @@ export default function Overzicht({ planes, rampen, nieuws, update, sats, hist, 
               <li key={land}><span>{landNl(land)}</span><i style={{ width: `${(n / landen[0][1]) * 100}%`, background: ORANJE }} /><b>{nl(n)}</b></li>
             ))}
           </ul>
-        </div>
-        <div className="ov-vak">
-          <h2>Laatste nieuws <small>wereld en tech</small></h2>
-          {update?.conclusie && (
-            <button className="ov-update" onClick={onNieuws}>
-              <small>Nieuwsupdate van {uur(update.tijd)}</small>{update.conclusie}
-            </button>
-          )}
-          {berichten.length === 0 && <p className="ov-leeg">Nog geen nieuws geladen.</p>}
-          <ul className="ov-lijst ov-nieuws">
-            {berichten.map((i) => (
-              <li key={i.id} className={belangrijk.get(i.id) ? 'belangrijk' : undefined}>
-                <a href={i.url} target="_blank" rel="noopener noreferrer">
-                  <time dateTime={i.time}>{new Date(i.time).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}</time>
-                  <span><i style={{ background: i.section === 'tech' ? 'var(--tech)' : 'var(--world)' }} />{i.section === 'tech' ? 'Tech' : 'Wereld'} · {i.source}</span>
-                  {belangrijk.get(i.id) && <strong>Belangrijk · {belangrijk.get(i.id)} bronnen</strong>}
-                  <em>{headline(i)}</em>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <button className="ov-meer" onClick={onNieuws}>Alle nieuws</button>
         </div>
       </div>
 
