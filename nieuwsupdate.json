@@ -1,15 +1,115 @@
 {
- "tijd": "2026-12-14T14:56:16Z",
- "rampen": [],
- "wereld": [
+ "tijd": "2026-12-14T18:55:48Z",
+ "rampen": [
   {
-   "kop": "Proefbericht: de koppeling met de nieuwsupdate werkt",
-   "tekst": "Dit is een proefbericht van Claude om te testen of de nieuwsupdate in World Guard aankomt. Het wordt vervangen door de eerste echte nieuwsupdate van de geplande taak, kort na 16:48.",
-   "bron": "World Guard",
-   "url": "",
-   "leeftijd": "zojuist"
+   "kop": "Aardbeving Gansu (China): zeker 61 doden, zoektocht in vrieskou",
+   "tekst": "Een aardbeving met een kracht van 5,8 (USGS: 5,4) trof maandagochtend vroeg het district Huining in de Noordwest-Chinese provincie Gansu. Er zijn zeker 61 doden bevestigd (latere berichten spreken van 62) en ruim honderd gewonden; meer dan 6.300 huizen zijn beschadigd of verwoest. Meer dan duizend hulpverleners zochten bij temperaturen onder nul naar tientallen vermisten; volgens de laatste berichten loopt de reddingsoperatie ten einde.",
+   "bron": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/14/china-earthquake-kills-at-least-61-why-gansu-region-is-so-vulnerable",
+   "leeftijd": "ongeveer 9 uur geleden"
+  },
+  {
+   "kop": "Explosie in kolenmijn West-Bengalen (India): 57 mijnwerkers nog ingesloten",
+   "tekst": "Na een explosie zondag in de Chinakuri-kolenmijn bij Asansol (West-Bengalen) zitten volgens de deelstaatregering nog 57 mensen ondergronds; twee arbeiders zijn omgekomen. Reddingsploegen worden gehinderd door giftig mijngas en een deel van de mijn is onbereikbaar; een veiligheidsfunctionaris noemt de overlevingskansen zeer klein. Vermoedelijke oorzaak is ophoping van methaan; twee medewerkers van de particuliere exploitant zijn aangehouden.",
+   "bron": "Euronews",
+   "url": "https://www.euronews.com/2026/12/14/rescuers-race-to-reach-more-than-50-workers-feared-trapped-after-india-mine-blast",
+   "leeftijd": "ongeveer 2 uur geleden"
+  },
+  {
+   "kop": "Servië: dodental explosies munitiefabriek op 14, beveiliging aangescherpt",
+   "tekst": "Het dodental van de explosies bij een munitiefabriek in Servië is opgelopen tot zeker 14; er zijn bijna 1.800 gewonden gemeld. De oorzaak is nog niet vastgesteld en de autoriteiten sluiten sabotage niet uit. Servië heeft de beveiliging van defensielocaties verhoogd en drie dagen van nationale rouw afgekondigd.",
+   "bron": "Euronews",
+   "url": "https://euronews.com/2026/12/14/europe-today-serbia-tightens-security-after-deadly-factory-blast",
+   "leeftijd": "ongeveer 12 uur geleden"
   }
  ],
- "tech": [],
- "conclusie": "Proefbericht: de koppeling is getest. De eerste echte nieuwsupdate volgt kort na 16:48."
+ "wereld": [
+  {
+   "kop": "Trump op G20: Rusland en Oekraïne akkoord met kerstbestand 24-26 december",
+   "tekst": "President Trump zei op de G20-top in Miami dat Rusland en Oekraïne hebben ingestemd met een volledig staakt-het-vuren rond Kerst (24 tot en met 26 december), met verdere pauzes rond de jaarwisseling en 6-8 januari. Ook zou een gevangenenruil van 1.702 personen per kant rond zijn; dat is niet onafhankelijk bevestigd. Zelensky steunde het bestand eerder, het Kremlin noemt het een initiatief van Poetin.",
+   "bron": "Kyiv Post",
+   "url": "https://www.kyivpost.com/post/92950",
+   "leeftijd": "ongeveer 1 uur geleden"
+  },
+  {
+   "kop": "G20-top Miami: Xi waarschuwt voor protectionisme, handelsdeals in de maak",
+   "tekst": "De G20-leiders zijn bijeen op Trumps golfresort in Doral bij Miami. Xi Jinping bekritiseerde protectionisme, de Japanse premier Takaichi riep op tot een gezamenlijk antwoord op overcapaciteit, en Trump noemde een handelsakkoord met India dichtbij en verwacht een deal met Vietnam te tekenen. Poetin spreekt de top via video toe; Zelensky is niet uitgenodigd. De Finse president Stubb benadrukte dat een vredesakkoord veiligheidsgaranties voor Kyiv moet bevatten.",
+   "bron": "AP",
+   "url": "https://www.springfieldnewssun.com/nation-world/the-latest-leaders-arrive-at-trump-s-florida-resort-for-g20-summit/article_eb89a1be-acf8-525f-a975-b5370a8d4282.html",
+   "leeftijd": "ongeveer 1 uur geleden"
+  },
+  {
+   "kop": "Londen: Russische FSB vrijwel zeker achter cyberaanval op Britse energiesector",
+   "tekst": "De Britse regering beschuldigt de Russische veiligheidsdienst FSB van een cyberaanval in juni op een doelwit in de Britse energiesector en legt sancties op aan FSB-eenheid Centrum 16. Volgens Downing Street is het de eerste bekende aanval van deze soort door de Russische staat op het Verenigd Koninkrijk; de impact was beperkt en de energievoorziening kwam niet in gevaar. Premier Burnham zegt dat het VK zulke aanvallen niet tolereert.",
+   "bron": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/14/uk-accuses-russia-of-cyberattack-on-energy-sector",
+   "leeftijd": "ongeveer 9 uur geleden"
+  },
+  {
+   "kop": "Iran valt opnieuw luchtmachtbasis in Koeweit aan; tanker geraakt bij Hormuz",
+   "tekst": "De Iraanse Revolutionaire Garde zegt maandag de basis Ali Al Salem in Koeweit met raketten en drones te hebben getroffen, als vergelding voor een Amerikaans-Israëlische aanval op het eiland Hengam. Schade en slachtoffers zijn niet onafhankelijk bevestigd; Koeweit veroordeelt de herhaalde aanvallen. Volgens de Britse maritieme dienst UKMTO raakte voor de kust van Oman een tanker in brand door een onbekend projectiel, zonder slachtoffers.",
+   "bron": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/14/why-has-iran-struck-kuwaits-airbase-again",
+   "leeftijd": "ongeveer 8 uur geleden"
+  },
+  {
+   "kop": "Dordrecht: 17-jarige overleden na steekpartij op mbo-school, twee verdachten vast",
+   "tekst": "Bij een steekpartij op het Da Vinci College aan de Patersweg in Dordrecht is maandag rond 11.30 uur een 17-jarige om het leven gekomen. De politie heeft twee jeugdige verdachten aangehouden, van wie één in Papendrecht; het motief wordt onderzocht. Burgemeester Mol en onderwijsminister Letschert reageerden geschokt. Eerder op de dag raakte bij een steekincident op een vmbo-school in Amsterdam een jongen lichtgewond.",
+   "bron": "NOS",
+   "url": "https://nos.nl/artikel/2643793-dode-door-steekpartij-bij-mbo-school-dordrecht-jeugdige-verdachten-opgepakt",
+   "leeftijd": "ongeveer 4 uur geleden"
+  },
+  {
+   "kop": "ECB kiest ontwerp nieuwe eurobiljetten: rivieren en vogels",
+   "tekst": "De Europese Centrale Bank heeft het ontwerp voor de volgende serie eurobankbiljetten gekozen: voorstel H van Atelier Goppel-Toperngpong, met als thema 'Rivieren en vogels: weerbaarheid in diversiteit'. Het ontwerp kreeg in twee publieksenquêtes de meeste positieve reacties en wordt nog verder uitgewerkt. De eerste nieuwe biljetten worden begin jaren 2030 verwacht; de huidige biljetten blijven geldig.",
+   "bron": "ECB",
+   "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261214~b573aaf2f2.nl.html",
+   "leeftijd": "vandaag, enkele uren geleden"
+  },
+  {
+   "kop": "Belgische regeringscoalitie gevallen over begroting 2027",
+   "tekst": "De Belgische vijfpartijencoalitie is gevallen na onenigheid over de begroting voor 2027. Daarmee hebben zowel België als Spanje op dit moment een demissionaire regering. In Brussel overleggen de EU-ministers van Buitenlandse Zaken intussen over Oekraïne en de betrekkingen met de nieuwe Israëlische regering.",
+   "bron": "Euronews",
+   "url": "https://euronews.com/2026/12/14/europe-today-serbia-tightens-security-after-deadly-factory-blast",
+   "leeftijd": "ongeveer 12 uur geleden"
+  }
+ ],
+ "tech": [
+  {
+   "kop": "G20: Carney wil toezichtsorgaan voor AI, Burnham mikt op veiligheidsakkoord",
+   "tekst": "Op de G20-top stelde de Canadese premier Carney een 'Technology Stability Board' voor AI voor en wil hij dat bedrijven modellen vóór uitrol testen. De Britse premier Burnham wil uiterlijk op de top van volgend jaar in Manchester een akkoord over AI-veiligheid. Xi Jinping riep landen op de risico's van opkomende technologie te beperken; AI-gestuurde cyberaanvallen zijn een hoofdthema van de top.",
+   "bron": "AP",
+   "url": "https://www.springfieldnewssun.com/nation-world/the-latest-leaders-arrive-at-trump-s-florida-resort-for-g20-summit/article_eb89a1be-acf8-525f-a975-b5370a8d4282.html",
+   "leeftijd": "ongeveer 1 uur geleden"
+  },
+  {
+   "kop": "Wereldwijde storing WhatsApp, Instagram en Facebook verholpen",
+   "tekst": "De diensten van Meta waren maandagochtend (Nederlandse tijd) urenlang wereldwijd verstoord; alleen al in de VS kwamen er meer dan 180.000 meldingen over Instagram en zo'n 40.000 over Facebook binnen. Meta spreekt van een technisch probleem en geeft geen nadere oorzaak. De diensten werken inmiddels weer.",
+   "bron": "Quartz",
+   "url": "https://qz.com/meta-facebook-instagram-whatsapp-outage-recovery-121426",
+   "leeftijd": "ongeveer 6 uur geleden"
+  },
+  {
+   "kop": "DigiD-storing na nieuwe release: inloggen urenlang deels onmogelijk",
+   "tekst": "DigiD was maandag vanaf ongeveer 8.00 uur gedeeltelijk onbereikbaar, waardoor gebruikers niet konden inloggen bij overheidsdiensten. Beheerder Logius gaf geen oorzaak; in de nacht ervoor was onderhoud met een nieuwe versie gepland. Volgens latere berichten is de storing verholpen.",
+   "bron": "Security.NL",
+   "url": "https://www.security.nl/posting/965673/DigiD+door+storing+gedeeltelijk+niet+beschikbaar,+meldt+Logius",
+   "leeftijd": "ongeveer 10 uur geleden"
+  },
+  {
+   "kop": "WSJ: OpenAI bleef in november achter op de meeste omzetdoelen",
+   "tekst": "Volgens The Wall Street Journal lag het zakelijke product van OpenAI in november 42 procent achter op het interne omzetdoel voor het vierde kwartaal. Het bedrijf bracht daarna een nieuw model uit, nadat bestuurders hadden erkend dat de voorganger matig was ontvangen.",
+   "bron": "The Wall Street Journal (via AI.info)",
+   "url": "https://ai.info/news/openai-november-revenue-targets-wsj",
+   "leeftijd": "vandaag"
+  },
+  {
+   "kop": "Thinking Machines geeft Inkling 2 Mini Base vrij met open gewichten",
+   "tekst": "Thinking Machines Lab heeft het voorgetrainde basismodel achter Inkling 2 Mini vrijgegeven onder een Apache 2.0-licentie. Het model is bedoeld voor onderzoek en fine-tuning, niet voor directe inzet als chatbot.",
+   "bron": "Thinking Machines Lab (via AI.info)",
+   "url": "https://ai.info/news/thinking-machines-inkling-2-mini-base-fine-tuning",
+   "leeftijd": "vandaag"
+  }
+ ],
+ "conclusie": "Het nieuws wordt gedomineerd door de G20-top in Miami, waar Trump een kerstbestand tussen Rusland en Oekraïne aankondigde, en door twee zware incidenten in Azië: de aardbeving in Gansu en de mijnexplosie in West-Bengalen. In Europa vallen de Britse beschuldiging aan Rusland, de val van de Belgische regering en de dodelijke steekpartij in Dordrecht op. In tech staan AI-veiligheid op de G20 en de storingen bij Meta en DigiD centraal."
 }
