@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef } from 'react';
-import { belangrijkNieuws, kiesNieuws, cluster, landNl, perDag, project, satPos, telPer, topVluchten, unproject, verdeling, type Meting, type Plane, type Route, type SatEl } from '../lib/live.ts';
+import { belangrijkNieuws, kiesNieuws, cluster, landNl, perDag, project, satPos, telPer, topVluchten, unproject, verdeling, type Meting, type Nieuwsupdate, type Plane, type Route, type SatEl } from '../lib/live.ts';
 import { BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 import type { Item } from '../lib/types.ts';
 
@@ -8,6 +8,7 @@ interface Props {
   planes: Plane[];
   rampen: Item[];
   nieuws: Item[];
+  update: Nieuwsupdate | null;
   sats: SatEl[];
   hist: Meting[];
   routes: Record<string, Route>;
@@ -33,7 +34,9 @@ function Staven({ waarden, kleur = INKT }: { waarden: number[]; kleur?: string }
 }
 
 /** Overzichtsscherm: wereldbol van stippen met de tellers en verdelingen van dit moment eromheen. */
-export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, nu, onVlucht, tellers, status, vers, onKaart, onNieuws }: Props) {
+const uur = (iso: string) => new Date(iso).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+
+export default function Overzicht({ planes, rampen, nieuws, update, sats, hist, routes, nu, onVlucht, tellers, status, vers, onKaart, onNieuws }: Props) {
   const cv = useRef<HTMLCanvasElement>(null);
   const kijk = useRef({ lat: 28, lon: 5 });
   const stippen = useRef<[number, number][]>([]);
@@ -176,6 +179,11 @@ export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, 
         </div>
         <div className="ov-vak">
           <h2>Laatste nieuws <small>wereld en tech</small></h2>
+          {update?.conclusie && (
+            <button className="ov-update" onClick={onNieuws}>
+              <small>Nieuwsupdate van {uur(update.tijd)}</small>{update.conclusie}
+            </button>
+          )}
           {berichten.length === 0 && <p className="ov-leeg">Nog geen nieuws geladen.</p>}
           <ul className="ov-lijst ov-nieuws">
             {berichten.map((i) => (

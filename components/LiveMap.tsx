@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, isPrive, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, isPrive, type Nieuwsupdate, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import Overzicht from './Overzicht.tsx';
@@ -120,6 +120,7 @@ export default function LiveMap() {
   const groups = useRef<Partial<Record<LayerId, LayerGroup>>>({});
   const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[]; sats: SatEl[] }>({ planes: [], ships: [], cams: [], rampen: [], sats: [] });
   const [nieuws, setNieuws] = useState<FeedItem[]>([]); // voor het nieuwsblok in het overzicht
+  const [update, setUpdate] = useState<Nieuwsupdate | null>(null); // het uuroverzicht van de geplande taak
   const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
@@ -334,7 +335,11 @@ export default function LiveMap() {
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
       // Elke minuut opnieuw: het bestand is klein, en belangrijk nieuws en nieuwe rampen moeten er zonder herladen staan
       let feedStamp = '';
-      const loadFeeds = () => { if (!document.hidden) fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
+      const loadFeeds = () => { if (document.hidden) return;
+        // Ouder dan een dag is geen nieuws meer: dan liever niets tonen
+        fetch(`${BASE}/data/nieuwsupdate.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<Nieuwsupdate | null>)
+          .then((u) => { if (!dead) setUpdate(u && Date.now() - Date.parse(u.tijd) < 24 * 3600_000 ? u : null); }).catch(() => {});
+        fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
         if (dead || d.generatedAt === feedStamp) return;
         feedStamp = d.generatedAt;
         g.rampen.clearLayers();
@@ -651,11 +656,11 @@ export default function LiveMap() {
         </aside>
         {beeld === 'overzicht' && (
           <Overzicht
-            planes={data.current.planes} rampen={data.current.rampen} nieuws={nieuws} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart} onNieuws={() => setBeeld('nieuws')}
+            planes={data.current.planes} rampen={data.current.rampen} nieuws={nieuws} update={update} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart} onNieuws={() => setBeeld('nieuws')}
             tellers={[['Satellieten', count.satellieten, COLOR.satellieten], ['Rampen', count.rampen, COLOR.rampen], ['Webcams', count.webcams, COLOR.webcams], ['Zeekabels', count.kabels, COLOR.kabels], ['Windparken', count.windparken, COLOR.windparken]]}
           />
         )}
-        {nieuwsOpen && <div className="nieuwsbeeld" hidden={beeld !== 'nieuws'}><Dashboard ingebed /></div>}
+        {nieuwsOpen && <div className="nieuwsbeeld" hidden={beeld !== 'nieuws'}><Dashboard ingebed update={update} /></div>}
       </div>
       {zoekOpen && <Zoekvenster onClose={sluitZoek} zoek={zoek} kiesTreffer={kiesTreffer} gaNaar={gaNaar} zoekPlaats={zoekPlaats} acties={acties} icoon={icoon} />}
     </div>

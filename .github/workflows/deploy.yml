@@ -35,6 +35,10 @@ jobs:
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
           AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
           WINDY_KEY: ${{ secrets.WINDY_KEY }}
+      # Het nieuwsoverzicht dat de geplande taak van Claude elk uur op de tak 'nieuwsupdate' zet
+      - run: |
+          git fetch --depth=1 origin nieuwsupdate && git show FETCH_HEAD:nieuwsupdate.json > /tmp/nieuwsupdate.json || echo "Geen tak of bestand met een nieuwsupdate"
+          npm run nieuwsupdate
       # Metingen voor de grafieken over tijd: de vorige stand uit de cache, er één bij, weer bewaren
       - uses: actions/cache/restore@v4
         with:
