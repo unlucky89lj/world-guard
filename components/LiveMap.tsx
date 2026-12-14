@@ -112,7 +112,7 @@ export default function LiveMap() {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const groups = useRef<Partial<Record<LayerId, LayerGroup>>>({});
-  const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[]; sats: SatEl[] }>({ planes: [], ships: [], cams: [], rampen: [], sats: [] });
+  const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[]; nieuws: FeedItem[]; sats: SatEl[] }>({ planes: [], ships: [], cams: [], rampen: [], nieuws: [], sats: [] });
   const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
@@ -320,6 +320,7 @@ export default function LiveMap() {
       fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
         const pins = d.items.filter((i) => i.section === 'rampen' && Number.isFinite(i.lat) && Number.isFinite(i.lon));
         data.current.rampen = pins;
+        data.current.nieuws = d.items.filter((i) => i.section !== 'rampen'); // voor het nieuwsblok in het overzicht
         for (const i of pins) {
           if (i.sev === 'k') L.marker([i.lat!, i.lon!], { icon: L.divIcon({ className: 'puls', html: `<i style="--c:${kindColor(i.kind)}"></i>`, iconSize: [44, 44] }), interactive: false, keyboard: false }).addTo(g.rampen);
           dot(i.lat!, i.lon!, kindColor(i.kind), SEV_R[i.sev], ramp(i)).addTo(g.rampen);
@@ -619,7 +620,7 @@ export default function LiveMap() {
         </aside>
         {beeld === 'overzicht' && (
           <Overzicht
-            planes={data.current.planes} rampen={data.current.rampen} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart}
+            planes={data.current.planes} rampen={data.current.rampen} nieuws={data.current.nieuws} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart}
             tellers={[['Satellieten', count.satellieten, COLOR.satellieten], ['Rampen', count.rampen, COLOR.rampen], ['Webcams', count.webcams, COLOR.webcams], ['Zeekabels', count.kabels, COLOR.kabels], ['Windparken', count.windparken, COLOR.windparken]]}
           />
         )}
