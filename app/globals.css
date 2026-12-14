@@ -362,3 +362,11 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
   .overzicht { grid-template-columns: 1fr; padding: 16px; }
   .ov-midden { order: -1; height: 60vh; }
 }
+
+/* ---------- ringen rond een aardbeving ---------- */
+.ringlabel span, .epicentrum span { position: absolute; white-space: nowrap; pointer-events: none; font: 600 12px/1 var(--body); }
+.ringlabel span { transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 3px; background: rgba(8, 9, 11, .85); color: var(--ink); }
+.epicentrum span { left: 14px; top: -34px; padding: 5px 9px; background: var(--ink); color: var(--bg); font-weight: 700; }
+.epicentrum span::after { content: ''; position: absolute; left: -12px; top: 100%; width: 18px; height: 1px; background: var(--ink); transform: rotate(-58deg); transform-origin: right top; }
+.ringuitleg { margin: 0 0 12px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.ringlabel.tsu span { color: #5FD4E4; }

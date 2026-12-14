@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor } from '../lib/live.ts';
+import { parseUsgs } from '../lib/parse.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
   const ok = parseAis({ MessageType: 'PositionReport', MetaData: { MMSI: 244123456, ShipName: ' ROTTERDAM   ', latitude: 51.9, longitude: 4.1, time_utc: 'x' },
@@ -162,4 +163,36 @@ test('vluchtkaartjes: alleen lijnvluchten, hoogste eerst; route alleen met twee 
   assert.deepEqual(parseRoute(antwoord), { van: 'AMS', vanPlaats: 'Amsterdam', naar: 'JFK', naarPlaats: 'John F Kennedy' });
   assert.equal(parseRoute({ response: 'unknown callsign' }), null);
   assert.equal(parseRoute({ response: { flightroute: { origin: { iata_code: '<b>' }, destination: { iata_code: 'JFK' } } } }), null);
+});
+
+test('ringen: sterker dichtbij, grotere beving reikt verder, diepe beving minder, onzin geeft niets', () => {
+  const m6 = bevingRingen(6, 10), m7 = bevingRingen(7, 10);
+  assert.deepEqual(m6.map((r) => r.label.split(' ')[0]), ['VI', 'V', 'IV', 'III']);
+  assert.ok(m6.every((r, i) => i === 0 || r.km > m6[i - 1].km), JSON.stringify(m6));
+  assert.ok(Math.abs(m6.find((r) => r.label.startsWith('IV'))!.km - 135) < 3);
+  assert.ok(m7.find((r) => r.label.startsWith('IV'))!.km > m6.find((r) => r.label.startsWith('IV'))!.km);
+  assert.ok(bevingRingen(6, 150).length < m6.length);
+  assert.deepEqual(bevingRingen(NaN, 10), []);
+  assert.deepEqual(bevingRingen(2.5, 10), []);
+  assert.deepEqual(tsunamiRingen().map((r) => r.km), [700, 1400, 2100]);
+});
+
+test('ringen uit echte meldingen: van de USGS-gegevens via de parser tot de ringen', () => {
+  // Waarden uit de feed van 13 december 2026, plus een tsunamimelding en een melding zonder diepte
+  const f = (mag: number, depth: number | undefined, tsunami = 0) => ({
+    id: `t${mag}-${depth}`, properties: { mag, place: 'ergens', time: Date.UTC(2026, 11, 13), url: 'https://earthquake.usgs.gov/earthquakes/eventpage/x', tsunami },
+    geometry: { coordinates: depth === undefined ? [150, -10] : [150, -10, depth] },
+  });
+  const items = parseUsgs({ features: [f(5.1, 10), f(5.3, 513.848), f(4.5, 115.297), f(4.6, 6.987), f(7.6, 25, 1), f(6.0, undefined), f(5.0, -1.2)] });
+  assert.equal(items.length, 7);
+  const r = items.map((i) => ringenVoor(i)!);
+  assert.deepEqual(r[0].map((x) => x.label.split(' ')[0]), ['V', 'IV', 'III']);
+  assert.deepEqual(r[1], [], 'op 514 km diepte komt er niets sterk boven');
+  assert.deepEqual(r[2], []);
+  assert.ok(r[3].length >= 1 && r[3].every((x) => x.soort === 'trilling'));
+  assert.deepEqual(r[4].filter((x) => x.soort === 'tsunami').map((x) => x.label), ['+1 uur', '+2 uur', '+3 uur']);
+  assert.ok(r[4].some((x) => x.label.startsWith('VIII')));
+  assert.ok(r[5].length > 0, 'zonder diepte rekent hij met een ondiepe beving');
+  assert.ok(r[6].length > 0, 'een negatieve diepte (boven zeeniveau) telt als nul');
+  assert.equal(ringenVoor({ kind: 'storm', value: 'Rood' }), undefined);
 });

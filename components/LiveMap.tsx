@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import Overzicht from './Overzicht.tsx';
@@ -35,6 +35,7 @@ interface Detail {
   vakjes: [label: string, waarde: string, alarm?: boolean][];
   balken?: [label: string, waarde: number, max: number, tekst: string][];
   sub?: string; img?: string; link?: [string, string];
+  ringen?: Ring[];
 }
 const nl = (n: number) => n.toLocaleString('nl-NL');
 const plane = (p: Plane): Detail => ({
@@ -80,6 +81,7 @@ const ramp = (i: FeedItem): Detail => ({
   vakjes: [['Soort', kindLabel(i.kind)], ['Ernst', SEV_LABEL[i.sev], i.sev === 'k'], ['Waarde', i.value || '—'], ['Bron', i.source], ['Gemeld', ago(i.time, Date.now())]],
   balken: [['Ernst', SEV_NUM[i.sev], 3, SEV_LABEL[i.sev]]],
   link: [i.url, 'Lees meer'],
+  ringen: ringenVoor(i),
 });
 
 type Hit = [number, number, Detail];
@@ -128,6 +130,7 @@ export default function LiveMap() {
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
   const setBaseRef = useRef<(b: Base) => void>(() => {});
   const drawSatsRef = useRef(() => {});
+  const ringenRef = useRef<(d: Detail | null, zoom?: boolean) => void>(() => {});
 
   useEffect(() => {
     let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined, satTimer: ReturnType<typeof setInterval> | undefined, liveTimer: ReturnType<typeof setInterval> | undefined, stopLive = () => {};
@@ -329,6 +332,40 @@ export default function LiveMap() {
         paintSats();
       };
       drawSatsRef.current = drawSats;
+
+      // Ringen rond een gekozen aardbeving: hoe ver de trilling naar schatting reikt, en bij een tsunamimelding de geschatte aankomst
+      const ringLaag = L.layerGroup().addTo(m);
+      let ringDetail: Detail | null = null;
+      const tekenRingen = () => {
+        ringLaag.clearLayers();
+        const d = ringDetail;
+        if (!d?.ringen?.length) return;
+        const midden = m.latLngToLayerPoint([d.lat, d.lon]);
+        const trilling = d.ringen.filter((r) => r.soort === 'trilling');
+        let vorige = 0;
+        for (const r of d.ringen) {
+          const tsu = r.soort === 'tsunami', kleur = tsu ? '#5FD4E4' : d.color, i = tsu ? d.ringen.indexOf(r) - trilling.length : trilling.indexOf(r);
+          L.circle([d.lat, d.lon], { radius: r.km * 1000, interactive: false, color: kleur, weight: 1.6, opacity: 1 - i * 0.12, fillColor: kleur, fillOpacity: tsu ? 0.04 : 0.07 }).addTo(ringLaag);
+          // Label alleen als er op het scherm ruimte voor is; uitgezoomd vallen ze anders over elkaar
+          const onder: [number, number] = [Math.max(-85, d.lat - r.km / 111.2), d.lon], px = m.latLngToLayerPoint(onder).y - midden.y;
+          if (px - vorige < 22) continue;
+          vorige = px;
+          const el = document.createElement('span'); el.textContent = r.label;
+          L.marker(onder, { interactive: false, keyboard: false, icon: L.divIcon({ className: `ringlabel${tsu ? ' tsu' : ''}`, html: el, iconSize: [0, 0] }) }).addTo(ringLaag);
+        }
+        const ep = document.createElement('span'); ep.textContent = 'Epicentrum';
+        L.marker([d.lat, d.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'epicentrum', html: ep, iconSize: [0, 0] }) }).addTo(ringLaag);
+      };
+      m.on('zoomend', tekenRingen);
+      ringenRef.current = (d, zoom) => {
+        ringDetail = d;
+        tekenRingen();
+        const trilling = d?.ringen?.filter((r) => r.soort === 'trilling') ?? [];
+        if (!d || !zoom || !trilling.length) return;
+        const km = trilling[trilling.length - 1].km * 1.15, dLat = km / 111.2, dLon = dLat / Math.max(0.2, Math.cos(d.lat * Math.PI / 180));
+        // Rechts staat het detailpaneel: daar ruimte voor laten, zodat de ringen er niet onder vallen
+        m.fitBounds([[d.lat - dLat, d.lon - dLon], [d.lat + dLat, d.lon + dLon]], { maxZoom: 9, paddingBottomRight: [m.getSize().x > 700 ? 340 : 0, 0] });
+      };
       m.on('zoomstart', () => { cv.style.display = 'none'; }); // tijdens de zoomanimatie kloppen de posities niet
       m.on('moveend resize', drawSats);
       satTimer = setInterval(drawSats, 10_000);
@@ -440,6 +477,7 @@ export default function LiveMap() {
     { id: 'locatie', label: 'Ga naar mijn locatie', icon: icoon('locatie'), doe: () => navigator.geolocation?.getCurrentPosition((p) => gaNaar(p.coords.latitude, p.coords.longitude)) },
   ], [on, base, icoon, gaNaar]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => ringenRef.current(sel), [sel]);
   const ageMin = stamp ? (now - Date.parse(stamp)) / 60_000 : Infinity;
   const status = stamp ? `Bijgewerkt ${ago(stamp, now)}${ageMin < FRESH_MIN ? '' : ' (niet vers)'}` : '';
   const toonVlucht = useCallback((p: Plane) => { setBeeld('kaart'); map.current?.setView([p.lat, p.lon], Math.max(map.current.getZoom(), 6)); setSel(plane(p)); }, []);
@@ -478,6 +516,15 @@ export default function LiveMap() {
                 </div>
               </div>
               {sel.sub && <p className="detailsub">{sel.sub}</p>}
+              {sel.ringen && !sel.ringen.some((r) => r.soort === 'trilling') && (
+                <p className="ringuitleg">Geen ringen: deze beving is te zwak of ligt te diep om aan de oppervlakte duidelijk gevoeld te worden.</p>
+              )}
+              {sel.ringen && sel.ringen.length > 0 && (
+                <p className="ringuitleg">
+                  Ringen: tot waar de beving naar schatting gevoeld wordt (schaal van Mercalli), berekend uit magnitude en diepte. Het is geen meting.
+                  {sel.ringen.some((r) => r.soort === 'tsunami') && ' Blauwe ringen: geschatte aankomst van een golf op open oceaan. Volg altijd de lokale instanties.'}
+                </p>
+              )}
               {sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
               {sel.vakjes.length > 0 && (
                 <dl className="vakjes">
@@ -493,7 +540,7 @@ export default function LiveMap() {
               ))}
               <p className="detailcoord">{coordTekst(sel.lat, sel.lon)}</p>
               <div className="detailknoppen">
-                <button className="btn" onClick={() => map.current?.setView([sel.lat, sel.lon], Math.max(map.current.getZoom(), 9))}>Centreer</button>
+                <button className="btn" onClick={() => (sel.ringen?.some((r) => r.soort === 'trilling') ? ringenRef.current(sel, true) : map.current?.setView([sel.lat, sel.lon], Math.max(map.current.getZoom(), 9)))}>Centreer</button>
                 {sel.link && <a className="btn" href={sel.link[0]} target="_blank" rel="noopener noreferrer">{sel.link[1]} ↗</a>}
               </div>
             </aside>

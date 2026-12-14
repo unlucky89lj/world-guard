@@ -324,3 +324,34 @@ export function parseRoute(json: any): Route | null {
   if (!/^[A-Z]{3}$/.test(van) || !/^[A-Z]{3}$/.test(naar)) return null;
   return { van, vanPlaats: tekst(o.municipality) || tekst(o.name), naar, naarPlaats: tekst(d.municipality) || tekst(d.name) };
 }
+
+// ---------- ringen rond een aardbeving ----------
+
+export interface Ring { km: number; label: string; soort: 'trilling' | 'tsunami' }
+const MERCALLI: [number, string][] = [[8, 'VIII · vernielend'], [7, 'VII · zeer sterk'], [6, 'VI · sterk'], [5, 'V · vrij sterk'], [4, 'IV · matig'], [3, 'III · zwak']];
+
+/**
+ * Geschatte afstand tot waar een beving met een bepaalde sterkte gevoeld wordt (schaal van Mercalli).
+ * shortcut: vuistregel op magnitude, afstand en diepte (I = 1,68·M − 3,29 − 0,0206·afstand), geen gemeten kaart;
+ * vervang door de ShakeMap-contouren van de USGS als het nauwkeurig moet.
+ */
+export function bevingRingen(mag: number, diepteKm: number): Ring[] {
+  if (!Number.isFinite(mag)) return [];
+  const h = Number.isFinite(diepteKm) ? Math.max(0, diepteKm) : 10;
+  return MERCALLI.flatMap(([i, label]) => {
+    const d = (1.68 * mag - 3.29 - i) / 0.0206; // afstand tot de haard in km
+    return d > h ? [{ km: Math.round(Math.sqrt(d * d - h * h)), label, soort: 'trilling' as const }] : [];
+  }).filter((r) => r.km >= 5);
+}
+
+/** Geschatte aankomst van een tsunamigolf op open oceaan (ongeveer 700 km/u bij 4 km diep water); land en ondiep water remmen de golf sterk af. */
+export const tsunamiRingen = (): Ring[] => [1, 2, 3].map((u) => ({ km: u * 700, label: `+${u} uur`, soort: 'tsunami' as const }));
+
+/** Ringen bij een melding: alleen voor aardbevingen. Magnitude en diepte staan in de melding als tekst ("M5.2", "59 km"). */
+export function ringenVoor(i: { kind: string; value?: string; details?: [string, string][] }): Ring[] | undefined {
+  if (i.kind !== 'aardbeving') return undefined;
+  return [
+    ...bevingRingen(parseFloat((i.value ?? '').replace(/^M/, '')), parseFloat(i.details?.find((d) => d[0] === 'Diepte')?.[1] ?? '')),
+    ...(i.details?.some((d) => d[0] === 'Tsunami') ? tsunamiRingen() : []),
+  ];
+}
