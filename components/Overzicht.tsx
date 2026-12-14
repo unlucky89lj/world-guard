@@ -1,12 +1,17 @@
 'use client';
 import { useEffect, useMemo, useRef } from 'react';
-import { cluster, project, telPer, unproject, verdeling, type Plane } from '../lib/live.ts';
+import { cluster, landNl, perDag, project, satPos, telPer, topVluchten, unproject, verdeling, type Meting, type Plane, type Route, type SatEl } from '../lib/live.ts';
 import { BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 import type { Item } from '../lib/types.ts';
 
 interface Props {
   planes: Plane[];
   rampen: Item[];
+  sats: SatEl[];
+  hist: Meting[];
+  routes: Record<string, Route>;
+  nu: number;
+  onVlucht: (p: Plane) => void;
   tellers: [label: string, aantal: number | undefined, kleur: string][];
   status: string;
   vers: boolean;
@@ -26,18 +31,26 @@ function Staven({ waarden, kleur = INKT }: { waarden: number[]; kleur?: string }
 }
 
 /** Overzichtsscherm: wereldbol van stippen met de tellers en verdelingen van dit moment eromheen. */
-export default function Overzicht({ planes, rampen, tellers, status, vers, onKaart }: Props) {
+export default function Overzicht({ planes, rampen, sats, hist, routes, nu, onVlucht, tellers, status, vers, onKaart }: Props) {
   const cv = useRef<HTMLCanvasElement>(null);
   const kijk = useRef({ lat: 28, lon: 5 });
   const stippen = useRef<[number, number][]>([]);
   const teken = useRef(() => {});
 
   const drukte = useMemo(() => cluster(planes, 2), [planes]);
+  // Posities één keer per verversing uitrekenen in plaats van bij elk beeld: dat scheelt het meeste bij slepen
+  const banen = useMemo(() => sats.filter((_, i) => i % 6 === 0).map((s) => satPos(s, nu)).filter((s) => s.alt <= 2000), [sats, Math.floor(nu / 60_000)]); // eslint-disable-line react-hooks/exhaustive-deps
   const hoogte = useMemo(() => verdeling(planes.map((p) => p.alt), 0, 13000, 13), [planes]);
-  const snelheid = useMemo(() => verdeling(planes.map((p) => p.kmh), 0, 1100, 11), [planes]);
+  const landen = useMemo(() => telPer(planes.map((p) => p.country).filter(Boolean)).slice(0, 4), [planes]);
+  const dag24 = useMemo(() => hist.filter((m) => m[0] > nu - 86_400_000), [hist, nu]);
+  const week = useMemo(() => perDag(hist, nu), [hist, nu]);
+  // Kaartjes: liefst een vlucht waarvan de route bekend is, anders gewoon de hoogste of snelste
+  const kaartjes = useMemo(() => ([['Snelste lijnvlucht', 'kmh'], ['Hoogste lijnvlucht', 'alt']] as const).map(([titel, veld]) => {
+    const top = topVluchten(planes, veld);
+    return { titel, p: top.find((p) => routes[p.call]) ?? top[0] };
+  }).filter((k) => k.p), [planes, routes]);
   const europa = useMemo(() => planes.filter((p) => p.lat > 35 && p.lat < 71 && p.lon > -11 && p.lon < 40).length, [planes]);
-  const soorten = useMemo(() => telPer(rampen.map((r) => r.kind)).slice(0, 6), [rampen]);
-  const laatste = useMemo(() => [...rampen].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 5), [rampen]);
+  const laatste = useMemo(() => [...rampen].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 3), [rampen]);
   const kritiek = rampen.filter((r) => r.sev === 'k').length, waarsch = rampen.filter((r) => r.sev === 'w').length;
 
   useEffect(() => {
@@ -48,15 +61,14 @@ export default function Overzicht({ planes, rampen, tellers, status, vers, onKaa
       wacht = 0;
       const ctx = c.getContext('2d');
       if (!ctx) return;
-      const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+      // Niet scherper dan anderhalf: op een scherm met dubbele pixels kost elk beeld anders vier keer zoveel
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1), w = c.clientWidth , h = c.clientHeight;
       if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, (w / 2) * dpr, (h / 2) * dpr);
       ctx.clearRect(-w, -h, w * 2, h * 2);
       const r = Math.max(40, Math.min(w, h) / 2 - 36), { lat, lon } = kijk.current;
 
-      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
-      g.addColorStop(0, '#1A1D22'); g.addColorStop(1, '#050607');
-      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = '#0B0D10'; ctx.fill(); // egaal: een verloop kost bij elk beeld het meeste
       ctx.strokeStyle = 'rgba(232, 230, 225, .3)'; ctx.lineWidth = 1; ctx.stroke();
 
       ctx.strokeStyle = 'rgba(232, 230, 225, .22)'; ctx.lineWidth = 0.7;
@@ -83,6 +95,14 @@ export default function Overzicht({ planes, rampen, tellers, status, vers, onKaa
       }
       ctx.stroke();
 
+      // Satellieten in een lage baan, op schaal van hun hoogte; één op de zes
+      ctx.fillStyle = INKT; ctx.globalAlpha = 0.5;
+      for (const s of banen) {
+        const p = project(s.lat, s.lon, lat, lon, r * (1 + (s.alt / 6371) * 1.5));
+        if (p) ctx.fillRect(p[0] - 0.6, p[1] - 0.6, 1.2, 1.2);
+      }
+      ctx.globalAlpha = 1;
+
       for (const i of rampen) {
         const p = project(i.lat!, i.lon!, lat, lon, r);
         if (!p) continue;
@@ -96,7 +116,7 @@ export default function Overzicht({ planes, rampen, tellers, status, vers, onKaa
     const ro = new ResizeObserver(() => teken.current());
     ro.observe(c);
     return () => { ro.disconnect(); cancelAnimationFrame(wacht); };
-  }, [drukte, rampen]);
+  }, [drukte, rampen, banen]);
 
   // Landstippen: een extra; zonder dit bestand blijft de bol met graadnet en gegevens werken
   useEffect(() => {
@@ -124,14 +144,31 @@ export default function Overzicht({ planes, rampen, tellers, status, vers, onKaa
           {tellers.slice(0, 2).map(([label, n, kleur]) => <div key={label}><small><i style={{ background: kleur }} />{label}</small><b>{nl(n)}</b></div>)}
         </div>
         <div className="ov-vak">
+          <h2>Vliegtuigen <small>laatste 24 uur</small></h2>
+          {dag24.length < 2 ? <p className="ov-leeg">Nog te weinig metingen. Deze grafiek vult zich vanzelf, elke tien minuten een punt.</p> : (() => {
+            const lo = Math.min(...dag24.map((m) => m[1])), hi = Math.max(...dag24.map((m) => m[1])), t0 = dag24[0][0], dt = dag24[dag24.length - 1][0] - t0 || 1;
+            return (
+              <>
+                <svg className="ov-lijn" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label={`Aantal vliegtuigen in de laatste 24 uur, tussen ${nl(lo)} en ${nl(hi)}`}>
+                  <polyline points={dag24.map((m) => `${((m[0] - t0) / dt) * 300},${56 - ((m[1] - lo) / (hi - lo || 1)) * 52}`).join(' ')} fill="none" stroke={ORANJE} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+                </svg>
+                <p className="ov-as"><span>laagst {nl(lo)}</span><span>hoogst {nl(hi)}</span></p>
+              </>
+            );
+          })()}
+        </div>
+        <div className="ov-vak">
           <h2>Hoogteverdeling <small>vliegtuigen nu, 0 tot 13 km</small></h2>
           <Staven waarden={hoogte} />
           <p className="ov-as"><span>grond</span><span>6,5 km</span><span>13 km</span></p>
         </div>
         <div className="ov-vak">
-          <h2>Snelheid <small>vliegtuigen nu, 0 tot 1.100 km/u</small></h2>
-          <Staven waarden={snelheid} kleur={ORANJE} />
-          <p className="ov-as"><span>0</span><span>550</span><span>1.100 km/u</span></p>
+          <h2>Drukste landen <small>vliegtuigen nu, naar land van registratie</small></h2>
+          <ul className="ov-balken">
+            {landen.map(([land, n]) => (
+              <li key={land}><span>{landNl(land)}</span><i style={{ width: `${(n / landen[0][1]) * 100}%`, background: ORANJE }} /><b>{nl(n)}</b></li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -186,12 +223,25 @@ export default function Overzicht({ planes, rampen, tellers, status, vers, onKaa
           </ul>
         </div>
         <div className="ov-vak">
-          <h2>Rampen per soort</h2>
-          <ul className="ov-balken">
-            {soorten.map(([soort, n]) => (
-              <li key={soort}><span>{kindLabel(soort)}</span><i style={{ width: `${(n / soorten[0][1]) * 100}%`, background: kindColor(soort) }} /><b>{n}</b></li>
+          <h2>Rampen per dag <small>hoogste aantal per dag, deze week</small></h2>
+          <div className="ov-week">
+            {week.map((d, i) => (
+              <div key={i}><b>{d.n ?? '·'}</b><i style={{ height: d.n === null ? 2 : `${Math.max(6, (d.n / Math.max(1, ...week.map((w) => w.n ?? 0))) * 40)}px`, opacity: d.n === null ? 0.25 : 1 }} /><small>{d.dag}</small></div>
             ))}
-          </ul>
+          </div>
+        </div>
+        <div className="ov-kaartjes">
+          {kaartjes.map(({ titel, p }) => {
+            const r = routes[p.call];
+            return (
+              <button key={titel} onClick={() => onVlucht(p)}>
+                <small>{titel}<span>{p.call}</span></small>
+                <b>{r ? `${r.van} → ${r.naar}` : p.call}</b>
+                <em>{r ? `${r.vanPlaats} naar ${r.naarPlaats}` : landNl(p.country)}</em>
+                <em>{p.alt !== null ? `${nl(p.alt)} m` : '—'} · {p.kmh !== null ? `${nl(p.kmh)} km/u` : '—'}</em>
+              </button>
+            );
+          })}
         </div>
         <div className="ov-tellers klein">
           {tellers.slice(2).map(([label, n, kleur]) => <div key={label}><small><i style={{ background: kleur }} />{label}</small><b>{nl(n)}</b></div>)}
