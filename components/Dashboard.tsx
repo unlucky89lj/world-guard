@@ -17,7 +17,8 @@ const Refresh = ({ spin }: { spin?: boolean }) => (
   <svg className={spin ? 'spin' : undefined} aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
 );
 
-export default function Dashboard() {
+/** ingebed: als weergave Nieuws binnen de gezamenlijke pagina; die heeft zelf al de titel en de knoppen. */
+export default function Dashboard({ ingebed = false }: { ingebed?: boolean }) {
   const [data, setData] = useState<FeedResponse | null>(null);
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
   const [now, setNow] = useState(0); // 0 = nog niet in de browser; voorkomt verschil met de server-render
@@ -118,7 +119,7 @@ export default function Dashboard() {
     <>
       <a className="skip" href="#meldingen" inert={!!selected}>Naar de meldingen</a>
       <header className="top" inert={!!selected}>
-        <h1>World Guard</h1>
+        {!ingebed && <h1>World Guard</h1>}
         <div className="clocks num">
           <span>Amsterdam <strong>{now ? clock(now, 'Europe/Amsterdam') : '--:--'}</strong></span>
           <span className="utc">UTC <strong>{now ? clock(now, 'UTC') : '--:--'}</strong></span>
@@ -130,7 +131,7 @@ export default function Dashboard() {
               : `${stale ? 'Verouderd' : 'Actueel'}, bijgewerkt ${ago(data.generatedAt, now)}`}
           </span>
         </div>
-        <a className="btn" href={`${BASE}/live/`}>Live kaart</a>
+        {!ingebed && <a className="btn" href={`${BASE}/live/`}>Live kaart</a>}
         <button className="btn" onClick={load} disabled={status === 'loading'} aria-label="Vernieuwen">
           <Refresh spin={status === 'loading'} /><span className="txt">Vernieuwen</span>
         </button>

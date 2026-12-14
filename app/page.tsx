@@ -1,5 +1,6 @@
-import Dashboard from '../components/Dashboard.tsx';
+import LiveMap from '../components/LiveMap.tsx';
 
+// Eén pagina: overzicht, kaart en nieuws (het vroegere dashboard) achter drie knoppen
 export default function Page() {
-  return <Dashboard />;
+  return <LiveMap />;
 }

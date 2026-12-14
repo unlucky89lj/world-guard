@@ -7,6 +7,7 @@ import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import Overzicht from './Overzicht.tsx';
+import Dashboard from './Dashboard.tsx';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
 type Base = 'gloed' | 'satelliet' | 'kaart';
@@ -25,6 +26,8 @@ const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'satellieten', label: 'Satellieten', color: '#D0A8FF' },
 ];
 const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<LayerId, string>;
+type Beeld = 'overzicht' | 'kaart' | 'nieuws';
+const BEELDEN: [Beeld, string][] = [['overzicht', 'Overzicht'], ['kaart', 'Kaart'], ['nieuws', 'Nieuws']];
 const PRIVE = { vliegtuigen: '#FF6FB5', schepen: '#F2EEE8' }; // privévluchten roze, jachten wit
 const SEV_R = { k: 9, w: 7, o: 4 } as const;
 const DETAIL_ZOOM = 6;  // daaronder worden vliegtuigen en schepen samengevoegd tot bolletjes
@@ -135,7 +138,15 @@ export default function LiveMap() {
     setAlleen(alleenRef.current);
     hertekenRef.current();
   };
-  const [beeld, setBeeld] = useState<'overzicht' | 'kaart'>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
+  const [beeld, setBeeld] = useState<Beeld>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
+  const [nieuwsOpen, setNieuwsOpen] = useState(false); // het nieuws laadt pas als je het opent en blijft daarna staan (zoekterm en filter blijven bewaard)
+  // Het adres onthoudt de weergave (#kaart, #nieuws), zodat een link of herladen op dezelfde plek uitkomt
+  useEffect(() => { const h = location.hash.slice(1); if (h === 'kaart' || h === 'nieuws') setBeeld(h); }, []);
+  useEffect(() => {
+    if (beeld === 'nieuws') setNieuwsOpen(true);
+    const doel = beeld === 'overzicht' ? location.pathname + location.search : `#${beeld}`;
+    if ((location.hash || '') !== (beeld === 'overzicht' ? '' : `#${beeld}`)) history.replaceState(null, '', doel);
+  }, [beeld]);
   const [center, setCenter] = useState({ lat: 30, lon: 10 });
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
   const setBaseRef = useRef<(b: Base) => void>(() => {});
@@ -538,12 +549,13 @@ export default function LiveMap() {
   return (
     <div className="livepage">
       <header className="top">
-        <h1>World Guard live</h1>
+        <h1>World Guard</h1>
         <button className="zoekknop" onClick={() => setZoekOpen(true)} aria-haspopup="dialog">
           <Icon name="zoek" /><span>Zoek vlucht, schip, plaats…</span><kbd>{toets}</kbd>
         </button>
-        <button className="btn" aria-pressed={beeld === 'kaart'} onClick={() => setBeeld(beeld === 'kaart' ? 'overzicht' : 'kaart')}>{beeld === 'kaart' ? 'Overzicht' : 'Kaart'}</button>
-        <a className="btn" href={`${BASE}/`}>Dashboard</a>
+        <nav className="beelden" aria-label="Weergave">
+          {BEELDEN.map(([id, label]) => <button key={id} className="btn" aria-pressed={beeld === id} onClick={() => setBeeld(id)}>{label}</button>)}
+        </nav>
       </header>
       <div className="livewrap">
         <div className="kaartvak">
@@ -630,10 +642,11 @@ export default function LiveMap() {
         </aside>
         {beeld === 'overzicht' && (
           <Overzicht
-            planes={data.current.planes} rampen={data.current.rampen} nieuws={nieuws} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart}
+            planes={data.current.planes} rampen={data.current.rampen} nieuws={nieuws} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart} onNieuws={() => setBeeld('nieuws')}
             tellers={[['Satellieten', count.satellieten, COLOR.satellieten], ['Rampen', count.rampen, COLOR.rampen], ['Webcams', count.webcams, COLOR.webcams], ['Zeekabels', count.kabels, COLOR.kabels], ['Windparken', count.windparken, COLOR.windparken]]}
           />
         )}
+        {nieuwsOpen && <div className="nieuwsbeeld" hidden={beeld !== 'nieuws'}><Dashboard ingebed /></div>}
       </div>
       {zoekOpen && <Zoekvenster onClose={sluitZoek} zoek={zoek} kiesTreffer={kiesTreffer} gaNaar={gaNaar} zoekPlaats={zoekPlaats} acties={acties} icoon={icoon} />}
     </div>
