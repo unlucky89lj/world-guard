@@ -5,7 +5,10 @@ import { safeUrl } from './parse.ts';
 export interface Ship { id: number; name: string; lat: number; lon: number; sog: number; cog: number; time: string; jacht?: true }
 /** AIS-scheepstype 36 (zeilvaartuig) en 37 (pleziervaartuig): jachten en andere privéboten. */
 const isJacht = (type: unknown) => type === 36 || type === 37;
-export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string }
+/** speler: Windy-speler met de beelden van vandaag (voor een iframe); live: livestream, alleen als de webcam die heeft. */
+export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string; speler?: string; live?: string }
+/** Alleen adressen van Windy zelf mogen in een iframe; een livestream van een derde wordt een gewone link. */
+export const vanWindy = (url: string) => /^https:\/\/([a-z0-9-]+\.)*windy\.com\//.test(url);
 export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null; hdg: number | null }
 export interface Route { van: string; vanPlaats: string; naar: string; naarPlaats: string }
 export interface LiveData { planes: Plane[]; ships: Ship[]; cams: Cam[]; errors: string[]; generatedAt: string; routes?: Record<string, Route> }
@@ -65,7 +68,10 @@ export function parseAis(msg: any): Ship | null {
   };
 }
 
-/** Antwoord van api.windy.com/webcams/api/v3/webcams met include=location,images,urls. */
+// Windy geeft per tijdvak een adres, of een object { available, embed }; beide vormen komen in de documentatie voor
+const spelerUrl = (x: any): string => safeUrl(typeof x === 'string' ? x : x?.available === false ? '' : x?.embed);
+
+/** Antwoord van api.windy.com/webcams/api/v3/webcams met include=location,images,urls,player. */
 export function parseWindy(json: any): Cam[] {
   const out: Cam[] = [];
   for (const w of json?.webcams ?? []) {
@@ -73,9 +79,11 @@ export function parseWindy(json: any): Cam[] {
     if (!pos(l?.latitude, l?.longitude)) continue;
     const url = safeUrl(w?.urls?.detail);
     if (!url) continue;
+    const speler = spelerUrl(w?.player?.day), live = spelerUrl(w?.player?.live);
     out.push({
       id: String(w.webcamId), title: txt(w.title), place: [txt(l.city, 40), txt(l.country, 40)].filter(Boolean).join(', '),
       lat: l.latitude, lon: l.longitude, img: safeUrl(w?.images?.current?.preview), url,
+      ...(vanWindy(speler) ? { speler } : {}), ...(live ? { live } : {}),
     });
   }
   return out;
