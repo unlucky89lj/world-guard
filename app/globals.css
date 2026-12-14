@@ -185,6 +185,8 @@ button { cursor: pointer; }
 }
 
 /* Live kaart (/live/) */
+/* Bij een schermschaal van 125% of 150% vallen tegels niet op hele pixels en schijnt de achtergrond als haarlijn door de naden: een halve pixel overlap dicht ze */
+.livemap .leaflet-tile { width: 256.5px !important; height: 256.5px !important; }
 .tegels-satelliet { filter: brightness(.75) saturate(.85) contrast(1.05); }
 .tegels-donker { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
 .livepage { display: flex; flex-direction: column; height: 100dvh; }
