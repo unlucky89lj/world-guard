@@ -419,3 +419,9 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 @media (max-width: 900px) { .nu-kolommen { grid-template-columns: 1fr; } }
 .ov-update { display: block; width: 100%; margin: 0 0 8px; padding: 8px 10px; text-align: left; background: rgba(255,106,26,.08); border: 0; border-left: 2px solid var(--warn); color: var(--ink-2); font: inherit; font-size: 13px; line-height: 1.45; cursor: pointer; }
 .ov-update small { display: block; margin-bottom: 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--warn); }
+
+/* Overzicht op een breed scherm: de bol blijft in beeld staan terwijl de kolommen schuiven */
+@media (min-width: 1001px) {
+  .overzicht { container-type: size; }
+  .ov-midden { position: sticky; top: 0; align-self: start; height: calc(100cqh - 28px); }
+}
