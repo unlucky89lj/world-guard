@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Map as LMap, LayerGroup, Polygon } from 'leaflet';
 import type { Item as FeedItem, FeedResponse } from '../lib/types.ts';
-import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
+import { cluster, coordTekst, nightPolygon, zoekLokaal, satPos, type Kabel, type SatData, type SatEl, type Treffer, type VastData, type Windpark, type Cam, type LiveData, type Plane, type Ship, landNl, isPrive, ringenVoor, type Ring, parseGeschiedenis, type Meting, type Route } from '../lib/live.ts';
 import MiniGlobe, { type GlobePoint } from './MiniGlobe.tsx';
 import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import Overzicht from './Overzicht.tsx';
@@ -25,6 +25,7 @@ const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'satellieten', label: 'Satellieten', color: '#D0A8FF' },
 ];
 const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<LayerId, string>;
+const PRIVE = { vliegtuigen: '#FF6FB5', schepen: '#F2EEE8' }; // privévluchten roze, jachten wit
 const SEV_R = { k: 9, w: 7, o: 4 } as const;
 const DETAIL_ZOOM = 6;  // daaronder worden vliegtuigen en schepen samengevoegd tot bolletjes
 const FRESH_MIN = 20;   // ouder dan dit: oranje lampje
@@ -39,7 +40,7 @@ interface Detail {
 }
 const nl = (n: number) => n.toLocaleString('nl-NL');
 const plane = (p: Plane): Detail => ({
-  title: p.call, soort: 'Vliegtuig · in de lucht', icon: 'vliegtuigen', color: COLOR.vliegtuigen, lat: p.lat, lon: p.lon, sub: landNl(p.country),
+  title: p.call, soort: isPrive(p.call) ? 'Vliegtuig · privé of klein verkeer' : 'Vliegtuig · lijnvlucht', icon: 'vliegtuigen', color: isPrive(p.call) ? PRIVE.vliegtuigen : COLOR.vliegtuigen, lat: p.lat, lon: p.lon, sub: landNl(p.country),
   vakjes: [['Hoogte', p.alt !== null ? `${nl(p.alt)} m` : '—'], ['Snelheid', p.kmh !== null ? `${p.kmh} km/u` : '—'], ['Koers', p.hdg != null ? `${p.hdg}°` : '—'], ['Transponder', p.id.toUpperCase()]],
   balken: [
     ...(p.alt !== null ? [['Hoogte', p.alt, 13000, `${nl(p.alt)} m van ~13.000 m kruishoogte`] as [string, number, number, string]] : []),
@@ -48,7 +49,7 @@ const plane = (p: Plane): Detail => ({
   link: [`https://globe.adsbexchange.com/?icao=${p.id}`, 'Bekijk vlucht'],
 });
 const ship = (s: Ship): Detail => ({
-  title: s.name, soort: 'Schip · AIS', icon: 'schepen', color: COLOR.schepen, lat: s.lat, lon: s.lon,
+  title: s.name, soort: s.jacht ? 'Jacht of pleziervaartuig · AIS' : 'Schip · AIS', icon: 'schepen', color: s.jacht ? PRIVE.schepen : COLOR.schepen, lat: s.lat, lon: s.lon,
   vakjes: [['Snelheid', `${s.sog.toFixed(1).replace('.', ',')} kn`], ['Koers', `${Math.round(s.cog)}°`], ['MMSI', String(s.id)], ['Status', s.sog < 0.5 ? 'Stil' : 'Varend']],
   balken: [['Snelheid', s.sog, 30, `${s.sog.toFixed(1).replace('.', ',')} knopen (${Math.round(s.sog * 1.852)} km/u)`]],
   link: [`https://www.marinetraffic.com/nl/ais/details/ships/mmsi:${s.id}`, 'Bekijk op MarineTraffic'],
@@ -125,6 +126,7 @@ export default function LiveMap() {
   const [routes, setRoutes] = useState<Record<string, Route>>({});
   const [toets, setToets] = useState('⌘K'); // pas in de browser bepalen, anders verschilt de pagina van de gebouwde versie
   useEffect(() => { if (!/Mac|iPhone|iPad/.test(navigator.platform)) setToets('Ctrl K'); }, []);
+  const [prive, setPrive] = useState({ vliegtuigen: 0, schepen: 0 });
   const [beeld, setBeeld] = useState<'overzicht' | 'kaart'>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
   const [center, setCenter] = useState({ lat: 30, lon: 10 });
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
@@ -294,11 +296,11 @@ export default function LiveMap() {
             for (const c of cluster<Plane | Ship>(items, 360 / 2 ** (z + 2))) if (b.contains([c.lat, c.lon])) bundel(id, c, z).addTo(g[id]);
           } else if (id === 'vliegtuigen') {
             const b = m.getBounds().pad(0.3); // alleen wat in beeld is: scheelt duizenden vliegtuigjes
-            for (const p of planes) if (b.contains([p.lat, p.lon])) new (Vorm as any)([p.lat, p.lon], { radius: 9, hdg: p.hdg, color: '#08090B', weight: 0.8, fillColor: COLOR.vliegtuigen, fillOpacity: 1 })
+            for (const p of planes) if (b.contains([p.lat, p.lon])) new (Vorm as any)([p.lat, p.lon], { radius: 9, hdg: p.hdg, color: '#08090B', weight: 0.8, fillColor: isPrive(p.call) ? PRIVE.vliegtuigen : COLOR.vliegtuigen, fillOpacity: 1 })
               .on('click', pick(plane(p))).addTo(g.vliegtuigen);
           } else {
             const b = m.getBounds().pad(0.3); // alleen wat in beeld is
-            for (const s of ships) if (b.contains([s.lat, s.lon])) new (Vorm as any)([s.lat, s.lon], { radius: 8, vorm: 'schip', hdg: s.cog, color: '#08090B', weight: 0.8, fillColor: COLOR.schepen, fillOpacity: 1 }).on('click', pick(ship(s))).addTo(g.schepen);
+            for (const s of ships) if (b.contains([s.lat, s.lon])) new (Vorm as any)([s.lat, s.lon], { radius: 8, vorm: 'schip', hdg: s.cog, color: '#08090B', weight: 0.8, fillColor: s.jacht ? PRIVE.schepen : COLOR.schepen, fillOpacity: 1 }).on('click', pick(ship(s))).addTo(g.schepen);
           }
         }
       };
@@ -429,6 +431,7 @@ export default function LiveMap() {
           g.webcams.clearLayers();
           for (const c of d.cams) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
           setCount((n) => ({ ...n, vliegtuigen: d.planes?.length ?? 0, schepen: d.ships.length, webcams: d.cams.length }));
+          setPrive({ vliegtuigen: (d.planes ?? []).filter((x) => isPrive(x.call)).length, schepen: d.ships.filter((x) => x.jacht).length });
           setStamp(d.generatedAt);
           setRoutes(d.routes && typeof d.routes === 'object' ? d.routes : {});
           fetch(`${BASE}/data/geschiedenis.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!dead) setHist(parseGeschiedenis(j)); }).catch(() => {}); // grafieken over tijd zijn een extra
@@ -586,6 +589,9 @@ export default function LiveMap() {
                 <span className="laagtekst">
                   <b>{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</b>
                   <small>{l.label.toLowerCase()}</small>
+                  {(l.id === 'vliegtuigen' || l.id === 'schepen') && prive[l.id] > 0 && (
+                    <small className="waarvan"><i style={{ background: PRIVE[l.id] }} />{prive[l.id].toLocaleString('nl-NL')} {l.id === 'schepen' ? 'jachten' : 'privé'}</small>
+                  )}
                   {on[l.id] && notes[l.id] && <em>{notes[l.id]!.replace(/^[A-Za-z]+: /, '')}</em>}
                 </span>
                 <button className="oog" aria-pressed={on[l.id]} onClick={() => toggle(l.id)} aria-label={`${l.label} ${on[l.id] ? 'verbergen' : 'tonen'}`}>

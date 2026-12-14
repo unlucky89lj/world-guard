@@ -2,7 +2,7 @@
 // De sleutels staan als GitHub-secrets (OPENSKY_CLIENT_ID/SECRET, AISSTREAM_KEY, WINDY_KEY) en komen nooit in de browser.
 // Mislukt er iets, dan gaat de build gewoon door: de kaart toont dan de foutmelding.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { parseAis, parseDigitraffic, parseOpenSky, parseOpenWaters, parseRoute, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { isPrive, parseAis, parseDigitraffic, parseOpenSky, parseOpenWaters, parseRoute, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 
 const OPENSKY_TOKEN = 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
 
@@ -59,7 +59,9 @@ async function oostzee(): Promise<Ship[]> {
     return r.json();
   };
   const [posities, namen] = await Promise.all([haal('locations'), haal('vessels').catch(() => [])]); // zonder namen tonen we het nummer
-  return parseDigitraffic(posities, namen, Date.now());
+  const uit = parseDigitraffic(posities, namen, Date.now());
+  console.log(`Oostzee: ${uit.length} schepen, waarvan ${uit.filter((x) => x.jacht).length} jachten; velden scheepslijst: ${Object.keys(namen?.[0] ?? {}).join(',')}`);
+  return uit;
 }
 
 // Alleen varende schepen (vanaf een halve knoop): met alles wat stilligt erbij waren het er ruim 33.000 en werd de kaart te zwaar
@@ -139,5 +141,6 @@ for (const p of [...topVluchten(body.planes, 'kmh'), ...topVluchten(body.planes,
 await mkdir('public/data', { recursive: true });
 await writeFile('public/data/live.json', JSON.stringify(body));
 console.log(`ID-lengte ${OPENSKY_CLIENT_ID?.length ?? 0}, geheim-lengte ${OPENSKY_CLIENT_SECRET?.length ?? 0}`);
+console.log(`Privé: ${body.planes.filter((x) => isPrive(x.call)).length} vliegtuigen, ${body.ships.filter((x) => x.jacht).length} jachten`);
 console.log(`${body.planes.length} vliegtuigen, ${body.ships.length} schepen, ${body.cams.length} webcams, ${Object.keys(body.routes).length} routes: ${Object.entries(body.routes).map(([c, r]) => `${c} ${r.van}-${r.naar}`).join(', ')}`);
 for (const e of body.errors) console.warn('  ' + e);
