@@ -112,7 +112,8 @@ export default function LiveMap() {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const groups = useRef<Partial<Record<LayerId, LayerGroup>>>({});
-  const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[]; nieuws: FeedItem[]; sats: SatEl[] }>({ planes: [], ships: [], cams: [], rampen: [], nieuws: [], sats: [] });
+  const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[]; sats: SatEl[] }>({ planes: [], ships: [], cams: [], rampen: [], sats: [] });
+  const [nieuws, setNieuws] = useState<FeedItem[]>([]); // voor het nieuwsblok in het overzicht
   const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
@@ -142,7 +143,7 @@ export default function LiveMap() {
   const ringenRef = useRef<(d: Detail | null, zoom?: boolean) => void>(() => {});
 
   useEffect(() => {
-    let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined, satTimer: ReturnType<typeof setInterval> | undefined, liveTimer: ReturnType<typeof setInterval> | undefined, stopLive = () => {};
+    let dead = false, night: Polygon | undefined, nightTimer: ReturnType<typeof setInterval> | undefined, satTimer: ReturnType<typeof setInterval> | undefined, liveTimer: ReturnType<typeof setInterval> | undefined, feedTimer: ReturnType<typeof setInterval> | undefined, stopLive = () => {}, stopFeeds = () => {};
     const tick = setInterval(() => setNow(Date.now()), 60_000);
     const esc = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setZoekOpen(true); return; }
@@ -317,16 +318,25 @@ export default function LiveMap() {
       m.on('moveend', () => drawDense(true)); // alleen wat in beeld is wordt getekend, dus na elke verschuiving opnieuw (moveend volgt ook op zoomen)
 
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
-      fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
+      // Elke minuut opnieuw: het bestand is klein, en belangrijk nieuws en nieuwe rampen moeten er zonder herladen staan
+      let feedStamp = '';
+      const loadFeeds = () => { if (!document.hidden) fetch(`${BASE}/data/feeds.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<FeedResponse>).then((d) => {
+        if (dead || d.generatedAt === feedStamp) return;
+        feedStamp = d.generatedAt;
+        g.rampen.clearLayers();
         const pins = d.items.filter((i) => i.section === 'rampen' && Number.isFinite(i.lat) && Number.isFinite(i.lon));
         data.current.rampen = pins;
-        data.current.nieuws = d.items.filter((i) => i.section !== 'rampen'); // voor het nieuwsblok in het overzicht
+        setNieuws(d.items.filter((i) => i.section !== 'rampen'));
         for (const i of pins) {
           if (i.sev === 'k') L.marker([i.lat!, i.lon!], { icon: L.divIcon({ className: 'puls', html: `<i style="--c:${kindColor(i.kind)}"></i>`, iconSize: [44, 44] }), interactive: false, keyboard: false }).addTo(g.rampen);
           dot(i.lat!, i.lon!, kindColor(i.kind), SEV_R[i.sev], ramp(i)).addTo(g.rampen);
         }
         setCount((c) => ({ ...c, rampen: pins.length }));
-      }).catch(() => note('rampen', 'Rampen konden niet worden geladen'));
+      }).catch(() => { if (!feedStamp) note('rampen', 'Rampen konden niet worden geladen'); }); };
+      loadFeeds();
+      feedTimer = setInterval(loadFeeds, 60_000);
+      document.addEventListener('visibilitychange', loadFeeds); // terug op het tabblad: meteen verversen
+      stopFeeds = () => document.removeEventListener('visibilitychange', loadFeeds);
 
       // Satellieten: baangegevens per dag opgehaald, positie elke 10 s hier uitgerekend
       m.removeLayer(g.satellieten); // standaard uit: ze bedekken anders de hele kaart
@@ -462,7 +472,7 @@ export default function LiveMap() {
       stopLive = () => document.removeEventListener('visibilitychange', loadLive);
     })();
     return () => {
-      dead = true; clearInterval(tick); clearInterval(nightTimer); clearInterval(satTimer); clearInterval(liveTimer); stopLive();
+      dead = true; clearInterval(tick); clearInterval(nightTimer); clearInterval(satTimer); clearInterval(liveTimer); clearInterval(feedTimer); stopLive(); stopFeeds();
       document.removeEventListener('keydown', esc);
       map.current?.remove(); map.current = null;
     };
@@ -620,7 +630,7 @@ export default function LiveMap() {
         </aside>
         {beeld === 'overzicht' && (
           <Overzicht
-            planes={data.current.planes} rampen={data.current.rampen} nieuws={data.current.nieuws} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart}
+            planes={data.current.planes} rampen={data.current.rampen} nieuws={nieuws} sats={data.current.sats} hist={hist} routes={routes} nu={now} onVlucht={toonVlucht} status={status} vers={ageMin < FRESH_MIN} onKaart={naarKaart}
             tellers={[['Satellieten', count.satellieten, COLOR.satellieten], ['Rampen', count.rampen, COLOR.rampen], ['Webcams', count.webcams, COLOR.webcams], ['Zeekabels', count.kabels, COLOR.kabels], ['Windparken', count.windparken, COLOR.windparken]]}
           />
         )}

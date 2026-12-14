@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef } from 'react';
-import { cluster, landNl, perDag, project, satPos, telPer, topVluchten, unproject, verdeling, type Meting, type Plane, type Route, type SatEl } from '../lib/live.ts';
+import { belangrijkNieuws, kiesNieuws, cluster, landNl, perDag, project, satPos, telPer, topVluchten, unproject, verdeling, type Meting, type Plane, type Route, type SatEl } from '../lib/live.ts';
 import { BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 import type { Item } from '../lib/types.ts';
 
@@ -51,7 +51,8 @@ export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, 
     return { titel, p: top.find((p) => routes[p.call]) ?? top[0] };
   }).filter((k) => k.p), [planes, routes]);
   const europa = useMemo(() => planes.filter((p) => p.lat > 35 && p.lat < 71 && p.lon > -11 && p.lon < 40).length, [planes]);
-  const berichten = useMemo(() => nieuws.filter((i) => /^https?:\/\//.test(i.url)).sort((a, b) => b.time.localeCompare(a.time)).slice(0, 5), [nieuws]);
+  const belangrijk = useMemo(() => belangrijkNieuws(nieuws, nu), [nieuws, nu]);
+  const berichten = useMemo(() => kiesNieuws(nieuws.filter((i) => /^https?:\/\//.test(i.url)), belangrijk), [nieuws, belangrijk]);
   const laatste = useMemo(() => [...rampen].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 3), [rampen]);
   const kritiek = rampen.filter((r) => r.sev === 'k').length, waarsch = rampen.filter((r) => r.sev === 'w').length;
 
@@ -177,10 +178,11 @@ export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, 
           {berichten.length === 0 && <p className="ov-leeg">Nog geen nieuws geladen.</p>}
           <ul className="ov-lijst ov-nieuws">
             {berichten.map((i) => (
-              <li key={i.id}>
+              <li key={i.id} className={belangrijk.get(i.id) ? 'belangrijk' : undefined}>
                 <a href={i.url} target="_blank" rel="noopener noreferrer">
                   <time dateTime={i.time}>{new Date(i.time).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}</time>
                   <span><i style={{ background: i.section === 'tech' ? 'var(--tech)' : 'var(--world)' }} />{i.section === 'tech' ? 'Tech' : 'Wereld'} · {i.source}</span>
+                  {belangrijk.get(i.id) && <strong>Belangrijk · {belangrijk.get(i.id)} bronnen</strong>}
                   <em>{headline(i)}</em>
                 </a>
               </li>
