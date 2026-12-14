@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef } from 'react';
-import { cluster, landNl, perDag, project, satPos, telPer, topVluchten, unproject, verdeling, type Meting, type Plane, type Route, type SatEl } from '../lib/live.ts';
+import { kiesNieuws, cluster, landNl, perDag, project, satPos, telPer, topVluchten, unproject, verdeling, type Meting, type Plane, type Route, type SatEl } from '../lib/live.ts';
 import { BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 import type { Item } from '../lib/types.ts';
 
@@ -51,7 +51,7 @@ export default function Overzicht({ planes, rampen, nieuws, sats, hist, routes, 
     return { titel, p: top.find((p) => routes[p.call]) ?? top[0] };
   }).filter((k) => k.p), [planes, routes]);
   const europa = useMemo(() => planes.filter((p) => p.lat > 35 && p.lat < 71 && p.lon > -11 && p.lon < 40).length, [planes]);
-  const berichten = useMemo(() => nieuws.filter((i) => /^https?:\/\//.test(i.url)).sort((a, b) => b.time.localeCompare(a.time)).slice(0, 5), [nieuws]);
+  const berichten = useMemo(() => kiesNieuws(nieuws.filter((i) => /^https?:\/\//.test(i.url))), [nieuws]);
   const laatste = useMemo(() => [...rampen].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 3), [rampen]);
   const kritiek = rampen.filter((r) => r.sev === 'k').length, waarsch = rampen.filter((r) => r.sev === 'w').length;
 

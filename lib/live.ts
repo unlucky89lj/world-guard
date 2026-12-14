@@ -403,3 +403,13 @@ const ZAKENJETS = /^(EJA|NJE|VJT|LXJ)\d/;
  * shortcut: ook politie-, trauma- en legervluchten zonder maatschappijcode vallen hieronder; nauwkeuriger kan alleen met een vliegtuigregister.
  */
 export const isPrive = (call: string): boolean => call.length >= 3 && (ZAKENJETS.test(call) || !/^[A-Z]{3}\d/.test(call));
+
+/**
+ * Nieuwsblok: de vijf nieuwste berichten, waarvan twee tech als die er zijn. Wereldnieuws komt veel vaker binnen en drukt tech er anders uit.
+ * Heeft een van de twee te weinig berichten, dan vult de ander aan.
+ */
+export function kiesNieuws<T extends { section: string; time: string }>(items: T[], n = 5, tech = 2): T[] {
+  const nieuwste = (soort: boolean) => items.filter((i) => (i.section === 'tech') === soort).sort((a, b) => b.time.localeCompare(a.time));
+  const t = nieuwste(true), w = nieuwste(false).slice(0, n - Math.min(tech, t.length));
+  return [...w, ...t.slice(0, n - w.length)].sort((a, b) => b.time.localeCompare(a.time));
+}

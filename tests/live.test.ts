@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor, parseDigitraffic, parseOpenWaters, isPrive } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor, parseDigitraffic, parseOpenWaters, isPrive, kiesNieuws } from '../lib/live.ts';
 import { parseUsgs } from '../lib/parse.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
@@ -239,4 +239,13 @@ test('privé: vliegtuigen op roepnaam, jachten op scheepstype', () => {
   const pos = (mmsi: number) => ({ mmsi, geometry: { coordinates: [25, 60] }, properties: { sog: 5, cog: 10, timestampExternal: nu } });
   const d = parseDigitraffic({ features: [pos(10), pos(11)] }, [{ mmsi: 10, name: 'ZEILJACHT', shipType: 36 }, { mmsi: 11, name: 'VRACHT', shipType: 70 }], nu);
   assert.deepEqual(d.map((x) => [x.name, x.jacht ?? false]), [['ZEILJACHT', true], ['VRACHT', false]]);
+});
+
+test('nieuwsblok: drie wereld en twee tech, nieuwste eerst; de ander vult aan als er te weinig is', () => {
+  const b = (section: string, uur: number) => ({ section, time: `2026-12-14T${String(uur).padStart(2, '0')}:00:00Z` });
+  const wereld = [10, 11, 12, 13, 14, 15].map((u) => b('wereld', u)), tech = [1, 2, 3].map((u) => b('tech', u));
+  assert.deepEqual(kiesNieuws([...wereld, ...tech]).map((x) => `${x.section[0]}${x.time.slice(11, 13)}`), ['w15', 'w14', 'w13', 't03', 't02']);
+  assert.equal(kiesNieuws([...wereld, tech[0]]).filter((x) => x.section === 'wereld').length, 4);
+  assert.equal(kiesNieuws([wereld[0], ...tech]).length, 4);
+  assert.deepEqual(kiesNieuws([]), []);
 });
