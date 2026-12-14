@@ -213,7 +213,7 @@ export default function LiveMap() {
       showBase(base);
       m.on('zoomend', () => { if (cur === 'gloed') { showBase('gloed'); toonNamen(); } });
       setBaseRef.current = showBase;
-      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</a> (CC BY 4.0) en <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
+      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://openwaters.io">Open Waters</a>, <a href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</a> (CC BY 4.0) en <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
       // Wereldbol draait mee, hooguit 8 keer per seconde: elke update tekent de hele pagina opnieuw
       let lastCenter = 0;
@@ -297,7 +297,8 @@ export default function LiveMap() {
             for (const p of planes) if (b.contains([p.lat, p.lon])) new (Vorm as any)([p.lat, p.lon], { radius: 9, hdg: p.hdg, color: '#08090B', weight: 0.8, fillColor: COLOR.vliegtuigen, fillOpacity: 1 })
               .on('click', pick(plane(p))).addTo(g.vliegtuigen);
           } else {
-            for (const s of ships) new (Vorm as any)([s.lat, s.lon], { radius: 8, vorm: 'schip', hdg: s.cog, color: '#08090B', weight: 0.8, fillColor: COLOR.schepen, fillOpacity: 1 }).on('click', pick(ship(s))).addTo(g.schepen);
+            const b = m.getBounds().pad(0.3); // alleen wat in beeld is
+            for (const s of ships) if (b.contains([s.lat, s.lon])) new (Vorm as any)([s.lat, s.lon], { radius: 8, vorm: 'schip', hdg: s.cog, color: '#08090B', weight: 0.8, fillColor: COLOR.schepen, fillOpacity: 1 }).on('click', pick(ship(s))).addTo(g.schepen);
           }
         }
       };
@@ -412,10 +413,16 @@ export default function LiveMap() {
 
       // Vliegtuigen, schepen en webcams: momentopname van GitHub Actions (elke ~10 min); de pagina haalt zelf elke 3 min op
       let lastStamp = '';
+      let liveEtag = '';
       const loadLive = () => {
         if (document.hidden) return;
-        fetch(`${BASE}/data/live.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<LiveData>).then((d) => {
-          if (dead || d.generatedAt === lastStamp) return;
+        // Het bestand is groot: vraag eerst of het veranderd is (ETag); bij 'niet gewijzigd' komt er niets binnen
+        fetch(`${BASE}/data/live.json?t=${Date.now()}`, { cache: 'no-store', headers: liveEtag ? { 'If-None-Match': liveEtag } : {} }).then((r) => {
+          if (r.status === 304) return null;
+          liveEtag = r.headers.get('ETag') ?? '';
+          return r.json() as Promise<LiveData>;
+        }).then((d) => {
+          if (dead || !d || d.generatedAt === lastStamp) return;
           lastStamp = d.generatedAt;
           data.current = { ...data.current, planes: d.planes ?? [], ships: d.ships, cams: d.cams };
           drawDense(true);
@@ -428,7 +435,7 @@ export default function LiveMap() {
           const step = Math.max(1, Math.ceil((d.planes?.length ?? 0) / 4000)); // genoeg punten voor de wereldbol, niet meer
           setGlobePts([
             ...(d.planes ?? []).filter((_, i) => i % step === 0).map((p): GlobePoint => [p.lat, p.lon, COLOR.vliegtuigen]),
-            ...d.ships.map((x): GlobePoint => [x.lat, x.lon, COLOR.schepen]),
+            ...d.ships.filter((_, i) => i % Math.max(1, Math.ceil(d.ships.length / 3000)) === 0).map((x): GlobePoint => [x.lat, x.lon, COLOR.schepen]),
             ...d.cams.map((x): GlobePoint => [x.lat, x.lon, COLOR.webcams]),
           ]);
           setNotes((n) => ({ ...n, vliegtuigen: '', schepen: '', webcams: '' }));

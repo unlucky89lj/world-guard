@@ -62,6 +62,8 @@ async function oostzee(): Promise<Ship[]> {
   return parseDigitraffic(posities, namen, Date.now());
 }
 
+// Alleen varende schepen (vanaf een halve knoop): met alles wat stilligt erbij waren het er ruim 33.000 en werd de kaart te zwaar
+const VAART = 0.5;
 // Gebieden van 10 bij 10 graden: zonder account mag één vraag hooguit 100 vierkante graden beslaan, en 20 vragen per minuut
 const GEBIEDEN: [naam: string, minLat: number, minLon: number][] = [
   ['Noordzee west en Kanaal', 50, -6], ['Noordzee oost, Nederland en Denemarken', 50, 4], ['Golf van Biskaje', 40, -10], ['Straat van Gibraltar', 30, -10],
@@ -76,10 +78,12 @@ async function openWaters(): Promise<Ship[]> {
   for (const [naam, lat, lon] of GEBIEDEN) {
     try {
       // De dienst vraagt om een User-Agent met de naam van de toepassing en een contact
-      const r = await fetch(`https://ais.openwaters.io/v1/vessels?bbox=${lat},${lon},${lat + 10},${lon + 10}&max_age=30m`,
+      const r = await fetch(`https://ais.openwaters.io/v1/vessels?bbox=${lat},${lon},${lat + 10},${lon + 10}&max_age=30m&min_sog=${VAART}`,
         { headers: { 'User-Agent': 'world-guard/1.0 (https://github.com/unlucky89lj/world-guard)' }, signal: AbortSignal.timeout(15_000) });
       if (!r.ok) throw new Error(String(r.status));
-      const s = parseOpenWaters(await r.json());
+      const json = await r.json();
+      if (!telling.length && json?.attribution) console.log('Open Waters bronvermelding: ' + JSON.stringify(json.attribution).slice(0, 600));
+      const s = parseOpenWaters(json);
       alle.push(...s); telling.push(`${naam} ${s.length}`);
     } catch (e) { telling.push(`${naam} mislukt (${(e as Error).message})`); }
     await new Promise((klaar) => setTimeout(klaar, 3200)); // onder de 20 vragen per minuut blijven
@@ -115,12 +119,11 @@ const [AISSTREAM_KEY, WINDY_KEY, OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET] =
 await Promise.all([
   planes(OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET).then((p) => { body.planes = p; },
     (e) => body.errors.push(e.message?.startsWith('Vliegtuigen') ? e.message : 'Vliegtuigen: OpenSky niet bereikbaar')),
-  // Schepen: de Oostzee altijd (zonder sleutel), de rest van de wereld erbij zodra er een aisstream-sleutel is
+  // Schepen: Oostzee (Fintraffic) en de drukste kustgebieden (Open Waters) zonder sleutel; aisstream erbij zodra er een sleutel is
   Promise.allSettled([oostzee(), openWaters(), AISSTREAM_KEY ? ships(AISSTREAM_KEY) : Promise.resolve<Ship[]>([])]).then((bronnen) => {
     const alle = new Map<number, Ship>();
-    for (const r of bronnen) if (r.status === 'fulfilled') for (const sh of r.value) alle.set(sh.id, sh); else body.errors.push(r.reason?.message?.startsWith('Schepen') ? r.reason.message : 'Schepen: een bron was niet bereikbaar');
+    for (const r of bronnen) if (r.status === 'fulfilled') { for (const sh of r.value) if (sh.sog >= VAART) alle.set(sh.id, sh); } else body.errors.push(r.reason?.message?.startsWith('Schepen') ? r.reason.message : 'Schepen: een bron was niet bereikbaar');
     body.ships = [...alle.values()];
-    if (!AISSTREAM_KEY && body.ships.length) body.errors.push('Schepen: alleen de Oostzee; de rest van de wereld volgt met een aisstream-sleutel');
   }),
   WINDY_KEY ? cams(WINDY_KEY).then((c) => { body.cams = c; }, (e) => body.errors.push(e.message))
     : body.errors.push('Webcams: geen WINDY_KEY ingesteld'),
