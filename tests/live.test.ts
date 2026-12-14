@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor, parseDigitraffic } from '../lib/live.ts';
+import { cluster, coordTekst, parseSats, satPos, parseCoord, parseKabels, parseWindparken, zoekLokaal, nightPolygon, parseAis, parseOpenSky, parseWindy, project, subsolar, unproject, weerWoord, telPer, verdeling, landNl, parseGeschiedenis, metingErbij, perDag, topVluchten, parseRoute, bevingRingen, tsunamiRingen, ringenVoor, parseDigitraffic, parseOpenWaters } from '../lib/live.ts';
 import { parseUsgs } from '../lib/parse.ts';
 
 test('aisstream: geldige positie, onbekende snelheid en rommel', () => {
@@ -216,4 +216,17 @@ test('schepen van Digitraffic: naam erbij, oude en kapotte posities eruit, onbek
   assert.equal(s[0].name, 'SILJA SERENADE');
   assert.deepEqual([s[1].name, s[1].sog, s[1].cog], ['MMSI 631010115', 0, 0]);
   assert.deepEqual(parseDigitraffic({ kapot: true }, 'x', nu), []);
+});
+
+test('schepen van Open Waters: voorbeeld uit de documentatie, ontbrekende waarden op nul, kapotte regels eruit', () => {
+  const s = parseOpenWaters({ type: 'FeatureCollection', attribution: {}, features: [
+    { type: 'Feature', id: 368168720, geometry: { type: 'Point', coordinates: [-70.63165, 41.680075] }, properties: { mmsi: 368168720, name: 'CERULEAN', type: 36, cog: 237.4, sog: 0, heading: 237, seen: '2026-08-20T19:12:31Z' } },
+    { type: 'Feature', id: 257090090, geometry: { type: 'Point', coordinates: [10.749376, 59.886933] }, properties: { mmsi: 257090090 } },
+    { type: 'Feature', id: 'geen-nummer', geometry: { type: 'Point', coordinates: [10, 59] }, properties: {} },
+    { type: 'Feature', id: 1, geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} },
+    null,
+  ] });
+  assert.deepEqual(s.map((x) => [x.id, x.name, x.sog, x.cog]), [[368168720, 'CERULEAN', 0, 237.4], [257090090, 'MMSI 257090090', 0, 0]]);
+  assert.equal(s[0].lon, -70.63165);
+  assert.deepEqual(parseOpenWaters('kapot'), []);
 });
