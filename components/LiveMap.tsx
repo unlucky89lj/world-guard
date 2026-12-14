@@ -150,18 +150,26 @@ export default function LiveMap() {
       map.current = m;
       // Twee achtergronden: satelliet (EOX Sentinel-2, gratis niet-commercieel met bronvermelding) en kaart (OSM, donker gemaakt)
       const eox = 'https://tiles.maps.eox.at/wmts/1.0.0';
+      // Bij een browserzoom als 80% of 110% vallen tegels niet op hele schermpixels en schijnt de achtergrond als haarlijn door de naden.
+      // Elke tegel één pixel groter tekenen dicht de naad; samen met gewoon mengen in de opmaak (anders tellen overlappende randen op tot een lichte lijn).
+      // shortcut: gebruikt de interne functie _initTile van Leaflet 1.9; bij een nieuwe hoofdversie van Leaflet opnieuw nalopen met de naadmeting.
+      const dicht = <T extends import('leaflet').GridLayer>(laag: T): T => {
+        const l = laag as T & { _initTile: (t: HTMLElement) => void }, init = l._initTile;
+        l._initTile = function (this: T, t: HTMLElement) { init.call(this, t); const g = this.getTileSize(); t.style.width = `${g.x + 1}px`; t.style.height = `${g.y + 1}px`; };
+        return laag;
+      };
       const bases: Record<Exclude<Base, 'gloed'>, Layer> = {
         satelliet: L.layerGroup([
-          L.tileLayer(`${eox}/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg`, {
+          dicht(L.tileLayer(`${eox}/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg`, {
             maxZoom: 19, maxNativeZoom: 14, className: 'tegels-satelliet',
             attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> door <a href="https://eox.at">EOX IT Services GmbH</a> (bevat aangepaste Copernicus Sentinel-gegevens 2024)',
-          }),
+          })),
           L.tileLayer(`${eox}/overlay_bright_3857/default/g/{z}/{y}/{x}.png`, { maxZoom: 19, maxNativeZoom: 16, attribution: 'Grenzen en namen &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers, weergave &copy; EOX' }),
         ]),
-        kaart: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        kaart: dicht(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19, className: 'tegels-donker',
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers',
-        }),
+        })),
       };
       m.createPane('nacht').style.zIndex = '350'; // nachtschaduw, en bij Gloed ook het land
       // Gloed: landen als vlakken (Natural Earth) met een oranje gloed; ver ingezoomd neemt de satelliet het over
