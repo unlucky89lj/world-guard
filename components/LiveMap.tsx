@@ -250,10 +250,11 @@ export default function LiveMap() {
         }).on('click', () => m.setView([c.lat, c.lon], Math.min(z + 2, DETAIL_ZOOM)));
       };
 
-      // Vliegtuig- en satellietvorm op hetzelfde canvas als de stippen (10.000 DOM-elementen zou te traag zijn).
+      // Vliegtuig-, schip- en satellietvorm op hetzelfde canvas als de stippen (10.000 DOM-elementen zou te traag zijn).
       // De vorm past binnen de straal van de marker, zodat aanklikken en opnieuw tekenen van Leaflet blijven kloppen.
       // shortcut: gebruikt Leaflets interne canvas-functies (_ctx, _fillStroke); controleren bij een Leaflet-update naar 2.x
       const VLIEGTUIG: [number, number][] = [[0, -2.2], [0.28, -1.4], [0.3, -0.5], [2.1, 0.55], [2.1, 0.95], [0.3, 0.35], [0.25, 1.3], [0.95, 1.95], [0.95, 2.25], [0, 2]]; // rechterhelft, neus omhoog
+      const SCHIP: [number, number][] = [[0, -2.25], [0.55, -1.5], [0.85, -0.5], [0.85, 1.9], [0.55, 2.25], [0, 2.25]]; // rechterhelft van de romp, boeg omhoog
       const SATELLIET: [number, number, number, number][] = [[-0.6, -0.85, 1.2, 1.7], [-2.3, -0.5, 0.62, 1], [-1.58, -0.5, 0.62, 1], [0.96, -0.5, 0.62, 1], [1.68, -0.5, 0.62, 1], [-0.96, -0.1, 0.36, 0.2], [0.6, -0.1, 0.36, 0.2], [-0.08, -1.25, 0.16, 0.4]]; // kast, vier paneeldelen, twee armen, antennesteel
       const Vorm = L.CircleMarker.extend({
         _updatePath(this: any) {
@@ -267,17 +268,19 @@ export default function LiveMap() {
             for (const [x, y, w, h] of SATELLIET) ctx.rect(x * k, y * k, w * k, h * k);
             ctx.moveTo(0.42 * k, -1.55 * k); ctx.arc(0, -1.55 * k, 0.42 * k, 0, Math.PI * 2); // schotel
           } else {
+            const schip = this.options.vorm === 'schip', helft = schip ? SCHIP : VLIEGTUIG;
             ctx.rotate(((this.options.hdg ?? 0) * Math.PI) / 180);
-            VLIEGTUIG.forEach(([x, y], i) => (i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k)));
-            for (let i = VLIEGTUIG.length - 2; i > 0; i--) ctx.lineTo(-VLIEGTUIG[i][0] * k, VLIEGTUIG[i][1] * k); // linkerhelft gespiegeld
+            helft.forEach(([x, y], i) => (i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k)));
+            for (let i = helft.length - 2; i > 0; i--) ctx.lineTo(-helft[i][0] * k, helft[i][1] * k); // linkerhelft gespiegeld
             ctx.closePath();
+            if (schip) ctx.rect(-0.45 * k, 0.7 * k, 0.9 * k, 0.75 * k); // brug: Leaflet vult met 'evenodd', dus dit wordt een uitsparing
           }
           ctx.restore(); // het pad blijft staan; de lijndikte hoort niet mee te draaien of te schalen
           r._fillStroke(ctx, this);
         },
       });
 
-      // Vliegtuigen en schepen: bolletjes met aantal bij uitzoomen, losse vliegtuigjes en stippen bij inzoomen
+      // Vliegtuigen en schepen: bolletjes met aantal bij uitzoomen, losse vliegtuigjes en scheepjes bij inzoomen
       let lastKey = '';
       const drawDense = (force = false) => {
         const z = m.getZoom(), key = z < DETAIL_ZOOM ? `c${z}` : 'los';
@@ -294,7 +297,7 @@ export default function LiveMap() {
             for (const p of planes) if (b.contains([p.lat, p.lon])) new (Vorm as any)([p.lat, p.lon], { radius: 9, hdg: p.hdg, color: '#08090B', weight: 0.8, fillColor: COLOR.vliegtuigen, fillOpacity: 1 })
               .on('click', pick(plane(p))).addTo(g.vliegtuigen);
           } else {
-            for (const s of ships) dot(s.lat, s.lon, COLOR.schepen, 3, ship(s)).addTo(g.schepen);
+            for (const s of ships) new (Vorm as any)([s.lat, s.lon], { radius: 8, vorm: 'schip', hdg: s.cog, color: '#08090B', weight: 0.8, fillColor: COLOR.schepen, fillOpacity: 1 }).on('click', pick(ship(s))).addTo(g.schepen);
           }
         }
       };
