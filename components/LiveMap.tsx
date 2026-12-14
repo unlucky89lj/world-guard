@@ -145,7 +145,13 @@ export default function LiveMap() {
   const [beeld, setBeeld] = useState<Beeld>('overzicht'); // je begint op het overzicht; zoeken en klikken op de bol brengen je naar de kaart
   const [nieuwsOpen, setNieuwsOpen] = useState(false); // het nieuws laadt pas als je het opent en blijft daarna staan (zoekterm en filter blijven bewaard)
   // Het adres onthoudt de weergave (#kaart, #nieuws), zodat een link of herladen op dezelfde plek uitkomt
-  useEffect(() => { const h = location.hash.slice(1); if (h === 'kaart' || h === 'nieuws') setBeeld(h); }, []);
+  useEffect(() => {
+    // Ook als alleen het adres verandert (een link naar #nieuws terwijl de pagina al open staat)
+    const lees = () => { const h = location.hash.slice(1); setBeeld(h === 'kaart' || h === 'nieuws' ? h : 'overzicht'); };
+    lees();
+    addEventListener('hashchange', lees);
+    return () => removeEventListener('hashchange', lees);
+  }, []);
   useEffect(() => {
     if (beeld === 'nieuws') setNieuwsOpen(true);
     const doel = beeld === 'overzicht' ? location.pathname + location.search : `#${beeld}`;
