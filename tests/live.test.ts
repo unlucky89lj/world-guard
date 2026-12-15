@@ -350,3 +350,11 @@ test('conflictVan: het juiste conflict bij een kop, en geen valse treffers', asy
   ], ['oekraine', 'zuid-soedan', 'soedan', undefined, 'sahel', undefined, 'sahel', 'iran', undefined, 'oekraine']);
   assert.equal(new Set(CONFLICTEN.map((c) => c.id)).size, 27);
 });
+
+test('gebiedUit: streek en staat, zonder dubbels en zonder land', async () => {
+  const { gebiedUit } = await import('../lib/parse.ts');
+  assert.equal(gebiedUit({ county: 'Shire of Halls Creek', state: 'West-Australië', country: 'Australië' }), 'Shire of Halls Creek, West-Australië');
+  assert.equal(gebiedUit({ state: 'Haute-Kotto', country: 'Centraal-Afrikaanse Republiek' }), 'Haute-Kotto');
+  assert.equal(gebiedUit({ county: 'Darfur', state: 'Darfur' }), 'Darfur');
+  assert.equal(gebiedUit({ country: 'Tsjaad' }), '');
+});
