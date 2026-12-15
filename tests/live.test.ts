@@ -329,7 +329,7 @@ test('livestream in het kaartje: alleen een speler op https, niet http of een me
   const { spelerDood, streamAdres } = await import('../lib/live.ts');
   assert.equal(streamAdres(pagina('https://ipcamlive.com/player/player.php?alias&#x3D;abc&amp;autoplay&#x3D;1')), 'https://ipcamlive.com/player/player.php?alias=abc&autoplay=1');
   assert.deepEqual([
-    spelerDood('https://www.youtube.com/embed/abc', 200, 'x'), spelerDood('https://streaming.x.com/webcam/a/manifest.m3u8', 200, '#EXTM3U'),
+    spelerDood('https://www.youtube.com/embed/abc', 200, 'x') && spelerDood('https://live.wizjer.pl/SopotLive/', 200, 'x'), spelerDood('https://streaming.x.com/webcam/a/manifest.m3u8', 200, '#EXTM3U'),
     spelerDood('https://x.nl/cam', 404, 'weg'), spelerDood('https://ipcamlive.com/p', 200, 'This camera cannot be embedded. Switch'),
     spelerDood('https://ipcamlive.com/p', 200, ''), spelerDood('geen adres', 200, 'x'), spelerDood('https://player.x.tv/p', 403, 'x', 'SAMEORIGIN'),
     spelerDood('https://ipcamlive.com/p', 200, 'x', '', '{"details":{"enabled":"1","streamavailable":0,"servicetype":"B"}}'),

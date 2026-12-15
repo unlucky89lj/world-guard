@@ -6,12 +6,14 @@ import { streamAdres, spelerDood, type LiveData } from '../lib/live.ts';
 const LIVE = 'public/data/live.json', CACHE = '.streams.json';
 const vandaag = new Date().toISOString().slice(0, 10);
 const data = JSON.parse(readFileSync(LIVE, 'utf8')) as LiveData;
-const V = 3; // ophogen als de keuring verandert: dan telt de cache van vandaag niet meer
+const V = 4; // ophogen als de keuring verandert: dan telt de cache van vandaag niet meer
 let cache: { v?: number; dag: string; ok: Record<string, boolean> } = { dag: '', ok: {} };
 try { if (existsSync(CACHE)) cache = JSON.parse(readFileSync(CACHE, 'utf8')); } catch { /* kapotte cache: opnieuw opbouwen */ }
 
 const kop = { 'User-Agent': 'world-guard (github.com/unlucky89lj/world-guard)' };
 let dood = 0;
+// shortcut: met de hand gezien op 15 december 2026 (verwijderde camera bij rtsp.me, geblokkeerde speler bij seejh); de pagina zelf verraadt dat niet. Lijst nalopen bij een volgende telling.
+const WEG = new Set(['1339248922', '1414268105']);
 const live = data.cams.filter((c) => c.live && /^\d+$/.test(c.id));
 const teDoen = cache.dag === vandaag && cache.v === V ? live.filter((c) => !(c.id in cache.ok)) : live;
 for (const c of teDoen) {
@@ -21,8 +23,8 @@ for (const c of teDoen) {
     const res = await fetch(pagina, { headers: kop, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) continue; // mislukt het ophalen, dan blijft de stand van gisteren staan
     const adres = streamAdres(await res.text());
-    cache.ok[c.id] = adres !== '';
-    if (!adres) continue;
+    cache.ok[c.id] = adres !== '' && !WEG.has(c.id);
+    if (!cache.ok[c.id]) continue;
     try { // de speler van de eigenaar zelf: meldt die dat de camera weg of afgeschermd is?
       const sp = await fetch(adres, { headers: { ...kop, Referer: pagina }, signal: AbortSignal.timeout(10_000) });
       const u = new URL(adres), alias = /(^|\.)ipcamlive\.com$/i.test(u.hostname) ? u.searchParams.get('alias') : null;
