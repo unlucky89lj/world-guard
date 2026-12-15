@@ -1,59 +1,122 @@
 {
-  "tijd": "2026-12-15T18:50:28Z",
+  "tijd": "2026-12-15T19:51:16Z",
   "rampen": [
     {
-      "kop": "India: vier lichamen gelokaliseerd in kolenmijn Asansol, leger schiet te hulp",
-      "tekst": "Reddingswerkers van de NDRF hebben volgens deelstaatpremier Suvendu Adhikari van West-Bengalen vier lichamen gelokaliseerd voorbij niveau 28 van de Chinakuri-kolenmijn, waar sinds de explosie van zondagavond naar schatting 51 tot 57 mijnwerkers vastzitten. Vijf reddingswerkers raakten gewond of bewusteloos, wat uren vertraging opleverde; puin dwingt de teams tot andere routes. Een legereenheid sluit vannacht aan en woensdag komt een extra mijnreddingsteam van zestien man.",
-      "bron": "ETV Bharat",
-      "url": "https://www.etvbharat.com/en/state/live-blog--asansol-mine-blast-rescue-day-3-live-updates-workers-trapped-rescuers-injured-toxic-gases-hamper-operations-west-bengal-suvendu-adhikari-enn26121501420",
-      "leeftijd": "ongeveer 2 uur geleden"
+      "kop": "Aardbeving Gansu (China): minstens 62 doden, hulp bemoeilijkt door vrieskou",
+      "tekst": "Na de aardbeving in het district Huining in de Noordwest-Chinese provincie Gansu (kracht 5,8 volgens staatsmedia, 5,4 volgens de USGS) staat de teller op minstens 62 doden en ruim 150 gewonden. Meer dan 7.000 mensen zijn geëvacueerd en verblijven deels in tenten. De reddingsfase is grotendeels afgerond; de hulpverlening wordt bemoeilijkt door sneeuw en verwachte temperaturen tot rond -15 graden.",
+      "bron": "NOS / AP",
+      "url": "https://nos.nl/artikel/2643924-hulpverlening-na-dodelijke-aardbeving-in-china-wordt-door-koud-weer-bemoeilijkt",
+      "leeftijd": "ruim 10 uur geleden"
+    },
+    {
+      "kop": "Bali (Indonesië): dodental plotselinge overstroming Kintamani opgelopen naar vier",
+      "tekst": "Bij een plotselinge overstroming in het district Kintamani op Bali zijn op 14 december vier mensen op een motor meegesleurd bij het oversteken van een rivier. Het vierde slachtoffer is vandaag op zee gevonden, waarmee de zoekactie is beëindigd. Voor Bali geldt tot en met 17 december een waarschuwing voor zware regen.",
+      "bron": "The Watchers",
+      "url": "https://watchers.news/2026/12/15/kintamani-bali-flash-flood/",
+      "leeftijd": "ongeveer een half uur geleden"
     }
   ],
   "wereld": [
     {
+      "kop": "Europese leiders botsen met Poetin op G20-top in Miami",
+      "tekst": "Poetin nam per videoverbinding deel aan de G20-top in Miami en kreeg scherpe kritiek van Europese leiders. Bondskanselier Merz verweet hem dat hij 'niet luistert' en steeds redenen vindt om de oorlog voort te zetten; Macron zei dat de sancties eindigen als de oorlog eindigt. Zelensky bedankte Trump voor het organiseren van een kerstbestand.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644062-europese-leiders-botsen-hard-met-virtueel-aanwezige-poetin-op-g20-top-in-miami",
+      "leeftijd": "ruim 2 uur geleden"
+    },
+    {
       "kop": "Trump akkoord met verkoop van F-35's aan Turkije",
-      "tekst": "President Trump heeft op de G20-top in Miami tegen president Erdogan gezegd dat Turkije aan alle eisen voldoet voor de levering van F-35's en nieuwe F-16's. De verkoop lag sinds 2019 stil nadat Turkije het Russische luchtafweersysteem S-400 had gekocht; volgens Middle East Eye heeft Turkije die systemen inmiddels verkocht aan Indonesië. Om hoeveel toestellen het gaat is niet bekend; in 2019 ging het om 100 F-35's.",
+      "tekst": "President Trump heeft ingestemd met de verkoop van F-35-gevechtsvliegtuigen aan NAVO-partner Turkije, een deal die sinds 2019 bevroren was vanwege de Russische S-400-luchtafweer van Turkije. Volgens Middle East Eye heeft Turkije de S-400's verkocht, naar verluidt aan Indonesië. Om hoeveel toestellen het gaat is niet bekend; in 2019 ging het om ongeveer honderd.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2644063-trump-akkoord-met-verkoop-van-f-35-s-aan-turkije",
-      "leeftijd": "ongeveer 1 uur geleden"
+      "leeftijd": "2 uur geleden"
     },
     {
-      "kop": "G20 in Miami: harde botsing tussen Europese leiders en Poetin, vanavond diner Trump-Xi",
-      "tekst": "In een overleg met Europese G20-leiders, waaraan Poetin per videoverbinding deelnam, zei bondskanselier Merz dat Poetin niet luistert en steeds nieuwe redenen vindt om de oorlog voort te zetten; president Macron zei dat de sancties eindigen zodra Rusland de oorlog stopt. President Zelensky zei dat goedkeuringen voor luchtafweerraketten vastliggen bij de Amerikaanse minister Hegseth en bedankte Trump voor het kerstbestand. Op de slotdag van de top staat vanavond een diner van Trump met de Chinese president Xi gepland.",
-      "bron": "NOS / South China Morning Post",
-      "url": "https://nos.nl/artikel/2644062-europese-leiders-botsen-hard-met-virtueel-aanwezige-poetin-op-g20-top-in-miami",
-      "leeftijd": "ongeveer 1 uur geleden"
-    },
-    {
-      "kop": "België: drie dagen na val regering-De Wever nog geen akkoord over vervolg",
-      "tekst": "Nadat koning Filip zaterdag het ontslag van premier De Wever aanvaardde, zijn de vijf voormalige coalitiepartijen het nog niet eens over het vervolg: nieuwe verkiezingen, een doorstart met dezelfde partijen of een wissel van Vooruit voor het liberale Anders. De regering viel over de zoektocht naar 10 miljard euro aan bezuinigingen; tot er een nieuw kabinet is geldt de begroting van vorig jaar. De Wever moet donderdag in het parlement uitleg geven.",
+      "kop": "België: gevallen regering-De Wever blijft demissionair, uitweg onduidelijk",
+      "tekst": "De Belgische regering van Bart De Wever is gevallen nadat de vijf coalitiepartijen het niet eens werden over circa 10 miljard euro aan bezuinigingen. De koning heeft het ontslag aanvaard, maar de partijen zijn verdeeld tussen nieuwe verkiezingen en een doorstart. Een demissionair kabinet draait voorlopig op de begroting van vorig jaar; De Wever moet donderdag uitleg geven in het parlement.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2644060-zombieregering-belgie-strompelt-door-zelfs-ontslag-indienen-lukt-niet",
-      "leeftijd": "ongeveer 1,5 uur geleden"
+      "leeftijd": "ruim 2 uur geleden"
     },
     {
-      "kop": "Volkskrant: Nederland voert met andere landen digitale sabotageacties uit tegen Rusland",
-      "tekst": "Hackers van de MIVD en het Defensie Cyber Commando voeren volgens de Volkskrant sabotageacties uit tegen Russische infrastructuur die tegen Oekraïne wordt ingezet, in een netwerk met de codenaam Legoland met zeker zes andere Noord-Europese landen, waaronder het Verenigd Koninkrijk en Duitsland. Ook zouden Nederlandse speciale eenheden in Oekraïne aanwezig zijn. Het ministerie van Defensie probeerde publicatie te voorkomen; na een kort geding kwam het tot een compromis.",
+      "kop": "Rusland en Oekraïne beginnen aan grootste gevangenenruil sinds begin oorlog",
+      "tekst": "Rusland en Oekraïne zijn begonnen aan hun grootste gevangenenruil sinds het begin van de oorlog; vandaag zijn volgens berichten ongeveer 500 gevangenen per kant uitgewisseld en morgen volgt een nieuwe ruil. De afspraak is vorige maand in Abu Dhabi gemaakt met Amerikaanse bemiddeling en hangt samen met bestanden rond de feestdagen. Of die bestanden worden nageleefd, is onduidelijk.",
       "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644021-rusland-en-oekraine-beginnen-aan-grootste-gevangenenruil-sinds-begin-oorlog",
+      "leeftijd": "bijna 6 uur geleden"
+    },
+    {
+      "kop": "Volkskrant: Nederland voert met andere landen online sabotageacties uit tegen Rusland",
+      "tekst": "Nederland voert volgens de Volkskrant samen met andere landen online sabotageacties uit tegen Rusland. Dat zou verder gaan dan tot nu toe bekend was, met inzet van speciale eenheden in Oekraïne.",
+      "bron": "NOS / de Volkskrant",
       "url": "https://nos.nl/artikel/2644036-volkskrant-nederland-voert-met-andere-landen-online-sabotageacties-uit-tegen-rusland",
-      "leeftijd": "ongeveer 3 uur geleden"
+      "leeftijd": "ruim 4 uur geleden"
+    },
+    {
+      "kop": "Venezuela laat honderden politieke gevangenen vrij",
+      "tekst": "Venezuela heeft honderden politieke gevangenen vrijgelaten, onder wie veel mensen die in 2024 tegen de regering-Maduro protesteerden. Euronews meldt dat het om gratie voor ongeveer 1.200 mensen gaat en dat EU-buitenlandchef Kallas aandringt op verlichting van sancties.",
+      "bron": "NOS / Euronews",
+      "url": "https://nos.nl/artikel/2644003-venezuela-laat-honderden-politieke-gevangenen-vrij",
+      "leeftijd": "ruim 7 uur geleden"
+    },
+    {
+      "kop": "Nederland bestelt samen met andere landen Patriot-raketten via de NAVO",
+      "tekst": "Nederland bestelt samen met andere landen Patriot-raketten via de NAVO. De order wordt uitgevoerd door Comlog, een samenwerkingsverband van MBDA en Raytheon.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643999-nederland-bestelt-samen-met-andere-landen-patriot-raketten-via-navo",
+      "leeftijd": "bijna 8 uur geleden"
     }
   ],
   "tech": [
     {
-      "kop": "OpenAI-top bepleit in Washington een nieuwe federale AI-toezichthouder",
-      "tekst": "OpenAI-topman Sam Altman en president Greg Brockman hebben het Congres en het Witte Huis een plan voorgelegd voor een nieuwe federale instantie voor AI-toezicht, die samenwerkt met een internationaal orgaan. Altman zei dat federale veiligheidsregels modellen al tijdens de ontwikkeling moeten toetsen, met gezamenlijke grenzen aan capaciteiten en één testkader voor alle bedrijven. Hij sprak dinsdag met senatoren en Huisleden van beide partijen.",
-      "bron": "Politico (via Yahoo News)",
-      "url": "https://www.yahoo.com/news/politics/articles/sam-altman-says-federal-ai-175404644.html",
-      "leeftijd": "ongeveer 1 uur geleden"
+      "kop": "OpenAI-top pleit in Washington voor nieuwe federale AI-toezichthouder",
+      "tekst": "OpenAI-topman Sam Altman en president Greg Brockman zijn vandaag in Washington om te pleiten voor een nieuwe federale instantie die AI reguleert en samenwerkt met een vergelijkbaar internationaal orgaan. Zij voerden eerder soortgelijke gesprekken op de G20-top in Florida. OpenAI zegt ook met Californië en andere staten te blijven samenwerken, ongeacht wat de federale overheid doet.",
+      "bron": "AP (via News4JAX)",
+      "url": "https://www.news4jax.com/business/2026/12/15/openais-leaders-are-pushing-for-a-new-federal-agency-to-regulate-ai-tech/",
+      "leeftijd": "ongeveer 4,5 uur geleden"
     },
     {
-      "kop": "OpenAI: geen volledige zelfverbetering van AI; Sacks verwijt Anthropic hypocrisie",
-      "tekst": "OpenAI heeft verklaard niet te streven naar volledige recursieve zelfverbetering van AI-modellen. Trumps technologieadviseur David Sacks beschuldigde Anthropic van hypocrisie: het bedrijf zou zulke zelfverbetering bij investeerders een concurrentievoordeel noemen en bij beleidsmakers een gevaar dat gereguleerd moet worden. Volgens Trump komen AI-waarborgen ook aan bod in zijn gesprek met Xi op de G20.",
-      "bron": "Fox News",
-      "url": "https://www.foxnews.com/live-news/ai-news-models-safety-openai-anthropic-12-15-26",
-      "leeftijd": "ongeveer 7 uur geleden"
+      "kop": "Nederland: medische gegevens van tienduizenden epilepsiepatiënten gestolen bij SEIN",
+      "tekst": "Bij een hack bij epilepsie- en slaapcentrum SEIN zijn medische en persoonsgegevens buitgemaakt; de instelling gaat ervan uit dat alle 49.000 huidige en voormalige patiënten zijn getroffen. Het gaat onder meer om namen, burgerservicenummers, diagnoses en medicatieoverzichten. De hackers kwamen binnen via een extern dataplatform; de zorg gaat door en misbruik is nog niet vastgesteld.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644004-medische-gegevens-van-tienduizenden-epilepsiepatienten-gestolen",
+      "leeftijd": "ruim 7 uur geleden"
+    },
+    {
+      "kop": "Reuters: Nvidia pauzeert leveringen van AI-chips aan Chinese bedrijven",
+      "tekst": "Nvidia heeft volgens bronnen van Reuters de export van vier typen AI-chips naar China voor ten minste deze maand stilgelegd, terwijl de Amerikaanse regels de verkoop toestaan. Een reden is niet gegeven en Nvidia reageerde niet. Alibaba, Tencent en ByteDance zouden samen ruim 3 miljoen chips hebben besteld, ter waarde van meer dan 35 miljard euro.",
+      "bron": "NOS / Reuters",
+      "url": "https://nos.nl/artikel/2643894-reuters-nvidia-pauzeert-leveringen-chips-aan-chinese-bedrijven",
+      "leeftijd": "bijna 13 uur geleden"
+    },
+    {
+      "kop": "OpenAI introduceert Skydive: ChatGPT bedient de Mac in realtime",
+      "tekst": "OpenAI heeft Skydive aangekondigd, een interface waarmee ChatGPT via spraak of tekst in realtime een Mac kan bedienen. Volgens het bedrijf is dat ruim tien keer sneller dan de bestaande computerbesturing. De functie komt eerst beschikbaar voor een deel van de Pro- en Business Premium-abonnees op macOS.",
+      "bron": "The Neuron / OpenAI",
+      "url": "https://openai.com/index/meet-skydive/",
+      "leeftijd": "vandaag"
+    },
+    {
+      "kop": "Britse mededingingswaakhond: Meta moet AI-agenten van concurrenten op WhatsApp toelaten",
+      "tekst": "De Britse mededingingsautoriteit heeft Meta opgedragen AI-agenten van concurrenten op WhatsApp te blijven toelaten zolang het onderzoek naar het bedrijf loopt. Het is een voorlopige maatregel in een lopende zaak.",
+      "bron": "Reuters (via The Neuron)",
+      "url": "https://www.reuters.com/technology/uks-competition-watchdog-orders-meta-allow-rival-ai-agents-operate-whatsapp-2026-12-14/",
+      "leeftijd": "ongeveer een dag geleden"
+    },
+    {
+      "kop": "Hack legt grootste supermarktketen van Australië deels plat",
+      "tekst": "Bij Woolworths, de grootste supermarktketen van Australië, zijn gegevens van bijna 11 miljoen klanten gestolen en later aangeboden op een Russisch hackersforum. Na nieuwe inbraken op 8 december legde het bedrijf de meeste digitale systemen stil, waarna schappen leeg raakten en bezorging uitviel. De omzetschade is tot nu toe circa 180 miljoen Australische dollar; de daders zijn onbekend.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643998-lege-schappen-en-geen-bezorging-hack-bij-de-grootste-supermarkt-van-australie",
+      "leeftijd": "bijna 8 uur geleden"
+    },
+    {
+      "kop": "Google lanceert Gemini-agent en Gemini 4 Live",
+      "tekst": "Google heeft een Gemini-agent en Gemini 4 Live gepresenteerd, waarmee de assistent taken op de achtergrond uitvoert en samenwerkt met Google-apps. De agent is in eerste instantie gratis voor een deel van de gebruikers in de VS, Canada, Australië en Zuid-Korea; Europa is nog niet genoemd.",
+      "bron": "The Decoder",
+      "url": "https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/",
+      "leeftijd": "ongeveer een dag geleden"
     }
   ],
-  "conclusie": "De slotdag van de G20 in Miami levert concreet nieuws op met Trumps akkoord voor F-35's aan Turkije, terwijl de confrontatie tussen Europese leiders en Poetin de verhoudingen rond Oekraïne onderstreept en het diner van Trump en Xi nog volgt. In India wordt de mijnramp bij Asansol ernstiger nu de eerste lichamen zijn gelokaliseerd; over Servië en Gansu is er het afgelopen uur geen nieuwe stand. Dichter bij huis vallen de Belgische impasse en de onthulling over Nederlandse cyberoperaties tegen Rusland op, en in tech verschuift het debat naar federaal AI-toezicht in de VS."
+  "conclusie": "De G20-top in Miami bepaalt het wereldnieuws: Europese leiders botsen openlijk met Poetin, terwijl tegelijk de grootste gevangenenruil van de oorlog loopt en Trump de F-35-verkoop aan Turkije vrijgeeft. In China verschuift de aandacht na de aardbeving in Gansu van redding naar opvang in strenge vrieskou. In tech staan toezicht en veiligheid centraal, met het pleidooi van OpenAI voor een federale toezichthouder en grote datalekken in Nederland en Australië."
 }
