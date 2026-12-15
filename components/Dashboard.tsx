@@ -118,7 +118,7 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
             </span>
             <span className="t">{headline(i)}</span>
             {i.titleNl && i.titleNl !== i.title && <span className="orig" lang="en">{i.title}</span>}
-            <span className="m">{[sec === 'rampen' && i.place && !i.title.includes(i.place) ? i.place : null /* staat de plaats al in de kop, dan niet nog eens */, sec === 'rampen' ? i.source : null, ago(i.time, now)].filter(Boolean).join(', ')}</span>
+            <span className="m">{[sec === 'rampen' && i.place && !i.title.includes(i.place) && !headline(i).includes(i.place) ? i.place : null /* staat de plaats al in de kop, dan niet nog eens */, sec === 'rampen' ? i.source : null, ago(i.time, now)].filter(Boolean).join(', ')}</span>
           </span>
         </button>
       </li>

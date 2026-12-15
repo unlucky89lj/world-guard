@@ -9,6 +9,7 @@ import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import { preload } from 'react-dom';
 import Overzicht from './Overzicht.tsx';
 import Dashboard from './Dashboard.tsx';
+import { rampFeiten } from '../lib/parse.ts';
 import { CFR_URL, CONFLICTEN, conflictVan, type Conflict } from '../lib/conflicten.ts';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
@@ -100,13 +101,19 @@ const sat = (s: SatEl, p: ReturnType<typeof satPos>): Detail => ({
   link: [`https://www.n2yo.com/satellite/?s=${s[1]}`, 'Volg op N2YO'],
 });
 const SEV_NUM = { k: 3, w: 2, o: 1 } as const;
-const ramp = (i: FeedItem): Detail => ({
-  title: headline(i), soort: `${kindLabel(i.kind)} · ${SEV_LABEL[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!, sub: i.place ?? undefined, uitleg: i.summary || undefined,
-  vakjes: [['Soort', kindLabel(i.kind)], ['Ernst', SEV_LABEL[i.sev], i.sev === 'k'], ['Waarde', i.value || '—'], ['Bron', i.source], ['Gemeld', ago(i.time, Date.now())]],
-  balken: [['Ernst', SEV_NUM[i.sev], 3, SEV_LABEL[i.sev]]],
-  link: [i.url, 'Lees meer'],
-  ringen: ringenVoor(i),
-});
+const ramp = (i: FeedItem): Detail => {
+  const f = rampFeiten(i.details, i.summary);
+  return {
+    title: headline(i), soort: `${kindLabel(i.kind)} · ${SEV_LABEL[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!,
+    sub: i.place && !headline(i).includes(i.place) ? i.place : undefined, // staat de plaats al in de kop, dan niet nog eens
+    uitleg: f.verloop ?? (i.summary || undefined),
+    // Zonder waarde geen leeg vakje; de feiten van de bron (gebied, oppervlak, getroffen mensen) komen ervoor in de plaats
+    vakjes: [['Soort', kindLabel(i.kind)], ['Ernst', SEV_LABEL[i.sev], i.sev === 'k'], ...(i.value ? [['Waarde', i.value] as [string, string]] : []), ...f.vakjes, ['Bron', i.source], ['Gemeld', ago(i.time, Date.now())]],
+    balken: [['Ernst', SEV_NUM[i.sev], 3, SEV_LABEL[i.sev]]],
+    link: [i.url, 'Lees meer'],
+    ringen: ringenVoor(i),
+  };
+};
 
 /** Kaartje van een conflict: wat het is, en het nieuws erover uit de eigen bronnen van dit moment. */
 const conflict = (c: Conflict, nieuws: FeedItem[]): Detail => {
