@@ -6,7 +6,7 @@ export interface Ship { id: number; name: string; lat: number; lon: number; sog:
 /** AIS-scheepstype 36 (zeilvaartuig) en 37 (pleziervaartuig): jachten en andere privéboten. */
 const isJacht = (type: unknown) => type === 36 || type === 37;
 /** speler: Windy-speler met de beelden van vandaag (voor een iframe); live: livestream, alleen als de webcam die heeft.
- * verkeer: verkeerscamera van Rijkswaterstaat; daar is de speler zelf een livestream. */
+ * verkeer: verkeerscamera van Rijkswaterstaat; die heeft geen speler, alleen een link naar de eigen pagina. */
 export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string; speler?: string; live?: string; verkeer?: true }
 /** Alleen adressen van Windy zelf mogen in een iframe; een livestream van een derde wordt een gewone link. */
 export const vanWindy = (url: string) => /^https:\/\/([a-z0-9-]+\.)*windy\.com\//.test(url);
@@ -471,16 +471,19 @@ export function parseNieuwsupdate(json: any): Nieuwsupdate | null {
   return uit.rampen.length + uit.wereld.length + uit.tech.length || uit.conclusie ? uit : null;
 }
 
-/** De livestreams van de verkeerscamera's staan bij INMOVES; alleen dat adres mag in een iframe. */
-export const vanInmoves = (url: string) => /^https:\/\/stream\.inmoves\.nl\//.test(url);
-
-/** Antwoord van api.rwsverkeersinfo.nl/api/cameras/: de verkeerscamera's langs de snelwegen die Rijkswaterstaat op zijn eigen site toont. */
+/**
+ * Antwoord van api.rwsverkeersinfo.nl/api/cameras/: de verkeerscamera's langs de snelwegen die Rijkswaterstaat op zijn eigen site toont.
+ * De livestream (INMOVES) speelt alleen op de site van Rijkswaterstaat zelf: elders, ook rechtstreeks, antwoordt hij "niet toegankelijk voor publiek".
+ * Daarom geen speler in het kaartje, maar een link naar de camerapagina van Rijkswaterstaat.
+ */
 export function parseVerkeerscameras(json: any): Cam[] {
   if (!Array.isArray(json)) return [];
   return json.flatMap((c: any): Cam[] => {
-    const lat = Number(c?.latitude), lon = Number(c?.longitude), speler = safeUrl(c?.stream_url), url = safeUrl(c?.static_url);
+    const lat = Number(c?.latitude), lon = Number(c?.longitude), id = Number(c?.id);
     const title = [txt(c?.road, 10), txt(c?.near, 50)].filter(Boolean).join(' ');
-    if (c?.latitude == null || c?.longitude == null || !pos(lat, lon) || !vanInmoves(speler) || !vanInmoves(url) || !title) return [];
-    return [{ id: `rws-${txt(c?.id, 12)}`, title, place: txt(c?.location_description, 120), lat, lon, img: '', url, speler, verkeer: true }];
+    if (c?.latitude == null || c?.longitude == null || !pos(lat, lon) || !Number.isInteger(id) || id <= 0 || !title) return [];
+    // De pagina wordt op het nummer gevonden; de naam erachter is alleen voor de leesbaarheid van het adres
+    const naam = title.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return [{ id: `rws-${id}`, title, place: txt(c?.location_description, 120), lat, lon, img: '', url: `https://www.rwsverkeersinfo.nl/cameras/${id}/${naam}`, verkeer: true }];
   });
 }
