@@ -441,3 +441,14 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 .camkeuze { display: flex; gap: 6px; margin-bottom: 8px; }
 .camkeuze .btn { flex: 1; min-height: 36px; }
 .camkeuze .btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Verkeerscamera's gebundeld bij uitzoomen */
+.bundel-webcams { background: rgba(230, 255, 77, .9); box-shadow: 0 0 0 4px rgba(230, 255, 77, .25); }
+/* Bronregel van de kaart: ingeklapt één korte regel, uitgeklapt de volledige lijst */
+.leaflet-container .leaflet-control-attribution { cursor: pointer; max-width: min(92vw, 780px); } /* geen em: ingeklapt is de lettergrootte 0 */
+.leaflet-container .leaflet-control-attribution:not(.open) { font-size: 0; white-space: nowrap; }
+.leaflet-container .leaflet-control-attribution::before { content: '© OpenStreetMap-bijdragers · alle bronnen ▸'; font-size: 11px; }
+.leaflet-container .leaflet-control-attribution.open::before { content: 'Bronnen ▾ '; }
+/* Heel brede schermen: de kolommen van het overzicht groeien mee, anders blijven het smalle strookjes met kleine tekst */
+@media (min-width: 2200px) { .overzicht { grid-template-columns: 450px minmax(0, 1fr) 450px; } .overzicht > .ov-kolom { zoom: 1.5; } }
+@media (min-width: 3200px) { .overzicht { grid-template-columns: 600px minmax(0, 1fr) 600px; } .overzicht > .ov-kolom { zoom: 2; } }
