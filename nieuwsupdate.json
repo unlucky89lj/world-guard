@@ -1,66 +1,101 @@
 {
-  "tijd": "2026-12-15T14:01:29Z",
+  "tijd": "2026-12-15T14:55:43Z",
   "rampen": [
     {
-      "kop": "Servië: EU-noodmechanisme geactiveerd na fabrieksexplosie bij Belgrado, Von der Leyen bezoekt rampplek",
-      "tekst": "Na de explosies van zaterdag in explosievenfabriek Prva Iskra in Barič, aan de rand van Belgrado, staat de teller op zeker 14 doden en ruim 1.700 gewonden. Servië heeft maandagavond het EU-mechanisme voor civiele bescherming ingeroepen; meerdere EU-landen bieden experts en apparatuur aan, onder meer voor luchtkwaliteitsmetingen. De oorzaak wordt nog onderzocht, doordat naontploffingen de plek dagenlang onbereikbaar maakten. Commissievoorzitter Von der Leyen en commissaris Kos bezoeken de locatie donderdag.",
+      "kop": "China: kou en sneeuw bemoeilijken hulp na aardbeving in Gansu, zeker 62 doden",
+      "tekst": "Na de aardbeving in de provincie Gansu, op ongeveer 140 kilometer van Lanzhou (kracht 5,8 volgens staatsmedia, 5,4 volgens de USGS), staat de teller op zeker 62 doden en 150 gewonden. Ruim 7.000 mensen zijn geëvacueerd en verblijven in verwarmde tenten of bij familie; de zoek- en reddingsacties zijn grotendeels afgerond en wegen en stroom zijn hersteld. Bij ongeveer -4 graden, sneeuw en gladde wegen komen hulptransporten traag op gang, en voor de komende dagen wordt meer sneeuw verwacht.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643924-hulpverlening-na-dodelijke-aardbeving-in-china-wordt-door-koud-weer-bemoeilijkt",
+      "leeftijd": "5,5 uur geleden"
+    },
+    {
+      "kop": "Jeruzalem: brandweer redt 53 mensen uit brandende hoogbouw",
+      "tekst": "In Jeruzalem heeft de brandweer 53 mensen uit een brandend hoog gebouw gehaald, meldt Euronews met beelden van de reddingsactie. Over slachtoffers en de oorzaak van de brand zijn in dit bericht geen gegevens beschikbaar.",
       "bron": "Euronews",
-      "url": "https://www.euronews.com/2026/12/15/von-der-leyen-and-kos-to-visit-serbia-in-wake-of-devastating-factory-explosion",
-      "leeftijd": "3 uur geleden"
+      "url": "https://www.euronews.com/video/2026/12/15/jerusalem-firefighters-rescue-53-people-from-burning-high-rise-building",
+      "leeftijd": "vandaag"
+    },
+    {
+      "kop": "Hillegom: woningbrand na explosie",
+      "tekst": "In Hillegom is in de nacht brand uitgebroken in een woning na een explosie. In de straat gold eerder maandenlang cameratoezicht, dat nog maar kort geleden was opgeheven.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643882-brand-in-huis-hillegom-na-explosie-cameratoezicht-nog-maar-kort-opgeheven",
+      "leeftijd": "bijna 10 uur geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "Eerste Kamer stemt in met Belastingplan 2027",
-      "tekst": "De Eerste Kamer heeft het Belastingplan 2027 aangenomen. De VVD stemde dit keer voor, nadat de partij in de Tweede Kamer tegen had gestemd vanwege een toegevoegd PRO-voorstel dat volgens ANP 1 miljard euro extra ophaalt bij vermogenden. Ook PRO, Volt, 50PLUS, ChristenUnie en senator Visseren-Hamakers steunden het plan; de stemming in de Tweede Kamer leidde vorige maand nog bijna tot de val van het kabinet.",
-      "bron": "ANP via Nieuws.nl",
-      "url": "https://nieuws.nl/algemeen/ook-eerste-kamer-stemt-in-met-belastingplan",
-      "leeftijd": "20 minuten geleden"
+      "kop": "G20 Miami: Trump meldt verlenging van het feestdagenbestand in Oekraïne",
+      "tekst": "President Trump zegt dat Poetin heeft ingestemd met verlenging van het feestdagenbestand in Oekraïne tot en met 24-26 december, waarmee het in totaal negen dagen duurt. Volgens het Russische ministerie van Defensie geldt het voor de frontlinies en voor langeafstandsaanvallen. Poetin verdedigde de invasie in een videoboodschap aan de G20; Europese leiders, onder wie bondskanselier Merz, spraken de Russische delegatie daar in Miami op aan.",
+      "bron": "Axios",
+      "url": "https://www.axios.com/2026/12/14/ukraine-war-ceasefire-putin-zelensky-trump",
+      "leeftijd": "gisteravond, reacties lopen vandaag door"
     },
     {
-      "kop": "Hof legt Richard K. 30 jaar cel op voor dubbele moord Weiteveen",
-      "tekst": "Het gerechtshof in Leeuwarden heeft Richard K. (53) in hoger beroep veroordeeld tot dertig jaar cel voor de moord op het echtpaar Sam (38) en Ineke (44) in het Drentse Weiteveen in januari 2024. Het Openbaar Ministerie had opnieuw levenslang geëist, de straf die de rechtbank in Assen eerder oplegde. Aan de moorden ging een langlopend conflict over het door K. verkochte huis vooraf.",
-      "bron": "ANP via Nieuws.nl",
-      "url": "https://nieuws.nl/algemeen/hof-legt-30-jaar-cel-op-voor-moorden-weiteveen-na-eis-levenslang",
-      "leeftijd": "ruim 1 uur geleden"
+      "kop": "Noorwegen geeft 20 miljoen dollar voor nucleaire veiligheid in Oekraïne",
+      "tekst": "Noorwegen stelt 20 miljoen dollar beschikbaar aan het Internationaal Atoomenergieagentschap (IAEA) om de Oekraïense kerncentrales veilig in bedrijf te houden. Het agentschap waarschuwde eerder dat het risico op een ongeval deze winter toeneemt.",
+      "bron": "Reuters",
+      "url": "https://www.reuters.com/business/energy/norway-give-20-million-nuclear-safety-ukraine-risk-accident-rises-2026-12-15/",
+      "leeftijd": "vandaag"
     },
     {
-      "kop": "Noord-Korea kondigt versterking van kernmacht aan",
-      "tekst": "Noord-Korea zegt zijn nucleaire houding te versterken vanwege wat het militaire dreiging van de VS, Zuid-Korea en Japan noemt; een partijvergadering aan het eind van het jaar moet over verdere stappen beslissen. Pyongyang noemt Japanse locaties met langeafstandswapens voortaan militaire doelen, nadat Japan zulke raketten op Hokkaido plaatste. IAEA-chef Grossi zei dat het Noord-Koreaanse arsenaal de 100 wapens nadert en snel groeit.",
-      "bron": "AFP via Malay Mail",
-      "url": "https://www.malaymail.com/news/world/2026/12/15/north-korea-vows-to-bolster-nuclear-posture-over-us-south-korea-and-japan-threats/247302",
-      "leeftijd": "4 uur geleden"
+      "kop": "Europa beslist in Rome over eigen bemande ruimtevaart",
+      "tekst": "De ministers van de 23 ESA-lidstaten beslissen vandaag in Rome of ESA 260 miljoen euro mag besteden aan het uitwerken van een eigen Europees bemand ruimteschip en ruimtestation. Het doel is vanaf 2036 één bemande Europese vlucht per jaar; de kosten tot dan worden op ongeveer 10 miljard euro geschat. De uitkomst van het overleg was bij het samenstellen van dit overzicht nog niet bekend.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643889-historische-keuze-voor-europa-in-tien-jaar-op-eigen-kracht-de-ruimte-in",
+      "leeftijd": "9 uur geleden"
+    },
+    {
+      "kop": "Colombia: zeker 13 doden bij gewapende aanval op dorp",
+      "tekst": "Bij een gewapende aanval op het dorp Yarumales in Colombia zijn zeker 13 mensen gedood en meer dan zeven gewond geraakt. President Abelardo de la Espriella verbrak daarnaast de diplomatieke banden met Cuba en Nicaragua vanwege vermeende mensenrechtenschendingen.",
+      "bron": "BBC",
+      "url": "https://www.bbc.co.uk/news/articles/cjy5xz7y7y0do",
+      "leeftijd": "vandaag"
+    },
+    {
+      "kop": "Jemen: vier doden bij luchtaanval in Taiz",
+      "tekst": "Bij een luchtaanval in de vroege ochtend in de provincie Taiz zijn volgens het door de Houthi's geleide ministerie van Volksgezondheid drie kinderen en een man gedood en negen mensen gewond geraakt. Saudi-Arabië meldt een Houthi-raket te hebben vernietigd die op Riyad was gericht.",
+      "bron": "AP",
+      "url": "https://apnews.com/article/saudi-arabia-yemen-houthis-strait-hormuz-december-15-2026-eb82c77adf0e1bda46ce251a1779ed60",
+      "leeftijd": "vandaag"
     }
   ],
   "tech": [
     {
-      "kop": "OpenAI publiceert door AI gegenereerd bewijs van het vermoeden van Beal",
-      "tekst": "OpenAI heeft een manuscript van 14 december vrijgegeven waarin een niet nader genoemd intern model een bewijs van het vermoeden van Beal presenteert, een wiskundig probleem uit 1993 waar 1 miljoen dollar prijzengeld op staat. Een bijgeleverde Lean-uitwerking controleert de centrale stelling machinaal. OpenAI noemt het materiaal zelf ruwe onderzoeksdata; het is nog niet door vakgenoten beoordeeld of gepubliceerd.",
-      "bron": "Unite.AI (via AI News Brief)",
-      "url": "https://www.ai-news-brief.info/openai-releases-model-generated-proof-of-beals-conjecture/",
-      "leeftijd": "4,5 uur geleden"
+      "kop": "Australië: hack legt supermarktketen Woolworths lam, gegevens van bijna 11 miljoen klanten buitgemaakt",
+      "tekst": "Een cyberaanval op Woolworths, de grootste supermarktketen van Australië, zorgt voor lege schappen en uitgevallen bezorging; gegevens van bijna 11 miljoen klanten zijn gestolen en op een Russisch hackersforum aangeboden. Er is geen losgeld geëist, en deskundigen houden rekening met sabotage door een buitenlandse staat; de overheden van Australië en Nieuw-Zeeland staan in crisisstand. De werkwijze lijkt op de aanval op Albert Heijn dit najaar, waarvan de dader ook nog onbekend is.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643998-lege-schappen-en-geen-bezorging-hack-bij-de-grootste-supermarkt-van-australie",
+      "leeftijd": "3 uur geleden"
     },
     {
-      "kop": "Renesas koopt Sharp-fabriek voor 85 miljard yen voor AI-voedingschips",
-      "tekst": "De Japanse chipmaker Renesas neemt Sharps Kameyama-fabriek nr. 2 in de prefectuur Mie over voor 85 miljard yen. De voormalige lcd-fabriek wordt omgebouwd tot productielocatie voor vermogenschips, met AI-datacenters als eerste afzetmarkt. De deal is vandaag door beide bedrijven bekendgemaakt.",
-      "bron": "Unite.AI (via AI News Brief)",
-      "url": "https://www.unite.ai/85-billion-sharp-factory-deal-backs-renesas-ai-power-chip-plans/",
-      "leeftijd": "4 uur geleden"
+      "kop": "Nvidia pauzeert leveringen van AI-chips aan Chinese bedrijven",
+      "tekst": "Nvidia heeft volgens bronnen van Reuters de export van vier soorten AI-chips naar China opgeschort, in elk geval voor deze maand, terwijl verkoop volgens de Amerikaanse exportregels is toegestaan. Alibaba, Tencent en ByteDance hadden samen meer dan 3 miljoen chips besteld ter waarde van ruim 35 miljard euro. De reden en de duur zijn onbekend; Nvidia heeft niet gereageerd.",
+      "bron": "NOS / Reuters",
+      "url": "https://nos.nl/artikel/2643894-reuters-nvidia-pauzeert-leveringen-chips-aan-chinese-bedrijven",
+      "leeftijd": "bijna 8 uur geleden"
     },
     {
-      "kop": "G20: Britse premier Burnham wil wereldwijd akkoord over AI-veiligheid",
-      "tekst": "De Britse premier Andy Burnham dringt op de G20-top in Florida aan op mondiale AI-veiligheidsnormen, die hij volgend jaar onder Brits voorzitterschap wil vastleggen in een zogeheten Manchester Compact. Zijn vier uitgangspunten: misbruik door kwaadwillenden voorkomen, menselijke controle, directe melding van incidenten en onafhankelijke evaluatie binnen AI-labs. Burnham sprak hierover met de Chinese president Xi en erkent dat instemming van de VS en China lastig wordt.",
-      "bron": "The Guardian (via Finwire)",
-      "url": "https://finwire.io/news/world-news/burnham-begins-push-at-g20-summit-in-miami-for-global-agreement-on-ai-safety",
-      "leeftijd": "21 uur geleden"
+      "kop": "Google brengt nieuwe Gemini-agent uit voor e-mail en dagelijkse taken",
+      "tekst": "Google heeft een nieuwe Gemini-agent gelanceerd die e-mails en dagelijkse klusjes voor gebruikers kan afhandelen. Tegelijk kreeg de spraakfunctie Gemini Live een grote update.",
+      "bron": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/14/google-releases-new-gemini-agent-major-gemini-live-upgrade/",
+      "leeftijd": "15 uur geleden"
     },
     {
-      "kop": "DeepSeek brengt update V4.1-Flash uit met parallelle tool-aanroepen",
-      "tekst": "Het Chinese DeepSeek heeft een update van zijn model V4.1-Flash uitgebracht die tools parallel kan aanroepen, wat wachttijd bij agent-taken verkort. Volgens DeepSeek zelf stijgt de score op Terminal-Bench 4.1 van 39,2 naar 61,1; die cijfers zijn niet onafhankelijk bevestigd. De modelgewichten zijn vrij beschikbaar onder een MIT-licentie en de API-prijzen blijven gelijk.",
-      "bron": "Hugging Face / The Decoder (via Next F9)",
-      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
-      "leeftijd": "1 dag geleden"
+      "kop": "Anthropic-topman Amodei: andere techbazen onderschatten risico's van AI",
+      "tekst": "Anthropic-topman Dario Amodei stelt dat bij elke stap in de ontwikkeling van AI de kans op een ramp zo dicht mogelijk bij nul moet liggen. Hij verwijt collega's als Jensen Huang (Nvidia) en Mark Zuckerberg (Meta) dat zij de risico's niet zien.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643870-anthropic-topman-amodei-collega-s-als-huang-en-zuckerberg-zien-risico-s-ai-niet",
+      "leeftijd": "17 uur geleden"
+    },
+    {
+      "kop": "OpenAI presenteert Skydive: computer besturen met spraak",
+      "tekst": "OpenAI heeft Skydive aangekondigd, waarmee ChatGPT een Mac in realtime kan bedienen op basis van gesproken opdrachten. Het is een volgende stap in de reeks AI-agenten die zelfstandig taken op de computer van de gebruiker uitvoeren.",
+      "bron": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1055846/openai-skydive-chatgpt-computer-use",
+      "leeftijd": "20 uur geleden"
     }
   ],
-  "conclusie": "Het nieuws van dit uur komt vooral uit Den Haag: de Eerste Kamer heeft het Belastingplan 2027 aangenomen en het hof verlaagde de straf in de zaak-Weiteveen naar 30 jaar. Bij de rampen zijn er geen nieuwe cijfers uit Gansu (China, 62 doden) of Servië (14 doden); wel schakelt Servië nu EU-hulp in. In tech vraagt de bewijsclaim van OpenAI om onafhankelijke toetsing, terwijl AI-veiligheid via de G20 op de internationale agenda staat."
+  "conclusie": "Dit uur zijn er geen nieuwe grote rampen gemeld; de aandacht gaat naar de hulpverlening in Gansu, die door kou en sneeuw wordt vertraagd, terwijl uit Servië (14 doden) geen nieuwe cijfers komen. Geopolitiek draait het om de G20 in Miami en het verlengde feestdagenbestand in Oekraïne, en Europa beslist vandaag over eigen bemande ruimtevaart. In tech vallen de aanhoudende hack bij Woolworths, met parallellen met Albert Heijn, en de leveringsstop van Nvidia aan China het meest op."
 }
