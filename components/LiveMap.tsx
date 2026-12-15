@@ -9,6 +9,7 @@ import Zoekvenster, { type Actie } from './Zoekvenster.tsx';
 import { preload } from 'react-dom';
 import Overzicht from './Overzicht.tsx';
 import Dashboard from './Dashboard.tsx';
+import { CFR_URL, CONFLICTEN, conflictVan, type Conflict } from '../lib/conflicten.ts';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
 type Base = 'gloed' | 'satelliet' | 'kaart';
@@ -16,9 +17,10 @@ const BASES: { id: Base; label: string }[] = [{ id: 'gloed', label: 'Gloed' }, {
 const GLOED_MAX = 7; // verder ingezoomd heeft de gloedkaart geen detail meer: dan satelliet
 const BASE_KEY = 'wg-achtergrond';
 const savedBase = (): Base => { try { const b = localStorage.getItem(BASE_KEY); return BASES.some((x) => x.id === b) ? (b as Base) : 'satelliet'; } catch { return 'satelliet'; } };
-type LayerId = 'rampen' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken' | 'satellieten';
+type LayerId = 'rampen' | 'conflicten' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken' | 'satellieten';
 const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'rampen', label: 'Rampen', color: '#FF3B2F' },
+  { id: 'conflicten', label: 'Conflicten', color: '#FF4D8D' },
   { id: 'vliegtuigen', label: 'Vliegtuigen', color: '#E8B48A' },
   { id: 'schepen', label: 'Schepen', color: '#5FD4E4' },
   { id: 'webcams', label: 'Webcams', color: '#9AE66E' },
@@ -44,6 +46,7 @@ interface Detail {
   balken?: [label: string, waarde: number, max: number, tekst: string][];
   sub?: string; img?: string; speler?: string; stream?: string; uitleg?: string; video?: string; liveIn?: boolean; link?: [string, string];
   ringen?: Ring[];
+  berichten?: [kop: string, url: string, bron: string][]; // nieuws dat bij dit punt hoort (conflicten)
 }
 const nl = (n: number) => n.toLocaleString('nl-NL');
 const plane = (p: Plane): Detail => ({
@@ -105,6 +108,18 @@ const ramp = (i: FeedItem): Detail => ({
   ringen: ringenVoor(i),
 });
 
+/** Kaartje van een conflict: wat het is, en het nieuws erover uit de eigen bronnen van dit moment. */
+const conflict = (c: Conflict, nieuws: FeedItem[]): Detail => {
+  const b = nieuws.filter((i) => conflictVan(`${i.title} ${i.summary}`)?.id === c.id).sort((x, y) => Date.parse(y.time) - Date.parse(x.time));
+  return {
+    title: c.naam, soort: `Conflict · ${c.regio}`, icon: 'conflicten', color: COLOR.conflicten, lat: c.lat, lon: c.lon,
+    vakjes: [['Regio', c.regio], ['Berichten, 24 uur', String(b.length)]],
+    uitleg: b.length ? 'Laatste berichten uit je eigen nieuwsbronnen:' : 'Geen berichten over dit conflict in de laatste 24 uur. De plek op de kaart is een aanduiding van het gebied, geen frontlijn.',
+    berichten: b.slice(0, 5).map((i) => [headline(i), i.url, i.source]),
+    link: [CFR_URL, 'Achtergrond bij de Global Conflict Tracker'],
+  };
+};
+
 type Hit = [number, number, Detail];
 
 // Eenvoudige lijn-iconen (24×24), kleur via currentColor
@@ -115,6 +130,7 @@ const PATHS: Record<string, string> = {
   webcams: 'M3 7h12v10H3zM15 11l6-3v8l-6-3',
   satellieten: 'm8 8 8 8M5 11l6-6 3 3-6 6-3-3Zm8 8 6-6-3-3M4 20a6 6 0 0 0 5-2',
   kabels: 'M3 17c4 0 4-10 9-10s5 10 9 10M3 17h2m14 0h2',
+  conflicten: 'M5 21V4m0 1h11l-2 3.5 2 3.5H5',
   windparken: 'M12 12v10m0-10-6-6m6 6 8-3m-8 3-1 8M12 12a1.5 1.5 0 1 0 0-.01',
   lagen: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
   punt: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Zm0-9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
@@ -134,9 +150,10 @@ export default function LiveMap() {
   const map = useRef<LMap | null>(null);
   const groups = useRef<Partial<Record<LayerId, LayerGroup>>>({});
   const data = useRef<{ planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: FeedItem[]; sats: SatEl[] }>({ planes: [], ships: [], cams: [], rampen: [], sats: [] });
+  const nieuwsRef = useRef<FeedItem[]>([]); // dezelfde berichten, voor het kaartje van een conflict
   const [nieuws, setNieuws] = useState<FeedItem[]>([]); // voor het nieuwsblok in het overzicht
   const [update, setUpdate] = useState<Nieuwsupdate | null>(null); // het uuroverzicht van de geplande taak
-  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: false });
+  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, conflicten: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
@@ -379,6 +396,11 @@ export default function LiveMap() {
       m.on('zoomend', () => tekenCams()); // de bolletjes van de verkeerscamera's horen bij het zoomniveau
       m.on('moveend', () => drawDense(true)); // alleen wat in beeld is wordt getekend, dus na elke verschuiving opnieuw (moveend volgt ook op zoomen)
 
+      // Conflicten: vaste lijst, als gestippelde ring zodat ze niet op een ramp lijken; het nieuws erbij wordt pas bij het aantikken gezocht
+      for (const c of CONFLICTEN) L.circleMarker([c.lat, c.lon], { radius: 10, color: COLOR.conflicten, weight: 2, dashArray: '3 4', fillColor: COLOR.conflicten, fillOpacity: 0.18 })
+        .on('click', (e) => { L.DomEvent.stopPropagation(e); setSel(conflict(c, nieuwsRef.current)); }).addTo(g.conflicten);
+      setCount((n) => ({ ...n, conflicten: CONFLICTEN.length }));
+
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
       // Elke minuut opnieuw: het bestand is klein, en belangrijk nieuws en nieuwe rampen moeten er zonder herladen staan
       let feedStamp = '', feedEtag = '';
@@ -397,7 +419,8 @@ export default function LiveMap() {
         g.rampen.clearLayers();
         const pins = d.items.filter((i) => i.section === 'rampen' && Number.isFinite(i.lat) && Number.isFinite(i.lon));
         data.current.rampen = pins;
-        setNieuws(d.items.filter((i) => i.section !== 'rampen'));
+        nieuwsRef.current = d.items.filter((i) => i.section !== 'rampen');
+        setNieuws(nieuwsRef.current);
         for (const i of pins) {
           if (i.sev === 'k') L.marker([i.lat!, i.lon!], { icon: L.divIcon({ className: 'puls', html: `<i style="--c:${kindColor(i.kind)}"></i>`, iconSize: [44, 44] }), interactive: false, keyboard: false }).addTo(g.rampen);
           dot(i.lat!, i.lon!, kindColor(i.kind), SEV_R[i.sev], ramp(i)).addTo(g.rampen);
@@ -683,6 +706,11 @@ export default function LiveMap() {
                 <video className="camspeler" key={sel.video} src={sel.video} poster={sel.img} controls muted loop playsInline autoPlay aria-label={`Camerabeeld: ${sel.title}`} />
               ) : sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
               {sel.uitleg && <p className="camuitleg">{sel.uitleg}</p>}
+              {sel.berichten && sel.berichten.length > 0 && (
+                <ul className="berichten">
+                  {sel.berichten.map(([kop, url, bron]) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{kop}</a><small>{bron}</small></li>)}
+                </ul>
+              )}
               {sel.stream && <a className="btn camstream" href={sel.stream} target="_blank" rel="noopener noreferrer">Open de livestream ↗</a>}
               {sel.vakjes.length > 0 && (
                 <dl className="vakjes">

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FeedResponse, Item, Section } from '../lib/types.ts';
 import { ago, BASE, clock, headline, kindColor, kindLabel, kindShort, SEV_LABEL } from '../lib/format.ts';
 import WorldMap from './WorldMap.tsx';
+import { CONFLICTEN, conflictVan } from '../lib/conflicten.ts';
 import Detail from './Detail.tsx';
 import LogoLoop from './reactbits/LogoLoop.tsx';
 
@@ -67,19 +68,28 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
   }, [load]);
 
   const items = data?.items ?? [];
+  const [conf, setConf] = useState(''); // id van het gekozen conflict, leeg = alle wereldberichten
   const query = q.trim().toLowerCase();
   const match = useCallback((i: Item) => !query
     || [i.title, i.titleNl, i.place, i.source, i.summary].some((s) => s?.toLowerCase().includes(query)), [query]);
 
+  // Conflicten waar nu nieuws over is, met het aantal berichten; een knop laat alleen die berichten zien
+  const perConflict = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const i of items) if (i.section === 'wereld') { const c = conflictVan(`${i.title} ${i.summary}`); if (c) n.set(c.id, (n.get(c.id) ?? 0) + 1); }
+    return CONFLICTEN.filter((c) => n.has(c.id)).map((c) => ({ ...c, n: n.get(c.id)! })).sort((a, b) => b.n - a.n);
+  }, [items]);
+
   const bySection = useMemo(() => {
     const out: Record<Section, Item[]> = { rampen: [], wereld: [], tech: [] };
-    for (const i of items) if (match(i) && (i.section !== 'rampen' || kind === 'alles' || i.kind === kind)) out[i.section].push(i);
+    for (const i of items) if (match(i) && (i.section !== 'rampen' || kind === 'alles' || i.kind === kind)
+      && (i.section !== 'wereld' || !conf || conflictVan(`${i.title} ${i.summary}`)?.id === conf)) out[i.section].push(i);
     // Kritiek bovenaan, daarna op tijd: waarschuwingen van dagen oud (droogte) hielden anders het nieuws van vandaag onderaan
     out.rampen.sort((a, b) => Number(b.sev === 'k') - Number(a.sev === 'k') || Date.parse(b.time) - Date.parse(a.time));
     out.wereld.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
     out.tech.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
     return out;
-  }, [items, match, kind]);
+  }, [items, match, kind, conf]);
 
   const rampen = items.filter((i) => i.section === 'rampen');
   const kinds = [...new Set(rampen.map((i) => i.kind))].sort();
@@ -104,6 +114,7 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
           <span style={{ minWidth: 0 }}>
             <span className={`k ${sec === 'rampen' ? 'kick-' + i.sev : 'kick-' + sec}`}>
               {sec === 'rampen' ? `${kindLabel(i.kind)}${i.sev !== 'o' ? ', ' + SEV_LABEL[i.sev] : ''}` : i.source}
+              {sec === 'wereld' && conflictVan(`${i.title} ${i.summary}`) && <span className="conflictlabel"> · {conflictVan(`${i.title} ${i.summary}`)!.naam}</span>}
             </span>
             <span className="t">{headline(i)}</span>
             {i.titleNl && i.titleNl !== i.title && <span className="orig" lang="en">{i.title}</span>}
@@ -209,6 +220,17 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
             ))}
           </div>
         </div>
+
+        {perConflict.length > 0 && (
+          <div className="chips conflictknoppen" role="group" aria-label="Wereldnieuws filteren op conflict">
+            <span className="chipkop">Conflicten in het nieuws</span>
+            {perConflict.map((c) => (
+              <button key={c.id} className="chip" aria-pressed={conf === c.id} onClick={() => setConf(conf === c.id ? '' : c.id)} title={conf === c.id ? 'Alle wereldberichten tonen' : 'Alleen berichten over dit conflict'}>
+                <i className="dot" style={{ background: '#FF4D8D' }} aria-hidden="true" />{c.naam} <span className="num">{c.n}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="cols" id="meldingen" tabIndex={-1}>
           {TABS.map((t) => (
