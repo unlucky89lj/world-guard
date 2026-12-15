@@ -24,3 +24,5 @@ public/data/
 
 # dagcache van nagekeken livestreams
 .streams.json
+# cache van opgezochte gebieden bij bosbranden
+.plaatsen.json

@@ -29,6 +29,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run fetch
+      # Bosbranden: het gebied erbij zoeken (Nominatim); de cache voorkomt dat dezelfde plek elke tien minuten opnieuw wordt gevraagd
+      - uses: actions/cache/restore@v4
+        with:
+          path: .plaatsen.json
+          key: plaatsen-${{ github.run_id }}
+          restore-keys: plaatsen-
+      - id: plaatsen
+        run: npm run plaatsen
+        continue-on-error: true   # lukt het opzoeken niet, dan blijft alleen het land staan
+      - if: steps.plaatsen.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .plaatsen.json
+          key: plaatsen-${{ github.run_id }}
       - run: npm run fetch:live
         env:
           OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}

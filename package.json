@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "fetch": "node --experimental-strip-types scripts/fetch-feeds.ts",
+    "plaatsen": "node --experimental-strip-types scripts/plaatsen.ts",
     "fetch:live": "node --experimental-strip-types scripts/fetch-live.ts",
     "fetch:vast": "node --experimental-strip-types scripts/fetch-vast.ts",
     "fetch:sat": "node --experimental-strip-types scripts/fetch-sat.ts",

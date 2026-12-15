@@ -215,3 +215,10 @@ export function dedupe(items: Item[]): Item[] {
     seen.add(k1); if (k2) seen.add(k2); return true;
   });
 }
+
+/** Gebied uit een adres van Nominatim: streek of gemeente plus provincie of staat, zonder het land. Leeg als er niets bruikbaars is. */
+export function gebiedUit(adres: Record<string, string | undefined>): string {
+  const klein = adres.county ?? adres.municipality ?? adres.state_district ?? adres.city ?? adres.town ?? '';
+  const groot = adres.state ?? adres.region ?? adres.province ?? '';
+  return [klein, groot].filter((x, n, a) => x && a.indexOf(x) === n).join(', ');
+}
