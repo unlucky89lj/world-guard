@@ -74,7 +74,8 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
   const bySection = useMemo(() => {
     const out: Record<Section, Item[]> = { rampen: [], wereld: [], tech: [] };
     for (const i of items) if (match(i) && (i.section !== 'rampen' || kind === 'alles' || i.kind === kind)) out[i.section].push(i);
-    out.rampen.sort((a, b) => SEV_ORDER[a.sev] - SEV_ORDER[b.sev] || Date.parse(b.time) - Date.parse(a.time));
+    // Kritiek bovenaan, daarna op tijd: waarschuwingen van dagen oud (droogte) hielden anders het nieuws van vandaag onderaan
+    out.rampen.sort((a, b) => Number(b.sev === 'k') - Number(a.sev === 'k') || Date.parse(b.time) - Date.parse(a.time));
     out.wereld.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
     out.tech.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
     return out;
@@ -106,7 +107,7 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
             </span>
             <span className="t">{headline(i)}</span>
             {i.titleNl && i.titleNl !== i.title && <span className="orig" lang="en">{i.title}</span>}
-            <span className="m">{[sec === 'rampen' ? i.place : null, sec === 'rampen' ? i.source : null, ago(i.time, now)].filter(Boolean).join(', ')}</span>
+            <span className="m">{[sec === 'rampen' && i.place && !i.title.includes(i.place) ? i.place : null /* staat de plaats al in de kop, dan niet nog eens */, sec === 'rampen' ? i.source : null, ago(i.time, now)].filter(Boolean).join(', ')}</span>
           </span>
         </button>
       </li>
@@ -157,6 +158,12 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
       </div>
 
       <main className="wrap" inert={!!selected}>
+        <section className="kpis" aria-label="Kerncijfers">
+          <div className="kpi"><b className={crit ? 'sev-k' : undefined}>{crit}</b><span>{crit === 1 ? 'kritieke melding' : 'kritieke meldingen'}</span></div>
+          <div className="kpi"><b className={warn ? 'sev-w' : undefined}>{warn}</b><span>waarschuwingen</span></div>
+          <div className="kpi"><b>{maxQuake ? `M${maxQuake.toFixed(1)}` : data ? 'geen' : '…'}</b><span>zwaarste beving, 24 uur</span></div>
+          <div className="kpi src"><b>{data ? `${srcOk}/${data.sources.length}` : '…'}</b><span>bronnen bereikbaar</span></div>
+        </section>
         {update && (
           <details className="nieuwsupdate" open>
             <summary><h2>Nieuwsupdate</h2><span>van {new Date(update.tijd).toLocaleString('nl-NL', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}, samengesteld door Claude</span></summary>
@@ -180,12 +187,6 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
             </div>
           </details>
         )}
-        <section className="kpis" aria-label="Kerncijfers">
-          <div className="kpi"><b className={crit ? 'sev-k' : undefined}>{crit}</b><span>{crit === 1 ? 'kritieke melding' : 'kritieke meldingen'}</span></div>
-          <div className="kpi"><b className={warn ? 'sev-w' : undefined}>{warn}</b><span>waarschuwingen</span></div>
-          <div className="kpi"><b>{maxQuake ? `M${maxQuake.toFixed(1)}` : data ? 'geen' : '…'}</b><span>zwaarste beving, 24 uur</span></div>
-          <div className="kpi src"><b>{data ? `${srcOk}/${data.sources.length}` : '…'}</b><span>bronnen bereikbaar</span></div>
-        </section>
 
         <WorldMap items={kind === 'alles' ? rampen : rampen.filter((i) => i.kind === kind)} onSelect={setSelId} activeId={hoverId ?? selId} />
 
