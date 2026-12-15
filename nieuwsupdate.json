@@ -1,122 +1,108 @@
 {
-  "tijd": "2026-12-15T03:01:16Z",
+  "tijd": "2026-12-15T04:00:43Z",
   "rampen": [
     {
-      "kop": "Aardbeving Gansu (China): 62 doden, zoektocht in sneeuw en vrieskou",
-      "tekst": "Een beving met kracht 5,8 trof maandagochtend vroeg Huining in de Noordwest-Chinese provincie Gansu; er zijn 62 doden bevestigd (60 in Gansu, 2 in buurregio Ningxia) en ruim 120 gewonden. Reddingswerkers zoeken volgens staatsomroep CCTV nog naar 41 mensen die vermoedelijk vastzitten, bij sneeuwval en temperaturen rond -3 graden. Het nationale noodniveau is verhoogd en er worden wintertenten, kachels en jassen aangevoerd.",
-      "bron": "The New Daily (AAP/Reuters), Xinhua",
+      "kop": "Aardbeving Gansu (China): 62 doden, nog 41 vermisten gezocht in vrieskou",
+      "tekst": "Na de beving van maandagochtend 05.00 uur lokale tijd bij Huining in de Noordwest-Chinese provincie Gansu staat het dodental op 62 (60 in Gansu, 2 in buurregio Ningxia), met 121 gewonden. Ruim 900 reddingswerkers zoeken volgens staatsmedia bij sneeuwval en circa -3 graden naar 41 mensen die vermoedelijk vastzitten; wintertenten, kachels en jassen worden aangevoerd. De opgegeven kracht verschilt per bron (5,4 tot 5,8); sinds de vorige update zijn geen nieuwe cijfers gemeld.",
+      "bron": "The New Daily (AAP/Reuters)",
       "url": "https://www.thenewdaily.com.au/news/world/2026/12/15/china-earthquake-snow",
-      "leeftijd": "ongeveer 6 uur geleden"
+      "leeftijd": "ongeveer 7 uur geleden"
     },
     {
-      "kop": "Explosie in kolenmijn Asansol (India): tientallen mijnwerkers nog vast",
-      "tekst": "Na een explosie in de Chinakuri-kolenmijn in Asansol (West-Bengalen) zijn twee doden geborgen en vijf mensen gered; volgens mijnbedrijf ECL zaten bij de laatste bevestigde stand nog 48 mijnwerkers ondergronds. Hoge concentraties koolmonoxide vertragen de redding, waarvoor onder meer de NDRF en een gespecialiseerd team uit Nagpur zijn ingezet. Een recentere bevestigde stand heb ik niet kunnen ophalen; de oorzaak (mogelijk een methaanlek) wordt onderzocht.",
-      "bron": "The Daily Jagran, NOS (Reuters)",
-      "url": "https://www.thedailyjagran.com/india/news/asansol-mine-explosion-update-hazardous-gas-concentration-nagpur-special-team-dead-trapped-rescued-10339785",
-      "leeftijd": "ongeveer 24 uur geleden"
+      "kop": "Mijnexplosie West-Bengalen (India): 57 mijnwerkers nog ondergronds, kans op overleven klein",
+      "tekst": "Na de explosie van zondag in de Chinakuri-kolenmijn bij Asansol zijn zeker twee doden bevestigd en zitten volgens een deelstaatfunctionaris nog 57 mensen ondergronds. Giftig gas en een beschadigde hoofdventilator houden reddingsploegen tegen; de veiligheidsraad van Coal India noemt de overlevingskans zeer klein. Twee medewerkers van het particuliere bedrijf dat de mijn exploiteert zijn aangehouden; ophoping van methaan geldt voorlopig als oorzaak.",
+      "bron": "Euronews (met AFP)",
+      "url": "https://www.euronews.com/2026/12/14/rescuers-race-to-reach-more-than-50-workers-feared-trapped-after-india-mine-blast",
+      "leeftijd": "ongeveer 11 uur geleden"
     },
     {
-      "kop": "Servië: dodental explosies munitiefabriek naar 14",
-      "tekst": "Het dodental van de explosies bij een munitiefabriek in Servië is opgelopen tot 14. De Nationale Veiligheidsraad kwam bijeen en de veiligheidsmaatregelen zijn aangescherpt. Dit is geen nieuw incident maar een bijgewerkte stand; sinds zondagavond heb ik geen nieuwere cijfers gevonden.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643717-servie-schroeft-veiligheidsmaatregelen-op-dodental-van-explosies-naar-14",
-      "leeftijd": "ongeveer 31 uur geleden"
+      "kop": "Ecuador: noodtoestand van 90 dagen om overstromingen door El Niño",
+      "tekst": "De regering-Noboa heeft zondag voor 90 dagen de nationale noodtoestand uitgeroepen, waarmee circa 980 miljoen dollar vrijkomt voor de aanpak van zware regen en overstromingen. Sinds augustus zijn 63 doden aan El Niño toegeschreven, onder wie drie dit weekend in het zuidwestelijke kustgebied; 281 huizen, 89 kilometer weg en 17 bruggen zijn verwoest. Het schooljaar eindigt vervroegd op 8 januari.",
+      "bron": "Taipei Times (persbureaus)",
+      "url": "https://www.taipeitimes.com/News/world/archives/2026/12/15/2003869511",
+      "leeftijd": "ongeveer 9 uur geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "G20 in Miami: Poetin via videoverbinding, Oekraïne wijst zijn voorwaarde af",
-      "tekst": "Op de eerste dag van de G20-top in Trumps resort in Doral sprak Poetin de leiders toe via een videoverbinding; minister Lavrov ontbrak op de groepsfoto. Poetin zei bereid te zijn met Oekraïne, de VS en Europa aan een vredesregeling te werken, maar eiste dat de Oekraïense leiding eerst haar legitimiteit bevestigt; Kyiv wees dat af omdat verkiezingen tijdens de noodtoestand niet mogelijk zijn. Trump zei te werken aan een deal om Amerikaanse ruwe olie naar China te verschepen, Xi pleitte voor onbelemmerde handel.",
+      "kop": "G20 in Miami: Poetin spreekt via video, Europese leiders reageren scherp",
+      "tekst": "Op de eerste dag van de G20-top in Doral (Florida) sprak de Russische president Poetin de leiders toe via een videoverbinding; hij ontkende de invasie van Oekraïne en hekelde westerse sancties, wat op scherpe kritiek van Europese leiders stuitte. Poetin zei bereid te zijn met Oekraïne, de VS en Europa aan een vredesregeling te werken, maar pas nadat de Oekraïense leiding haar legitimiteit bevestigt; Kyiv wijst dat af. De top duurt twee dagen.",
+      "bron": "Euronews",
+      "url": "https://www.euronews.com/2026/12/14/putin-hits-out-at-western-sanctions-and-denies-invasion-of-ukraine-at-g20-summit",
+      "leeftijd": "enkele uren geleden (14 december, tijdstip niet vermeld)"
+    },
+    {
+      "kop": "Trump wil Amerikaanse olie naar China verschepen; Xi pleit voor onbelemmerde handel",
+      "tekst": "President Trump zei op de G20 te werken aan een overeenkomst om Amerikaanse ruwe olie naar China te verschepen voor raffinage; volumes en financiële voorwaarden zijn niet genoemd. De Chinese president Xi riep op tot onbelemmerde handel en bekritiseerde protectionisme.",
       "bron": "The Standard (Hongkong)",
       "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
-      "leeftijd": "ongeveer 1,5 uur geleden"
-    },
-    {
-      "kop": "Iran valt Koeweit opnieuw aan; tankers geraakt bij Straat van Hormuz",
-      "tekst": "Koeweit onderschepte maandag opnieuw drones; de Iraanse Revolutionaire Garde claimt een communicatiecentrum voor Amerikaanse drones op vliegbasis Ali Al Salem te hebben vernietigd. Een tanker vloog bij Oman in brand na een inslag van een onbekend projectiel (geen slachtoffers volgens UKMTO), en Iraanse media melden meerdere tankers die op zeemijnen liepen, wat het Amerikaanse CENTCOM betwist. Trump dreigde dat de VS 'in de aanval' kunnen gaan; Koeweit, de GCC en de VAE veroordeelden de aanvallen.",
-      "bron": "Gulf News, NOS",
-      "url": "https://gulfnews.com/world/gulf/middle-east-conflict-trump-threatens-fresh-iran-attacks-as-tanker-hit-off-oman-kuwait-intercepts-drones-1.500782639",
-      "leeftijd": "ongeveer 9 uur geleden"
-    },
-    {
-      "kop": "Londen: Russische FSB 'vrijwel zeker' achter cyberaanval op Britse energiesector",
-      "tekst": "Premier Andy Burnham zei maandag dat de Russische veiligheidsdienst FSB vrijwel zeker achter een cyberaanval op de Britse energiesector in juni zat. De aanval had beperkte impact en bracht de energievoorziening niet in gevaar; het VK legde sancties op aan FSB-eenheid Center 16, die ook in verband wordt gebracht met een aanval op het Poolse energienet. Het Kremlin noemt de beschuldigingen 'absoluut ongegrond'.",
-      "bron": "AP via PBS NewsHour",
-      "url": "https://www.pbs.org/newshour/world/british-leader-says-russia-was-behind-a-cyberattack-on-the-uk-energy-sector-in-june",
-      "leeftijd": "ongeveer 14 uur geleden"
-    },
-    {
-      "kop": "Dordrecht: 17-jarige overleden na steekpartij op mbo-school, twee verdachten vast",
-      "tekst": "Bij een steekpartij op het Da Vinci College in Dordrecht is maandag rond 11.30 uur een 17-jarige om het leven gekomen; reanimatie mocht niet baten. De politie hield twee eveneens 17-jarige verdachten aan, één bij de school en één in Papendrecht. Het motief wordt nog onderzocht en Slachtofferhulp is op de school aanwezig.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643793-dode-door-steekpartij-bij-mbo-school-dordrecht-jeugdige-verdachten-opgepakt",
-      "leeftijd": "ongeveer 12 uur geleden"
-    },
-    {
-      "kop": "ECB kiest ontwerp nieuwe eurobiljetten: 'rivieren en vogels'",
-      "tekst": "De Europese Centrale Bank heeft uit tien voorstellen het thema 'Rivieren en vogels: veerkracht in diversiteit' gekozen voor de volgende serie eurobiljetten. Het ontwerp wordt nog verder uitgewerkt; de eerste nieuwe biljetten worden begin jaren 2030 verwacht. Bestaande biljetten houden hun waarde en blijven naast de nieuwe serie in omloop.",
-      "bron": "ECB",
-      "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261214~b573aaf2f2.en.html",
-      "leeftijd": "ongeveer 12 uur geleden"
+      "leeftijd": "ongeveer 3 uur geleden"
     },
     {
       "kop": "Israël stelt staatscommissie in naar falen rond 7 oktober 2023",
-      "tekst": "De nieuwe Israëlische regering heeft unaniem besloten tot een onafhankelijke staatscommissie die het falen in de aanloop naar de Hamas-aanval van 7 oktober 2023 onderzoekt. De commissie telt vijf leden en moet binnen een jaar een tussenrapport en binnen twee jaar een eindrapport opleveren.",
+      "tekst": "De nieuwe Israëlische regering heeft unaniem besloten tot een staatscommissie van vijf leden die het falen voorafgaand aan de Hamas-aanval van 7 oktober 2023 onderzoekt. De commissie moet binnen twee jaar rapporteren en binnen een jaar een tussenrapport opleveren.",
       "bron": "The Standard (Hongkong)",
       "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
-      "leeftijd": "ongeveer 1,5 uur geleden"
+      "leeftijd": "ongeveer 3 uur geleden"
     },
     {
-      "kop": "Wall Street sluit ruim 1 procent lager; chip- en AI-aandelen onder druk",
-      "tekst": "De Amerikaanse beurzen sloten maandag lager: de S&P 500 verloor 1,17 procent (6.983,69), de Nasdaq 1,19 procent en de Dow Jones 1,01 procent, onder aanhoudende druk op chip- en AI-aandelen. Boeing daalde vroeg in de handel ruim 5 procent naar het laagste niveau in 20 maanden, nadat GE Aerospace meldde dat een voorgestelde reparatie van de 777X-motor niet door de tests kwam.",
+      "kop": "Wall Street sluit ruim 1 procent lager; Boeing op laagste koers in 20 maanden",
+      "tekst": "De S&P 500 sloot maandag 1,17 procent lager op 6.983,69, de Nasdaq verloor 1,19 procent en de Dow Jones 1,01 procent; chip- en AI-aandelen bleven onder druk staan. Boeing zakte tijdens de handel meer dan 5 procent nadat bleek dat GE Aerospace een andere oplossing zoekt voor een motorprobleem van de 777X, waardoor ingebruikname in 2027 onzeker is.",
       "bron": "The Standard (Hongkong)",
       "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
-      "leeftijd": "ongeveer 6 uur geleden"
+      "leeftijd": "ongeveer 3 uur geleden"
+    },
+    {
+      "kop": "Transnistrië kiest nieuwe leider; Moldavië erkent verkiezing niet",
+      "tekst": "In de pro-Russische afvallige regio Transnistrië is vicepremier Vitalie Neagu met 72,8 procent van de stemmen tot leider gekozen. Hij wordt de eerste leider van de zelfverklaarde republiek met de Moldavische nationaliteit; de zittende leider Krasnoselski mocht na twee termijnen niet meer meedoen. De regering in Chisinau erkent de verkiezing niet.",
+      "bron": "Taipei Times (persbureaus)",
+      "url": "https://www.taipeitimes.com/News/world/archives/2026/12/15/2003869511",
+      "leeftijd": "ongeveer 9 uur geleden"
     }
   ],
   "tech": [
     {
-      "kop": "OpenAI lanceert Skydive: ChatGPT bedient de computer op gesproken commando",
-      "tekst": "OpenAI heeft Skydive uitgebracht, een functie waarmee ChatGPT de computer van de gebruiker bedient terwijl die hardop zegt wat er moet gebeuren; volgens het bedrijf gaat dat sneller dan een mens het zelf kan. De functie start op macOS en is volgens The Information eerst beschikbaar voor betalende Pro- en Premium-gebruikers. Daarnaast voegt OpenAI de aparte 'Work'-agentmodus van ChatGPT samen met de gewone chat.",
-      "bron": "CNBC, The Information",
-      "url": "https://www.cnbc.com/2026/12/14/openai-rolls-out-skydive-lets-users-control-computer-by-talking-to-it.html",
-      "leeftijd": "ongeveer 7 uur geleden"
+      "kop": "OpenAI lanceert Skydive: computer besturen met de stem, voorlopig niet in de EER",
+      "tekst": "OpenAI heeft Skydive uitgebracht, waarmee ChatGPT een Mac bedient op gesproken aanwijzingen terwijl het via een live videobeeld meekijkt met het scherm. Het bedrijf claimt dat dit vele malen sneller werkt dan de eerdere computerbediening; de genoemde factor verschilt per medium (17 tot 26 keer). De uitrol begint bij betalende Pro-gebruikers buiten de Europese Economische Ruimte, dus nog niet in Nederland.",
+      "bron": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/14/openais-skydive-offers-high-speed-voice-controlled-computer-use/",
+      "leeftijd": "ongeveer 9 uur geleden"
     },
     {
-      "kop": "Britse toezichthouder: Meta moet concurrerende AI-agents op WhatsApp toelaten",
-      "tekst": "De Britse mededingingsautoriteit CMA heeft Meta bij voorlopige maatregel opgedragen concurrerende AI-agents op WhatsApp toe te laten onder dezelfde voorwaarden als vóór de start van het onderzoek op 9 december. De CMA wil voorkomen dat Meta de concurrentie voor zijn eigen Muse-agent smoort; een einddatum voor het onderzoek is er niet. Meta verwerpt de zaak; de Europese Commissie legde in juni een vergelijkbare maatregel op.",
-      "bron": "The Next Web",
-      "url": "https://thenextweb.com/news/cma-orders-meta-whatsapp-rival-ai-agents-interim-measures",
-      "leeftijd": "ongeveer 7 uur geleden"
-    },
-    {
-      "kop": "Apple stelt omstreden AI-luisterfuncties voor Apple Watch uit; iOS 27.3 beschikbaar",
-      "tekst": "Apple heeft iOS 27.3 uitgebracht, met onder meer een vernieuwde Gezondheid-app en uitgebreidere AI-functies voor Siri. De functies Siri Recap en Live Rewind, die meeluisteren via de Apple Watch, zitten niet in de update; volgens Bloomberg zijn ze voor onbepaalde tijd uitgesteld.",
-      "bron": "TechCrunch, Bloomberg",
-      "url": "https://techcrunch.com/2026/12/14/apple-says-siri-recap-and-live-rewind-wont-ship-with-its-latest-software-update/",
-      "leeftijd": "ongeveer 7,5 uur geleden"
-    },
-    {
-      "kop": "Google vernieuwt Gemini-agent",
-      "tekst": "Google heeft zijn Gemini-agent ingrijpend vernieuwd; samen met het spraakmodel Gemini 4 Live moet die volgens The Decoder als autonome assistent zelfstandig taken uitvoeren. Details over beschikbaarheid, ook in Europa, heb ik niet kunnen verifiëren.",
-      "bron": "CNBC, The Decoder",
+      "kop": "Google vernieuwt Gemini-agent: zelfstandig aankopen doen en agenda beheren",
+      "tekst": "Google heeft zijn Gemini-agent herzien; de assistent kan nu zelfstandiger handelen, waaronder aankopen doen en afspraken beheren. De vernieuwing bouwt voort op het eerder deze maand uitgebrachte Gemini 4 Live.",
+      "bron": "CNBC",
       "url": "https://www.cnbc.com/2026/12/14/google-gemini-ai-agent-redesign.html",
-      "leeftijd": "ongeveer 7,5 uur geleden"
+      "leeftijd": "ongeveer 8 uur geleden"
     },
     {
-      "kop": "AI-regels: G20-leiders vinden vroege consensus; tweepartijenvoorstel in Amerikaanse Senaat",
-      "tekst": "Op de G20-top in Miami is er volgens LiveMint vroege overeenstemming over de noodzaak van waarborgen rond AI, al wordt gekoerst op lichte regelgeving. In de Amerikaanse Senaat is volgens The Information een wetsvoorstel van beide partijen ingediend om geavanceerde AI te reguleren. Van beide berichten zijn de details nog beperkt.",
-      "bron": "LiveMint, The Information",
+      "kop": "Britse toezichthouder: Meta moet concurrerende AI-agents toelaten op WhatsApp",
+      "tekst": "De Britse mededingingsautoriteit heeft Meta met een voorlopige maatregel opgedragen AI-agents van concurrenten toegang te geven tot WhatsApp. Het besluit volgt op een lopend onderzoek naar de beperkingen die Meta rivalen oplegt; de Europese Commissie legde in juni een vergelijkbaar bevel op.",
+      "bron": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-14/meta-ordered-to-allow-ai-rivals-access-to-whatsapp-by-uk",
+      "leeftijd": "ongeveer 9 uur geleden"
+    },
+    {
+      "kop": "VS: senatoren van beide partijen dienen wetsvoorstel in voor toezicht op geavanceerde AI",
+      "tekst": "Een groep Amerikaanse senatoren van beide partijen heeft een wetsvoorstel ingediend om geavanceerde AI te reguleren. Ontwikkelaars zouden informatie over cyberbeveiliging en modelevaluaties moeten aanleveren bij het ministerie van Handel.",
+      "bron": "The Information",
+      "url": "https://www.theinformation.com/briefings/senators-introduce-bipartisan-bill-regulate-advanced-ai",
+      "leeftijd": "ongeveer 9 uur geleden"
+    },
+    {
+      "kop": "Apple stelt AI-luisterfuncties voor Apple Watch voor onbepaalde tijd uit",
+      "tekst": "Apple brengt de functies Siri Recap en Live Rewind, waarbij de Apple Watch omgevingsgeluid meeluistert, niet uit met de nieuwste software-update en stelt ze voor onbepaalde tijd uit vanwege zorgen over privacy. iOS 27.3 is wel verschenen, met onder meer een vernieuwde Gezondheid-app.",
+      "bron": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-14/apple-delays-controversial-watch-ai-listening-features-indefinitely",
+      "leeftijd": "ongeveer 9 uur geleden"
+    },
+    {
+      "kop": "G20-leiders vinden eerste overeenstemming over waarborgen voor AI",
+      "tekst": "Op de G20-top in Miami tekent zich volgens LiveMint een vroege consensus af over de noodzaak van waarborgen voor kunstmatige intelligentie. Concrete afspraken of teksten zijn nog niet gepubliceerd.",
+      "bron": "LiveMint",
       "url": "https://www.livemint.com/technology/the-need-for-ai-guardrails-brings-some-early-consensus-among-world-leaders-at-the-g20-summit-11797276382494.html",
-      "leeftijd": "ongeveer 7 uur geleden"
-    },
-    {
-      "kop": "Cloudflare sluit AI-infrastructuurdeal van ruim 8,6 miljard dollar",
-      "tekst": "Cloudflare heeft een zevenjarig contract van meer dan 8,6 miljard dollar gesloten met een niet bij naam genoemd Amerikaans AI-bedrijf en verhoogt zijn omzetverwachting. Het bericht komt via een nieuwsaggregator; de oorspronkelijke bron heb ik niet kunnen nalezen.",
-      "bron": "PulseAugur",
-      "url": "https://pulseaugur.com/cluster/405958-cloudflare-inks-8-6b-ai-infrastructure-deal-boosts-revenue-outlook",
-      "leeftijd": "ongeveer 3 uur geleden"
+      "leeftijd": "ongeveer 8 uur geleden"
     }
   ],
-  "conclusie": "De nacht wordt bepaald door de reddingsoperaties na de aardbeving in Gansu en het mijnongeluk in India, en door de G20-top in Miami, waar Oekraïne en de escalatie tussen Iran en de Golfstaten de agenda domineren. In Europa vallen de Britse beschuldiging aan het adres van Rusland en de dodelijke steekpartij in Dordrecht op. In tech ligt de nadruk op AI-agents die zelfstandig de computer bedienen (OpenAI, Google), terwijl toezichthouders Meta en de AI-sector nauwer gaan volgen."
+  "conclusie": "De situatie in Gansu en bij de mijn in West-Bengalen is sinds de vorige update niet wezenlijk veranderd: de zoektochten gaan door onder zware omstandigheden en de kans op overlevenden neemt af. Geopolitiek draait alles om de G20-top in Miami, waar Oekraïne en handel de boventoon voeren en dinsdag de tweede dag volgt. In tech valt op dat OpenAI en Google op dezelfde dag zelfstandig handelende assistenten uitbrachten, terwijl toezichthouders in het VK en de VS de teugels aanhalen; vers Nederlands nieuws is in deze nachtelijke ronde niet gevonden."
 }
