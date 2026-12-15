@@ -85,6 +85,19 @@ jobs:
         with:
           path: public/data/sat.json
           key: sat-${{ steps.dag.outputs.d }}
+      # Welke livestreams in het kaartje kunnen spelen: één keer per dag nakijken, daarna uit de cache
+      - uses: actions/cache/restore@v4
+        with:
+          path: .streams.json
+          key: streams-${{ steps.dag.outputs.d }}-${{ github.run_id }}
+          restore-keys: streams-
+      - id: streams
+        run: npm run streams
+      - if: steps.streams.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .streams.json
+          key: streams-${{ steps.dag.outputs.d }}-${{ github.run_id }}
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}

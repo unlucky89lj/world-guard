@@ -6,8 +6,9 @@ export interface Ship { id: number; name: string; lat: number; lon: number; sog:
 /** AIS-scheepstype 36 (zeilvaartuig) en 37 (pleziervaartuig): jachten en andere privéboten. */
 const isJacht = (type: unknown) => type === 36 || type === 37;
 /** speler: Windy-speler met de beelden van vandaag (voor een iframe); live: livestream, alleen als de webcam die heeft.
+ * liveIn: de livestream kan in het kaartje spelen (zie streamInKader).
  * verkeer: verkeerscamera van Rijkswaterstaat; die heeft geen speler, alleen een link naar de eigen pagina. */
-export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string; speler?: string; live?: string; verkeer?: true }
+export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string; speler?: string; live?: string; liveIn?: true; verkeer?: true }
 /** Alleen adressen van Windy zelf mogen in een iframe; een livestream van een derde wordt een gewone link. */
 export const vanWindy = (url: string) => /^https:\/\/([a-z0-9-]+\.)*windy\.com\//.test(url);
 export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null; hdg: number | null }
@@ -518,4 +519,13 @@ export function parseLondenseCameras(json: any): Cam[] {
     // Het filmpje van negen seconden heeft hetzelfde adres met .mp4; de pagina leidt dat zelf af
     return [{ id: `tfl-${id}`, title, place: ['Londen', txt(eig.view, 20)].filter(Boolean).join(' · kijkt naar '), lat: c.lat, lon: c.lon, img: eig.imageUrl, url: '', verkeer: true }];
   });
+}
+
+/**
+ * Kan de livestream van een Windy-webcam in het kaartje spelen? De streampagina van Windy is een dun jasje om de speler van de eigenaar.
+ * Alleen een speler op een https-adres werkt binnen onze https-pagina; http blokkeert de browser, en soms meldt Windy dat de stream weg is.
+ */
+export function streamInKader(html: string): boolean {
+  const src = /<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(String(html ?? ''))?.[1] ?? '';
+  return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/|$)/i.test(src.trim());
 }

@@ -10,6 +10,7 @@
     "fetch:sat": "node --experimental-strip-types scripts/fetch-sat.ts",
     "geschiedenis": "node --experimental-strip-types scripts/geschiedenis.ts",
     "nieuwsupdate": "node --experimental-strip-types scripts/nieuwsupdate.ts",
+    "streams": "node --experimental-strip-types scripts/streams.ts",
     "dev": "next dev",
     "build": "next build",
     "test": "node --test --experimental-strip-types tests/*.test.ts"
