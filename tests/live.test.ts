@@ -286,3 +286,15 @@ test('nieuwsupdate: streng inlezen, onveilige adressen en lege items eruit, zond
   assert.equal(parseNieuwsupdate({ tijd: '2026-12-14T14:48:00Z' }), null);
   assert.equal(parseNieuwsupdate(null), null);
 });
+
+test('verkeerscamera\'s: alleen streams van INMOVES met een geldige plek komen erdoor', async () => {
+  const { parseVerkeerscameras, vanInmoves } = await import('../lib/live.ts');
+  const c = (over: object = {}) => ({ id: 4, latitude: '52.185241', longitude: '5.41449', road: 'A1', near: 'Amersfoort', location_description: 'Langs de A1, net ten westen van knooppunt Hoevelaken.',
+    attribution: '<p>INMOVES</p>', stream_url: 'https://stream.inmoves.nl/62/embed', static_url: 'https://stream.inmoves.nl/62', ...over });
+  const uit = parseVerkeerscameras([c(), c({ id: 5, stream_url: 'https://evil.example.org/stream.inmoves.nl/1' }), c({ id: 6, latitude: null }), c({ id: 7, latitude: 'abc' }),
+    c({ id: 8, static_url: 'javascript:alert(1)' }), c({ id: 9, road: '', near: '' }), c({ id: 10, near: '<b>Vianen</b>', road: 'A2' })]);
+  assert.deepEqual(uit.map((x) => x.id), ['rws-4', 'rws-10']);
+  assert.deepEqual(uit[0], { id: 'rws-4', title: 'A1 Amersfoort', place: 'Langs de A1, net ten westen van knooppunt Hoevelaken.', lat: 52.185241, lon: 5.41449, img: '', url: 'https://stream.inmoves.nl/62', speler: 'https://stream.inmoves.nl/62/embed', verkeer: true });
+  assert.deepEqual(parseVerkeerscameras({ results: [c()] }), []);
+  assert.deepEqual(['https://stream.inmoves.nl/1/embed', 'http://stream.inmoves.nl/1', 'https://stream.inmoves.nl.evil.org/1'].map(vanInmoves), [true, false, false]);
+});
