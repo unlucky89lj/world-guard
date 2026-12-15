@@ -329,9 +329,13 @@ test('livestream in het kaartje: alleen een speler op https, niet http of een me
   const { spelerDood, streamAdres } = await import('../lib/live.ts');
   assert.equal(streamAdres(pagina('https://ipcamlive.com/player/player.php?alias&#x3D;abc&amp;autoplay&#x3D;1')), 'https://ipcamlive.com/player/player.php?alias=abc&autoplay=1');
   assert.deepEqual([
-    spelerDood('https://www.youtube.com/embed/abc', 200, ''), spelerDood('https://www.comunitatvalenciana.com/cam', 200, ''),
-    spelerDood('https://x.nl/cam', 404, ''), spelerDood('https://ipcamlive.com/p', 200, 'This camera cannot be embedded. Switch'),
-    spelerDood('https://rtsp.me/embed/x', 200, '<b>Camera deleted</b>'), spelerDood('geen adres', 200, ''),
-    spelerDood('https://ipcamlive.com/p', 200, '<video>'), spelerDood('https://webtv.feratel.com/x', 403, ''), spelerDood('https://nietyoutube.com/x', 0, ''),
-  ], [true, true, true, true, true, true, false, false, false]);
+    spelerDood('https://www.youtube.com/embed/abc', 200, 'x'), spelerDood('https://streaming.x.com/webcam/a/manifest.m3u8', 200, '#EXTM3U'),
+    spelerDood('https://x.nl/cam', 404, 'weg'), spelerDood('https://ipcamlive.com/p', 200, 'This camera cannot be embedded. Switch'),
+    spelerDood('https://ipcamlive.com/p', 200, ''), spelerDood('geen adres', 200, 'x'), spelerDood('https://player.x.tv/p', 403, 'x', 'SAMEORIGIN'),
+    spelerDood('https://ipcamlive.com/p', 200, 'x', '', '{"details":{"enabled":"1","streamavailable":0,"servicetype":"B"}}'),
+  ], [true, true, true, true, true, true, true, true]);
+  assert.deepEqual([
+    spelerDood('https://ipcamlive.com/p', 200, '<video>', '', '{"details":{"streamavailable":"1","streamcount":"1"}}'), spelerDood('https://webtv.feratel.com/x', 403, ''),
+    spelerDood('https://nietyoutube.com/x', 0, ''), spelerDood('https://rtsp.me/embed/x/', 200, 'var t = "Camera deleted"'), spelerDood('https://x.nl/a', 200, 'x', '', ''),
+  ], [false, false, false, false, false]);
 });

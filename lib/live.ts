@@ -534,13 +534,17 @@ export function streamAdres(html: string): string {
 export const streamInKader = (html: string): boolean => streamAdres(html) !== '';
 
 /**
- * Geeft de speler van de eigenaar zeker géén beeld? Nagekeken in de browser (december 2026): bij deze twee aanbieders bleef elke camera leeg,
- * en een verwijderde of afgeschermde camera meldt dat in de pagina zelf. Bij twijfel (storing, geweigerd verzoek) blijft de stream meetellen.
- * shortcut: vaste lijst van aanbieders en meldingen; uitbreiden als er in de steekproef nieuwe dode spelers opduiken.
+ * Geeft de speler van de eigenaar zeker géén beeld? Elke regel komt uit een telling in de browser (december 2026, 91 streams, 18 zonder beeld):
+ * een videolijst (.m3u8) of YouTube-stream bleef in een kader altijd leeg, sommige spelers verbieden een kader (X-Frame-Options) of bestaan niet meer (404),
+ * en ipcamlive geeft een lege pagina, de melding "cannot be embedded" of streamavailable 0 in zijn statusantwoord (staat).
+ * Bij twijfel (storing, geweigerd verzoek) blijft de stream meetellen.
+ * shortcut: vaste regels per aanbieder, en een camera die tijdens de dagelijkse keuring even uit de lucht is telt die dag niet mee; uitbreiden als een nieuwe telling andere dode spelers laat zien.
  */
-const DODE_AANBIEDERS = /(^|\.)(youtube\.com|youtube-nocookie\.com|comunitatvalenciana\.com)$/i;
-export function spelerDood(adres: string, status: number, html: string): boolean {
-  let host = '';
-  try { host = new URL(adres).hostname; } catch { return true; }
-  return DODE_AANBIEDERS.test(host) || status === 404 || status === 410 || /cannot be embedded|camera deleted/i.test(String(html ?? ''));
+export function spelerDood(adres: string, status: number, html: string, xfo = '', staat = ''): boolean {
+  let u: URL;
+  try { u = new URL(adres); } catch { return true; }
+  return /(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(u.hostname) || /\.m3u8$/i.test(u.pathname)
+    || status === 404 || status === 410 || (status === 200 && !String(html ?? '').trim())
+    || /^(deny|sameorigin)$/i.test(xfo.trim()) || /cannot be embedded/i.test(String(html ?? ''))
+    || /"streamavailable"\s*:\s*"?0"?\s*[,}]/.test(staat);
 }

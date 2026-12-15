@@ -6,7 +6,7 @@ import { streamAdres, spelerDood, type LiveData } from '../lib/live.ts';
 const LIVE = 'public/data/live.json', CACHE = '.streams.json';
 const vandaag = new Date().toISOString().slice(0, 10);
 const data = JSON.parse(readFileSync(LIVE, 'utf8')) as LiveData;
-const V = 2; // ophogen als de keuring verandert: dan telt de cache van vandaag niet meer
+const V = 3; // ophogen als de keuring verandert: dan telt de cache van vandaag niet meer
 let cache: { v?: number; dag: string; ok: Record<string, boolean> } = { dag: '', ok: {} };
 try { if (existsSync(CACHE)) cache = JSON.parse(readFileSync(CACHE, 'utf8')); } catch { /* kapotte cache: opnieuw opbouwen */ }
 
@@ -25,7 +25,9 @@ for (const c of teDoen) {
     if (!adres) continue;
     try { // de speler van de eigenaar zelf: meldt die dat de camera weg of afgeschermd is?
       const sp = await fetch(adres, { headers: { ...kop, Referer: pagina }, signal: AbortSignal.timeout(10_000) });
-      if (spelerDood(adres, sp.status, await sp.text())) { cache.ok[c.id] = false; dood++; }
+      const u = new URL(adres), alias = /(^|\.)ipcamlive\.com$/i.test(u.hostname) ? u.searchParams.get('alias') : null;
+      const staat = alias ? await fetch(`https://ipcamlive.com/player/getcamerastreamstate.php?alias=${encodeURIComponent(alias)}`, { headers: kop, signal: AbortSignal.timeout(10_000) }).then((r) => r.text()).catch(() => '') : '';
+      if (spelerDood(adres, sp.status, await sp.text(), sp.headers.get('x-frame-options') ?? '', staat)) { cache.ok[c.id] = false; dood++; }
     } catch { if (spelerDood(adres, 0, '')) { cache.ok[c.id] = false; dood++; } } // onbereikbaar vanaf GitHub zegt niets over de browser
   } catch { /* idem */ }
 }
