@@ -42,7 +42,7 @@ interface Detail {
   title: string; soort: string; icon: string; color: string; lat: number; lon: number;
   vakjes: [label: string, waarde: string, alarm?: boolean][];
   balken?: [label: string, waarde: number, max: number, tekst: string][];
-  sub?: string; img?: string; speler?: string; stream?: string; uitleg?: string; video?: string; link?: [string, string];
+  sub?: string; img?: string; speler?: string; stream?: string; uitleg?: string; video?: string; liveIn?: boolean; link?: [string, string];
   ringen?: Ring[];
 }
 const nl = (n: number) => n.toLocaleString('nl-NL');
@@ -76,7 +76,7 @@ const cam = (c: Cam): Detail => c.id.startsWith('fi-') ? {
   vakjes: [], img: c.img || undefined, link: [c.url, 'Bekijk op Windy'],
   // In het kaartje altijd de speler met de beelden van vandaag: die speelt daar af. De livestream is van de eigenaar van de webcam,
   // laat zich niet insluiten en opent bij Windy op een eigen pagina; daarom een aparte knop.
-  speler: c.speler, stream: c.live ? `https://webcams.windy.com/webcams/stream/${encodeURIComponent(c.id)}` : undefined,
+  speler: c.speler, stream: c.live ? `https://webcams.windy.com/webcams/stream/${encodeURIComponent(c.id)}` : undefined, liveIn: c.liveIn,
 });
 const kabel = (k: Kabel, lat: number, lon: number): Detail => ({
   title: k.naam, soort: `Zeekabel · ${k.soort}`, icon: 'kabels', color: COLOR.kabels, lat, lon, sub: k.beheerder || undefined,
@@ -359,10 +359,10 @@ export default function LiveMap() {
         g.webcams.clearLayers();
         // Twee knoppen op deze laag: 'verkeer' en 'live'. Staat er een aan, dan blijft alleen over wat bij een aangezette knop hoort
         const { webcams: verkeer, live } = alleenRef.current, alles = !verkeer && !live;
-        for (const c of data.current.cams) if (alles && !c.verkeer && !c.live) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
+        for (const c of data.current.cams) if (alles && !c.verkeer && !c.liveIn) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
         for (const c of data.current.cams) if (c.verkeer && (alles || verkeer)) dot(c.lat, c.lon, PRIVE.webcams, 6, cam(c)).addTo(g.webcams);
         // Livebeeld: groene stip met witte rand, bovenop, zodat je ze tussen de fotocamera's terugvindt
-        for (const c of data.current.cams) if (c.live && (alles || live)) L.circleMarker([c.lat, c.lon], { radius: 5, color: PRIVE.live, weight: 2, fillColor: COLOR.webcams, fillOpacity: 1 }).on('click', pick(cam(c))).addTo(g.webcams);
+        for (const c of data.current.cams) if (c.liveIn && (alles || live)) L.circleMarker([c.lat, c.lon], { radius: 5, color: PRIVE.live, weight: 2, fillColor: COLOR.webcams, fillOpacity: 1 }).on('click', pick(cam(c))).addTo(g.webcams);
       };
       hertekenRef.current = () => { drawDense(true); tekenCams(); };
       m.on('moveend', () => drawDense(true)); // alleen wat in beeld is wordt getekend, dus na elke verschuiving opnieuw (moveend volgt ook op zoomen)
@@ -514,7 +514,7 @@ export default function LiveMap() {
           drawDense(true);
           tekenCams();
           setCount((n) => ({ ...n, vliegtuigen: d.planes?.length ?? 0, schepen: d.ships.length, webcams: d.cams.length }));
-          setPrive({ vliegtuigen: (d.planes ?? []).filter((x) => isPrive(x.call)).length, schepen: d.ships.filter((x) => x.jacht).length, webcams: d.cams.filter((x) => x.verkeer).length, live: d.cams.filter((x) => x.live).length });
+          setPrive({ vliegtuigen: (d.planes ?? []).filter((x) => isPrive(x.call)).length, schepen: d.ships.filter((x) => x.jacht).length, webcams: d.cams.filter((x) => x.verkeer).length, live: d.cams.filter((x) => x.liveIn).length });
           setStamp(d.generatedAt);
           setRoutes(d.routes && typeof d.routes === 'object' ? d.routes : {});
           fetch(`${BASE}/data/geschiedenis.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!dead) setHist(parseGeschiedenis(j)); }).catch(() => {}); // grafieken over tijd zijn een extra
@@ -569,7 +569,7 @@ export default function LiveMap() {
     if (t.soort === 'schepen') toonOndanksFilter('schepen', !!d.ships[t.index].jacht);
     if (t.soort === 'webcams') { // gezochte camera valt buiten de aangezette knoppen: dan gaan die uit
       const c = d.cams[t.index], a = alleenRef.current;
-      if ((a.webcams || a.live) && !((a.webcams && c.verkeer) || (a.live && c.live))) { toonOndanksFilter('webcams', false); toonOndanksFilter('live', false); }
+      if ((a.webcams || a.live) && !((a.webcams && c.verkeer) || (a.live && c.liveIn))) { toonOndanksFilter('webcams', false); toonOndanksFilter('live', false); }
     }
     const det = t.soort === 'satellieten' ? sat(d.sats[t.index], satPos(d.sats[t.index], Date.now())) : t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
     map.current?.setView([t.lat, t.lon], Math.max(map.current.getZoom(), 8));
@@ -647,13 +647,13 @@ export default function LiveMap() {
                   {sel.ringen.some((r) => r.soort === 'tsunami') && ' Blauwe ringen: geschatte aankomst van een golf op open oceaan. Volg altijd de lokale instanties.'}
                 </p>
               )}
-              {sel.speler && sel.stream && (
+              {sel.speler && sel.liveIn && (
                 <div className="camkeuze" role="group" aria-label="Welk beeld">
                   <button className="btn" aria-pressed={!camDag} onClick={() => setCamDag(false)}>Live</button>
                   <button className="btn" aria-pressed={camDag} onClick={() => setCamDag(true)}>Vandaag</button>
                 </div>
               )}
-              {sel.speler && sel.stream && !camDag ? (
+              {sel.speler && sel.stream && sel.liveIn && !camDag ? (
                 <>
                   {/* De livestream is van de eigenaar van de webcam; Windy toont hem op een eigen pagina en die past in dit kader */}
                   <iframe className="camspeler camlive" key={sel.stream} src={sel.stream} title={`Livestream: ${sel.title}`} allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups" referrerPolicy="strict-origin-when-cross-origin" />
@@ -662,7 +662,7 @@ export default function LiveMap() {
               ) : sel.speler ? (
                 <>
                   <iframe className="camspeler" key={sel.speler} src={sel.speler} title={`Webcambeelden van vandaag: ${sel.title}`} allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups" referrerPolicy="strict-origin-when-cross-origin" />
-                  <p className="camuitleg">{sel.stream ? 'Beelden van vandaag; druk op afspelen. Deze webcam heeft ook een livestream.' : 'Beelden van vandaag; druk op afspelen. Deze webcam maakt foto\'s, geen video.'}</p>
+                  <p className="camuitleg">{sel.stream ? 'Beelden van vandaag; druk op afspelen. De livestream van deze webcam opent met de knop hieronder.' : 'Beelden van vandaag; druk op afspelen. Deze webcam maakt foto\'s, geen video.'}</p>
                 </>
               ) : sel.video ? (
                 // Het filmpje is kort en zonder geluid; lukt het niet, dan blijft de foto staan

@@ -6,8 +6,9 @@ export interface Ship { id: number; name: string; lat: number; lon: number; sog:
 /** AIS-scheepstype 36 (zeilvaartuig) en 37 (pleziervaartuig): jachten en andere privéboten. */
 const isJacht = (type: unknown) => type === 36 || type === 37;
 /** speler: Windy-speler met de beelden van vandaag (voor een iframe); live: livestream, alleen als de webcam die heeft.
+ * liveIn: de livestream kan in het kaartje spelen (zie streamInKader).
  * verkeer: verkeerscamera van Rijkswaterstaat; die heeft geen speler, alleen een link naar de eigen pagina. */
-export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string; speler?: string; live?: string; verkeer?: true }
+export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string; speler?: string; live?: string; liveIn?: true; verkeer?: true }
 /** Alleen adressen van Windy zelf mogen in een iframe; een livestream van een derde wordt een gewone link. */
 export const vanWindy = (url: string) => /^https:\/\/([a-z0-9-]+\.)*windy\.com\//.test(url);
 export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null; hdg: number | null }
@@ -518,4 +519,32 @@ export function parseLondenseCameras(json: any): Cam[] {
     // Het filmpje van negen seconden heeft hetzelfde adres met .mp4; de pagina leidt dat zelf af
     return [{ id: `tfl-${id}`, title, place: ['Londen', txt(eig.view, 20)].filter(Boolean).join(' · kijkt naar '), lat: c.lat, lon: c.lon, img: eig.imageUrl, url: '', verkeer: true }];
   });
+}
+
+/**
+ * Kan de livestream van een Windy-webcam in het kaartje spelen? De streampagina van Windy is een dun jasje om de speler van de eigenaar.
+ * Alleen een speler op een https-adres werkt binnen onze https-pagina; http blokkeert de browser, en soms meldt Windy dat de stream weg is.
+ */
+export function streamAdres(html: string): string {
+  const ruw = (/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(String(html ?? ''))?.[1] ?? '').trim();
+  // Windy schrijft het adres met HTML-tekens (&#x3D; voor =, &amp; voor &); zonder vertalen vraag je een ander adres op dan de browser
+  const src = ruw.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d))).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/|$)/i.test(src) ? src : '';
+}
+export const streamInKader = (html: string): boolean => streamAdres(html) !== '';
+
+/**
+ * Geeft de speler van de eigenaar zeker géén beeld? Elke regel komt uit een telling in de browser (december 2026, 91 streams, 18 zonder beeld):
+ * een videolijst (.m3u8) of YouTube-stream bleef in een kader altijd leeg, sommige spelers verbieden een kader (X-Frame-Options) of bestaan niet meer (404),
+ * en ipcamlive geeft een lege pagina, de melding "cannot be embedded" of streamavailable 0 in zijn statusantwoord (staat).
+ * Bij twijfel (storing, geweigerd verzoek) blijft de stream meetellen.
+ * shortcut: vaste regels per aanbieder, en een camera die tijdens de dagelijkse keuring even uit de lucht is telt die dag niet mee; uitbreiden als een nieuwe telling andere dode spelers laat zien.
+ */
+export function spelerDood(adres: string, status: number, html: string, xfo = '', staat = ''): boolean {
+  let u: URL;
+  try { u = new URL(adres); } catch { return true; }
+  return /(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(u.hostname) || /\.m3u8$/i.test(u.pathname)
+    || status === 404 || status === 410 || (status === 200 && !String(html ?? '').trim())
+    || /^(deny|sameorigin)$/i.test(xfo.trim()) || /cannot be embedded/i.test(String(html ?? ''))
+    || /"streamavailable"\s*:\s*"?0"?\s*[,}]/.test(staat);
 }

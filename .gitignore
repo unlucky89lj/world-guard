@@ -21,3 +21,6 @@ npm-debug.log*
 # gegenereerd door scripts/fetch-feeds.ts
 public/data/
 .jury/
+
+# dagcache van nagekeken livestreams
+.streams.json
