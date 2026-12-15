@@ -33,5 +33,5 @@ for (const i of body.items) {
 }
 await writeFile('public/data/feeds.json', JSON.stringify(body));
 if (nieuw) await writeFile(CACHE, JSON.stringify(cache));
-console.log(`Bosbranden: ${body.items.filter((i) => i.kind === 'bosbrand').length} meldingen, ${nieuw} gebieden opgezocht, ${mislukt} mislukt`);
+console.log(`Bosbranden: ${body.items.filter((i) => i.kind === 'bosbrand').length} meldingen, ${nieuw} gebieden opgezocht, ${mislukt} mislukt. ${body.items.filter((i) => i.kind === 'bosbrand').map((i) => i.place).join(' | ')}`);
 if (nieuw && process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'ok=true\n');
