@@ -99,19 +99,33 @@ async function cams(key: string): Promise<Cam[]> {
   return camPages(key).catch((e) => { throw new Error(e.message?.startsWith('Webcams') ? e.message : 'Webcams: verbinding met Windy mislukt'); });
 }
 
+// Landen die in de eerste duizend van Windy amper voorkomen en die de gebruiker erbij wil: elk land is een eigen opvraging met zijn eigen duizend
+const EXTRA_LANDEN = ['ZA']; // Zuid-Afrika
+
 async function camPages(key: string): Promise<Cam[]> {
+  const alle = new Map<string, Cam>(); // een webcam uit een extra land kan ook al in de eerste duizend zitten
+  for (const filter of ['', ...EXTRA_LANDEN.map((l) => `&countries=${l}`)]) {
+    const deel = await camLijst(key, filter).catch((e) => { if (!filter) throw e; console.warn(`Webcams ${filter}: ${e.message}`); return [] as Cam[]; });
+    for (const c of deel) alle.set(c.id, c);
+    if (filter) console.log(`Webcams ${filter.slice(11)}: ${deel.length}`);
+  }
+  const all = [...alle.values()];
+  console.log(`Webcams: ${all.filter((c) => c.speler).length} met speler, ${all.filter((c) => c.live).length} met livestream (${[...new Set(all.filter((c) => c.live).map((c) => new URL(c.live!).host))].join(', ') || 'geen'})`);
+  return all;
+}
+async function camLijst(key: string, filter: string): Promise<Cam[]> {
   const all: Cam[] = [];
-  // shortcut: het gratis Windy-abonnement geeft maximaal 1000 webcams (offset tot 1000); meer kan alleen met een betaald abonnement
+  // shortcut: het gratis Windy-abonnement geeft maximaal 1000 webcams per opvraging (offset tot 1000); meer kan alleen met een betaald abonnement
   for (let offset = 0; offset < 1000; offset += 50) {
-    const res = await fetch(`https://api.windy.com/webcams/api/v3/webcams?limit=50&offset=${offset}&include=location,images,urls,player`,
+    const res = await fetch(`https://api.windy.com/webcams/api/v3/webcams?limit=50&offset=${offset}&include=location,images,urls,player${filter}`,
       { headers: { 'x-windy-api-key': key }, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) { if (all.length) break; throw new Error(res.status === 401 ? 'Webcams: Windy weigert de sleutel (foutcode 401), controleer WINDY_KEY in GitHub' : `Webcams: Windy gaf foutcode ${res.status}`); }
     const json = await res.json();
     const page = parseWindy(json);
     if (!page.length) break;
     all.push(...page);
+    if (page.length < 50) break; // laatste bladzijde
   }
-  console.log(`Webcams: ${all.filter((c) => c.speler).length} met speler, ${all.filter((c) => c.live).length} met livestream (${[...new Set(all.filter((c) => c.live).map((c) => new URL(c.live!).host))].join(', ') || 'geen'})`);
   return all;
 }
 
