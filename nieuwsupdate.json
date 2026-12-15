@@ -1,122 +1,143 @@
 {
-  "tijd": "2026-12-15T08:50:59Z",
+  "tijd": "2026-12-15T09:56:49Z",
   "rampen": [
     {
-      "kop": "Aardbeving Gansu (China): zeker 62 doden, ontheemden in vrieskou",
-      "tekst": "Na de aardbeving van maandagochtend in Huining, provincie Gansu (kracht 5,8 volgens Chinese staatsmedia, 5,4 volgens de USGS) staat het dodental op ten minste 62, met ruim 150 gewonden. Meer dan 7.000 mensen zijn ondergebracht in tenten of bij familie. De zoekactie is grotendeels afgerond en de aandacht ligt nu op noodhulp, bij circa -4 graden en sneeuw; de komende dagen kan het tot -15 graden afkoelen.",
-      "bron": "Euronews",
-      "url": "https://www.euronews.com/2026/12/15/people-displaced-by-earthquake-in-northwestern-china-face-freezing-temperatures-as-relief-",
+      "kop": "Mijnexplosie West-Bengalen (India): reddingswerkers halverwege, vijf onwel door gas",
+      "tekst": "Na de explosie van zondagavond in de Chinakuri-kolenmijn bij Asansol zitten naar schatting 51 tot 57 mijnwerkers al ruim 38 uur vast op zo'n 340 meter diepte. Reddingsploegen hebben ongeveer de helft van de afstand afgelegd; methaan, giftige gassen en een deels ingestort dak vertragen het werk en vijf reddingswerkers zijn onwel naar het ziekenhuis gebracht. Het bevestigde dodental is één tot twee, afhankelijk van de bron.",
+      "bron": "Business Standard (op basis van PTI)",
+      "url": "https://www.business-standard.com/india-news/bengal-coal-mine-blast-57-workers-feared-trapped-rescue-ops-continue-126121500168_1.html",
       "leeftijd": "ca. 4 uur geleden"
     },
     {
-      "kop": "Mijnexplosie West-Bengalen (India): zeker 50 mijnwerkers nog vast",
-      "tekst": "Na een explosie zondagavond in de Chinakuri-kolenmijn bij Asansol zitten nog minstens 50 mijnwerkers ondergronds vast. Er is één dode gemeld en vijf reddingswerkers raakten gewond. Reddingsteams zijn 1.190 meter gevorderd en de ventilatie reikt tot niveau 27 van de 32, maar er is nog geen contact met de ingeslotenen en hun toestand is onbekend.",
-      "bron": "Reuters (via The Kathmandu Post)",
-      "url": "https://kathmandupost.com/world/2026/12/15/rescue-teams-struggle-to-reach-50-workers-trapped-in-indian-coal-mine",
-      "leeftijd": "ca. 2 uur geleden"
+      "kop": "Aardbeving Gansu (China): 62 doden, ruim 7.000 ontheemden in vrieskou",
+      "tekst": "Na de aardbeving van maandagochtend in Huining, provincie Gansu (kracht 5,8 volgens Chinese staatsmedia, 5,4 volgens de USGS) staat het dodental op ten minste 62, met ruim 150 gewonden. Meer dan 7.000 mensen zijn ondergebracht in tenten of bij familie. De zoekactie is grotendeels afgerond en de nadruk ligt op noodhulp; het is circa -4 graden met sneeuw en de komende dagen kan het tot -15 graden afkoelen.",
+      "bron": "AP (via News4JAX)",
+      "url": "https://news4jax.com/news/world/2026/12/15/people-displaced-by-deadly-earthquake-in-northwest-china-face-freezing-temperatures",
+      "leeftijd": "enkele uren geleden"
     },
     {
       "kop": "Explosie en brand in woning Hillegom",
-      "tekst": "In de afgelopen nacht is na een explosie brand uitgebroken in een woning aan de Lukas Schoonderbeekstraat in Hillegom (Zuid-Holland). De twee bewoners zijn nagekeken en hoefden niet naar het ziekenhuis; de gevel is ontzet en de brandweer onderzoekt of het pand stabiel is. Het cameratoezicht in de straat, ingesteld na eerdere explosies, was kort geleden opgeheven; de oorzaak is niet bekendgemaakt.",
+      "tekst": "In de Lukas Schoonderbeekstraat in Hillegom (Zuid-Holland) is vannacht brand uitgebroken in een woning na een explosie. De twee bewoners zijn nagekeken maar hoefden niet naar het ziekenhuis; de gevel staat los en de brandweer onderzoekt of het pand stabiel is. Het cameratoezicht in de straat, ingesteld na eerdere explosies, was pas kort geleden opgeheven.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2643882-brand-in-huis-hillegom-na-explosie-cameratoezicht-nog-maar-kort-opgeheven",
-      "leeftijd": "ca. 4 uur geleden"
+      "leeftijd": "ca. 5 uur geleden"
     },
     {
-      "kop": "Munitiefabriek Barič (Servië): gebied nog niet veilig",
-      "tekst": "Na de explosies van zaterdag bij de munitiefabriek in Barič mochten de circa 6.000 geëvacueerde inwoners alleen kort en onder politiebegeleiding naar huis om spullen te halen. Het puin smeulde nog en er waren nog kleine ontploffingen; het fabrieksterrein wordt pas doorzocht na drie dagen zonder explosies. Het laatst gemelde dodental is 14.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643815-inwoners-verwoest-dorp-servie-kort-naar-huis-gebied-nog-niet-veilig",
-      "leeftijd": "ca. 19 uur geleden"
+      "kop": "Peru en Ecuador: noodtoestand van 90 dagen door El Niño en dengue",
+      "tekst": "Peru heeft een nationale gezondheidsnoodtoestand van 90 dagen uitgeroepen nu dengue sterk toeneemt door de hitte van El Niño: dit jaar zijn bijna 160.000 bevestigde en vermoedelijke gevallen en 252 doden geteld. De regering trekt ruim 300 miljoen sol uit en verwacht in maart 1,4 miljoen vaccindoses. Buurland Ecuador heeft eveneens een noodtoestand van 90 dagen afgekondigd.",
+      "bron": "Reuters (via 10 Things Global News)",
+      "url": "https://www.reuters.com/business/environment/ecuador-peru-declare-90-day-emergencies-over-el-nio-2026-12-14/",
+      "leeftijd": "gisteren"
+    },
+    {
+      "kop": "Munitiefabriek Barič (Servië): geen nieuwe ontwikkelingen gemeld",
+      "tekst": "Over de explosies van zaterdag bij de explosievenfabriek Prva Iskra in Barič, nabij Belgrado, is het afgelopen uur geen nieuw bericht gevonden. De laatst bekende stand is 14 doden en ruim 1.700 gewonden; ongeveer 6.000 inwoners zijn geëvacueerd en hulpdiensten konden het terrein door ontploffingsgevaar nog niet volledig betreden. De oorzaak is onbekend; sabotage is niet uitgesloten.",
+      "bron": "ABC News",
+      "url": "https://abcnews.com/International/huge-blast-reported-serbian-explosives-factory-belgrade/story?id=138867932",
+      "leeftijd": "ca. 21 uur geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "G20-top in Miami gaat slotdag in",
-      "tekst": "De G20-top op het golfresort van president Trump in Miami wordt vandaag afgesloten. Premier Jetten sprak vooraf van 'enig ongemak', onder meer omdat de Russische president Poetin (via een videoverbinding) deelneemt. Het Witte Huis tempert de verwachtingen over een gezamenlijke slotverklaring.",
-      "bron": "NOS / TNW",
-      "url": "https://nos.nl/artikel/2643848-premier-jetten-voorafgaand-aan-g20-in-miami-iedereen-voelt-enig-ongemak",
-      "leeftijd": "ca. 10 tot 15 uur geleden"
+      "kop": "Israël valt doelen in Libanon aan, eerste aanval onder regering-Eisenkot",
+      "tekst": "Het Israëlische leger zegt ondergrondse infrastructuur van Hezbollah in de Bekaa-vallei te hebben aangevallen, waaronder een voormalige raketproductielocatie. Het is de eerste aanval op Libanon onder premier Gadi Eisenkot; er is vooraf geen evacuatiewaarschuwing gegeven en er zijn vooralsnog geen slachtoffers gemeld. Hezbollah heeft nog niet gereageerd.",
+      "bron": "Al Jazeera English",
+      "url": "https://www.aljazeera.com/news/2026/12/15/israel-strikes-lebanon-in-first-attack-under-new-eisenkot-government",
+      "leeftijd": "ca. 4 uur geleden"
     },
     {
-      "kop": "Golfregio: Iraanse droneaanvallen op Koeweit, tankers geraakt bij Hormuz",
-      "tekst": "Koeweit heeft de hernieuwde Iraanse droneaanvallen van maandag veroordeeld; Iran claimt een Amerikaans dronecentrum op de basis Ali Al Salem te hebben vernietigd, wat niet onafhankelijk is bevestigd. Bij Oman raakte een tanker in brand na een inslag, zonder gemelde slachtoffers. De door Saudi-Arabië geleide coalitie meldde vannacht een Houthi-raket richting Riyad te hebben onderschept; Trump zei op de G20 dat Iran geen kernwapen mag krijgen.",
+      "kop": "Golfregio: raket op Riyad onderschept, Iran meldt zesde tanker op zeemijn",
+      "tekst": "De door Saudi-Arabië geleide coalitie zegt vanochtend een ballistische raket van de Houthi's richting Riyad te hebben onderschept. Het Iraanse persbureau Fars meldde een zesde tanker die bij de Straat van Hormuz op een zeemijn zou zijn gelopen; het Amerikaanse leger betwistte eerdere meldingen van dit soort. Volgens Bloomberg varen niettemin weer tankers naar de overslaghavens Fujairah en Sohar.",
       "bron": "Gulf News",
       "url": "https://gulfnews.com/world/gulf/middle-east-conflict-trump-threatens-fresh-iran-attacks-as-tanker-hit-off-oman-kuwait-intercepts-drones-1.500782639",
-      "leeftijd": "enkele uren geleden"
+      "leeftijd": "ca. 5 uur geleden"
     },
     {
-      "kop": "ESA-ministers beslissen in Rome over eigen Europese bemande ruimtevaart",
-      "tekst": "Ministers van de 23 ESA-lidstaten besluiten vandaag in Rome of Europa binnen tien jaar een eigen bemand ruimtevaartuig en mogelijk een eigen ruimtestation ontwikkelt. Concreet gaat het nu om 260 miljoen euro, vrijgekomen door geschrapte Amerikaanse projecten, voor het uitwerken van plannen; de totale kosten tot 2036 worden op circa 10 miljard euro geschat. Onduidelijk is of alle lidstaten instemmen.",
+      "kop": "Oekraïne en Rusland bevestigen drie bestanden rond de feestdagen",
+      "tekst": "Beide landen hebben wapenstilstanden bevestigd voor 24 tot 26 december, 31 december tot 2 januari en 6 tot 8 januari. Rusland zegt in die perioden geen artillerie-, raket- en droneaanvallen uit te voeren; president Zelensky noemt het een opening voor bredere vredesbesprekingen en verwacht binnenkort een gevangenenruil. Eerdere bestanden werden ontsierd door wederzijdse beschuldigingen van schendingen.",
+      "bron": "AFP (via Arab News)",
+      "url": "https://www.arabnews.com/world/ukraine-and-russia-confirm-ceasefire-over-end-of-year-holidays-3016486",
+      "leeftijd": "ca. 12 uur geleden"
+    },
+    {
+      "kop": "G20-top in Miami: Europese leiders confronteren Poetin, slotdag vandaag",
+      "tekst": "Op de openingsdag van de G20 in Miami spraken Europese leiders de Russische president Poetin, die per video deelnam, aan op de oorlog in Oekraïne; Poetin ontkende dat Rusland Oekraïne is binnengevallen. Gastheer Trump zei dat alle oorlogen moeten eindigen en dat Iran geen kernwapen mag krijgen. Vandaag komen de leiders onder meer terug op afspraken over AI.",
+      "bron": "The Guardian (via 10 Things Global News)",
+      "url": "https://www.theguardian.com/world/2026/dec/14/european-leaders-at-g20-summit-confront-vladimir-putin-over-ukraine",
+      "leeftijd": "ca. 12 tot 18 uur geleden"
+    },
+    {
+      "kop": "ESA-ministers beslissen vandaag in Rome over eigen Europese bemande ruimtevaart",
+      "tekst": "De ministers van de 23 ESA-lidstaten besluiten vandaag of Europa binnen tien jaar een eigen bemand ruimtevaartuig en ruimtestation gaat ontwikkelen, met vanaf 2036 één bemande vlucht per jaar. Op tafel ligt 260 miljoen euro, vrijgekomen door geschrapte Amerikaanse projecten, om de plannen uit te werken; de totale kosten tot 2036 worden op circa 10 miljard euro geschat. Een uitkomst is nog niet gemeld.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2643889-historische-keuze-voor-europa-in-tien-jaar-op-eigen-kracht-de-ruimte-in",
-      "leeftijd": "ca. 3 uur geleden"
+      "leeftijd": "ca. 4 uur geleden"
     },
     {
       "kop": "Nederland: Eerste Kamer stemt over Belastingplan, extra geld tegen energiearmoede",
-      "tekst": "De Eerste Kamer stemt vandaag over het Belastingplan en in hoger beroep volgt de uitspraak in de zaak rond de dubbele moord in Weiteveen. Daarnaast komt er extra geld waarmee gemeenten mensen met verborgen energiearmoede actief kunnen opsporen en helpen.",
+      "tekst": "De Eerste Kamer stemt vandaag over het Belastingplan. Daarnaast krijgen gemeenten extra geld om huishoudens met zogeheten verborgen energiearmoede op te sporen.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2643883-wekdienst-15-12-eerste-kamer-stemt-over-belastingplan-uitspraak-in-hoger-beroep-om-dubbele-moord-weiteveen",
-      "leeftijd": "minder dan 1 tot ca. 3 uur geleden"
+      "leeftijd": "ca. 2 tot 4,5 uur geleden"
     },
     {
-      "kop": "EU weert Russische (ex-)militairen",
-      "tekst": "De EU gaat Russische (ex-)militairen de toegang ontzeggen. Nederland wil daarnaast een verbod op toeristenvisa voor Russen, maar Italië is daartegen.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643852-russische-ex-militairen-niet-meer-welkom-in-eu-nederland-wil-ook-verbod-voor-toeristen",
-      "leeftijd": "ca. 15 uur geleden"
-    },
-    {
-      "kop": "VS: rechter verwerpt nieuwste zaak tegen oud-FBI-chef Comey",
-      "tekst": "Een Amerikaanse rechter heeft de nieuwste strafzaak tegen voormalig FBI-directeur James Comey verworpen. Het was de derde poging van de regering-Trump om hem te vervolgen.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643876-rechter-vs-verwerpt-nieuwste-zaak-tegen-oud-fbi-chef-comey",
-      "leeftijd": "ca. 9 uur geleden"
+      "kop": "Noord-Korea kondigt herziening kernmachtplannen aan en noemt Japan als doelwit",
+      "tekst": "Pyongyang zegt op een partijbijeenkomst aan het einde van het jaar nieuwe maatregelen voor zijn kernmacht voor te stellen en noemde Japanse militaire locaties als doelwit. Aanleiding zijn de Japanse stationering van nieuwe glijprojectielen op Hokkaido en nucleair overleg tussen de VS en Zuid-Korea. Japan wees de dreigementen van de hand.",
+      "bron": "France 24",
+      "url": "https://www.france24.com/en/asia-pacific/20261215-north-korea-to-revise-nuclear-posture-over-threats-from-south-korea-and-japan",
+      "leeftijd": "vandaag, enkele uren geleden"
     }
   ],
   "tech": [
     {
       "kop": "Reuters: Nvidia pauzeert chipleveringen aan Chinese bedrijven",
-      "tekst": "Volgens bronnen van Reuters heeft Nvidia de levering van vier typen AI-chips aan China in elk geval deze maand stilgelegd, hoewel export onder de Amerikaanse regels is toegestaan. De reden en de duur zijn onbekend en Nvidia reageerde niet. Bedrijven als Alibaba, Tencent en ByteDance zouden samen ruim 3 miljoen chips hebben besteld, ter waarde van meer dan 35 miljard euro.",
+      "tekst": "Volgens bronnen van Reuters heeft Nvidia de export van vier typen AI-chips naar China in elk geval deze maand stilgelegd, hoewel de chips onder de Amerikaanse exportregels zijn toegestaan. De reden en de duur zijn onbekend en Nvidia reageerde niet. Alibaba, Tencent en ByteDance zouden samen ruim 3 miljoen chips hebben besteld ter waarde van meer dan 35 miljard euro.",
       "bron": "NOS (op basis van Reuters)",
       "url": "https://nos.nl/artikel/2643894-reuters-nvidia-pauzeert-leveringen-chips-aan-chinese-bedrijven",
-      "leeftijd": "ca. 1,5 uur geleden"
-    },
-    {
-      "kop": "OpenAI lanceert Skydive: computer besturen met spraak",
-      "tekst": "OpenAI heeft Skydive gepresenteerd, een functie in de ChatGPT-desktopapp voor macOS die via spraak of tekst in realtime desktopprogramma's bedient op basis van een live schermbeeld. Gevoelige handelingen zoals berichten versturen of bestanden verwijderen vragen toestemming van de gebruiker. De uitrol geldt voor Pro-gebruikers buiten de EER, het VK en Zwitserland en voor Business Premium wereldwijd; Europese consumenten krijgen het dus nog niet.",
-      "bron": "Analytics India Magazine",
-      "url": "https://analyticsindiamag.com/ai-news/openai-unveils-skydive-to-control-computers-through-voice-in-real-time",
       "leeftijd": "ca. 3 uur geleden"
     },
     {
-      "kop": "G20: waarschuwingen voor AI-risico's, maar koers naar lichte regels",
-      "tekst": "Op de G20 waarschuwden meerdere leiders voor AI-risico's; de Finse president Stubb sprak van een mogelijke 'AI-catastrofe' binnen zes maanden en Poetin vroeg om strikte controle op militaire AI. De conceptverklaring blijft volgens berichtgeving terughoudend over nieuwe regels, in lijn met de Amerikaanse aanpak. De Britse premier Burnham wil tijdens het Britse voorzitterschap volgend jaar toewerken naar een mondiaal AI-pact.",
-      "bron": "TNW",
-      "url": "https://thenextweb.com/news/g20-leaders-ai-warnings-light-touch-rules",
-      "leeftijd": "ca. 10 uur geleden"
+      "kop": "Britse toezichthouder: Meta moet AI-agenten van concurrenten toelaten op WhatsApp",
+      "tekst": "De Britse mededingingsautoriteit heeft Meta opgedragen AI-agenten van concurrenten op WhatsApp toe te laten. Nadere details over termijnen en voorwaarden zijn in dit overzicht niet geverifieerd.",
+      "bron": "The Indian Express",
+      "url": "https://indianexpress.com/article/technology/tech-news-technology/uks-competition-watchdog-orders-meta-to-allow-rival-ai-agents-to-operate-on-whatsapp-11006095/",
+      "leeftijd": "ca. 6 uur geleden"
     },
     {
-      "kop": "Google Gemini kan bedrijven bellen, diensten boeken en aankopen doen",
-      "tekst": "Google breidt Gemini volgens Analytics India Magazine uit met de mogelijkheid om namens gebruikers bedrijven te bellen, diensten te boeken en aankopen te doen. Details over beschikbaarheid per land zijn in deze update niet nagegaan.",
-      "bron": "Analytics India Magazine",
-      "url": "https://analyticsindiamag.com/ai-news/gemini-can-now-call-businesses-book-services-and-buy-things-for-you",
-      "leeftijd": "ca. 3,5 uur geleden"
+      "kop": "Australië: OpenAI zegt hulp toe bij cyberverdediging, VS-agentschappen doelwit van AI-hacks",
+      "tekst": "OpenAI heeft volgens Bloomberg toegezegd Australië te helpen bij zijn digitale verdediging nu de cyberaanvallen daar aanhouden. The Indian Express meldt daarnaast dat Amerikaanse agentschappen voor ruimtevaart, energie en octrooien zijn getroffen door een nieuwe golf van hacks met behulp van AI.",
+      "bron": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-15/openai-vows-to-help-australia-s-defenses-as-cyberattacks-drag-on",
+      "leeftijd": "ca. 6 tot 8 uur geleden"
     },
     {
-      "kop": "Jonge kinderen massaal op sociale media, ouders staan open voor wettelijke grens",
-      "tekst": "Veel jonge kinderen in Nederland zitten al op sociale media. Veel ouders maken zich daar zorgen over en staan open voor wetgeving die grenzen stelt.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643879-jonge-kinderen-al-massaal-op-sociale-media-veel-ouders-bezorgd",
-      "leeftijd": "ca. 6,5 uur geleden"
+      "kop": "OpenAI en Google breiden AI-agenten uit: Skydive en vernieuwde Gemini",
+      "tekst": "OpenAI heeft Skydive uitgebracht voor ChatGPT op de Mac, waarmee gebruikers hun computer in realtime met spraak kunnen besturen. Google heeft zijn Gemini-agent vernieuwd: die kan nu bedrijven bellen, diensten boeken, aankopen doen en agenda's beheren.",
+      "bron": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/14/openais-skydive-offers-high-speed-voice-controlled-computer-use/",
+      "leeftijd": "ca. 14 uur geleden"
     },
     {
-      "kop": "Anthropic-topman Amodei: collega's onderschatten AI-risico's",
-      "tekst": "Anthropic-topman Dario Amodei zegt zich zorgen te maken dat andere techleiders, onder wie Jensen Huang (Nvidia) en Mark Zuckerberg (Meta), de risico's van AI onderschatten.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643870-anthropic-topman-amodei-collega-s-als-huang-en-zuckerberg-zien-risico-s-ai-niet",
-      "leeftijd": "ca. 11 uur geleden"
+      "kop": "Onafhankelijke wiskundige bevestigt getaltheorie-resultaten van Anthropic",
+      "tekst": "Volgens Scientific American heeft een onafhankelijke wiskundige de nieuwe resultaten in de getaltheorie geverifieerd die Anthropic met zijn AI-model had gepresenteerd.",
+      "bron": "Scientific American",
+      "url": "https://www.scientificamerican.com/article/anthropics-game-changing-math-results-verified-by-independent-mathematician/",
+      "leeftijd": "ca. 15 uur geleden"
+    },
+    {
+      "kop": "EU geeft Frankrijk groen licht voor socialemediaverbod onder de 15 jaar",
+      "tekst": "De Europese Commissie heeft Frankrijk volgens Euronews toestemming gegeven om sociale media voor kinderen onder de 15 te verbieden. In Nederland meldt de NOS dat jonge kinderen al massaal op sociale media zitten en dat veel ouders openstaan voor regels.",
+      "bron": "Euronews",
+      "url": "",
+      "leeftijd": "gisteren"
+    },
+    {
+      "kop": "G20: leiders zoeken met China naar gezamenlijke AI-waarborgen",
+      "tekst": "Europese leiders en de Chinese president Xi bespraken op de G20 een gezamenlijke aanpak van AI-risico's voor banen, cyberveiligheid en publiek vertrouwen; president Trump verzette zich tegen strengere regels. Het onderwerp staat vandaag opnieuw op de agenda.",
+      "bron": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-14/leaders-sound-alarm-on-ai-at-g20-dancing-around-trump-s-rebrand",
+      "leeftijd": "ca. 12 tot 18 uur geleden"
     }
   ],
-  "conclusie": "De acute aandacht gaat uit naar de reddingsoperatie in de Indiase kolenmijn en naar de noodhulp in de vrieskou na de aardbeving in Gansu. Geopolitiek draait de dag om de slotdag van de G20 in Miami, de aanhoudende spanningen rond Iran en de Straat van Hormuz, en de Europese keuze over eigen bemande ruimtevaart. In tech vallen de leveringspauze van Nvidia richting China en de nieuwe AI-agentfuncties van OpenAI en Google op."
+  "conclusie": "De acute aandacht gaat uit naar de moeizame reddingsoperatie in de Indiase kolenmijn en naar de noodhulp in de vrieskou na de aardbeving in Gansu. Geopolitiek staan de slotdag van de G20 in Miami, de eerste Israëlische aanval op Libanon onder de nieuwe regering en de aanhoudende spanningen in de Golf centraal, terwijl Europa vandaag kiest over eigen bemande ruimtevaart. In tech vallen de leveringspauze van Nvidia richting China en de Britse ingreep bij Meta en WhatsApp op."
 }
