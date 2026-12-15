@@ -92,7 +92,7 @@ jobs:
           key: streams-${{ steps.dag.outputs.d }}-${{ github.run_id }}
           restore-keys: streams-
       - id: streams
-        run: npm run streams
+        run: npm run streams && node --experimental-strip-types scripts/proef-streams.ts
       - if: steps.streams.outputs.ok == 'true'
         uses: actions/cache/save@v4
         with:
