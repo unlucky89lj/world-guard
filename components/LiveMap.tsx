@@ -42,7 +42,7 @@ interface Detail {
   title: string; soort: string; icon: string; color: string; lat: number; lon: number;
   vakjes: [label: string, waarde: string, alarm?: boolean][];
   balken?: [label: string, waarde: number, max: number, tekst: string][];
-  sub?: string; img?: string; speler?: string; stream?: string; uitleg?: string; link?: [string, string];
+  sub?: string; img?: string; speler?: string; stream?: string; uitleg?: string; video?: string; link?: [string, string];
   ringen?: Ring[];
 }
 const nl = (n: number) => n.toLocaleString('nl-NL');
@@ -61,7 +61,13 @@ const ship = (s: Ship): Detail => ({
   balken: [['Snelheid', s.sog, 30, `${s.sog.toFixed(1).replace('.', ',')} knopen (${Math.round(s.sog * 1.852)} km/u)`]],
   link: [`https://www.marinetraffic.com/nl/ais/details/ships/mmsi:${s.id}`, 'Bekijk op MarineTraffic'],
 });
-const cam = (c: Cam): Detail => c.verkeer ? {
+const cam = (c: Cam): Detail => c.id.startsWith('fi-') ? {
+  title: c.title, soort: 'Wegcamera · Fintraffic', icon: 'webcams', color: PRIVE.webcams, lat: c.lat, lon: c.lon, sub: c.place,
+  vakjes: [], img: c.img, link: [c.img, 'Open de foto'], uitleg: 'Foto van de weg, ongeveer elke tien minuten ververst. Bron: Fintraffic / digitraffic.fi (CC BY 4.0).',
+} : c.id.startsWith('tfl-') ? {
+  title: c.title, soort: 'Verkeerscamera · TfL Londen', icon: 'webcams', color: PRIVE.webcams, lat: c.lat, lon: c.lon, sub: c.place,
+  vakjes: [], img: c.img, video: c.img.replace(/\.jpg$/, '.mp4'), link: [c.img, 'Open de foto'], uitleg: 'Filmpje van een paar seconden, om de paar minuten ververst. Powered by TfL Open Data.',
+} : c.verkeer ? {
   // Verkeerscamera: het livebeeld speelt alleen op de site van Rijkswaterstaat zelf, dus hier een link in plaats van een speler
   title: c.title, soort: 'Verkeerscamera · Rijkswaterstaat', icon: 'webcams', color: PRIVE.webcams, lat: c.lat, lon: c.lon, sub: c.place,
   vakjes: [], link: [c.url, 'Bekijk live bij Rijkswaterstaat'], uitleg: 'Het livebeeld van deze camera is alleen op de site van Rijkswaterstaat te zien. De knop opent de camera daar.',
@@ -255,7 +261,7 @@ export default function LiveMap() {
       showBase(base);
       m.on('zoomend', () => { if (cur === 'gloed') { showBase('gloed'); toonNamen(); } });
       setBaseRef.current = showBase;
-      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://openwaters.io/ais/">Open Waters AIS</a> (met gegevens van AISHub, aisstream.io en BarentsWatch; bevat gegevens onder de Noorse licentie voor open overheidsgegevens, NLOD, verspreid door Kystverket), <a href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</a> (CC BY 4.0) en <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, verkeerscamera\'s: <a href="https://www.rwsverkeersinfo.nl">Rijkswaterstaat</a> / INMOVES, zoeken: <a href="https://nominatim.org">Nominatim</a>');
+      m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://openwaters.io/ais/">Open Waters AIS</a> (met gegevens van AISHub, aisstream.io en BarentsWatch; bevat gegevens onder de Noorse licentie voor open overheidsgegevens, NLOD, verspreid door Kystverket), <a href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</a> (CC BY 4.0) en <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, verkeerscamera\'s: <a href="https://www.rwsverkeersinfo.nl">Rijkswaterstaat</a> / INMOVES, wegcamera\'s: Fintraffic / digitraffic.fi (CC BY 4.0) en Powered by TfL Open Data, zoeken: <a href="https://nominatim.org">Nominatim</a>');
       m.on('click', () => setSel(null));
       // Wereldbol draait mee, hooguit 8 keer per seconde: elke update tekent de hele pagina opnieuw
       let lastCenter = 0;
@@ -638,6 +644,9 @@ export default function LiveMap() {
                   <iframe className="camspeler" key={sel.speler} src={sel.speler} title={`Webcambeelden van vandaag: ${sel.title}`} allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups" referrerPolicy="strict-origin-when-cross-origin" />
                   <p className="camuitleg">{sel.stream ? 'Beelden van vandaag; druk op afspelen. Deze webcam heeft ook een livestream.' : 'Beelden van vandaag; druk op afspelen. Deze webcam maakt foto\'s, geen video.'}</p>
                 </>
+              ) : sel.video ? (
+                // Het filmpje is kort en zonder geluid; lukt het niet, dan blijft de foto staan
+                <video className="camspeler" key={sel.video} src={sel.video} poster={sel.img} controls muted loop playsInline autoPlay aria-label={`Camerabeeld: ${sel.title}`} />
               ) : sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
               {sel.uitleg && <p className="camuitleg">{sel.uitleg}</p>}
               {sel.stream && <a className="btn camstream" href={sel.stream} target="_blank" rel="noopener noreferrer">Open de livestream ↗</a>}
