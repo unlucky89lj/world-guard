@@ -526,7 +526,9 @@ export function parseLondenseCameras(json: any): Cam[] {
  * Alleen een speler op een https-adres werkt binnen onze https-pagina; http blokkeert de browser, en soms meldt Windy dat de stream weg is.
  */
 export function streamAdres(html: string): string {
-  const src = (/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(String(html ?? ''))?.[1] ?? '').trim();
+  const ruw = (/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(String(html ?? ''))?.[1] ?? '').trim();
+  // Windy schrijft het adres met HTML-tekens (&#x3D; voor =, &amp; voor &); zonder vertalen vraag je een ander adres op dan de browser
+  const src = ruw.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d))).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/|$)/i.test(src) ? src : '';
 }
 export const streamInKader = (html: string): boolean => streamAdres(html) !== '';
