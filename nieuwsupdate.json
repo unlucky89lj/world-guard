@@ -1,122 +1,101 @@
 {
-  "tijd": "2026-12-15T10:58:38Z",
+  "tijd": "2026-12-15T11:50:58Z",
   "rampen": [
     {
-      "kop": "Mijnexplosie West-Bengalen (India): nog geen contact met ruim 50 ingesloten mijnwerkers",
-      "tekst": "In de Chinakuri-mijn bij Asansol zitten sinds de explosie van zondagavond naar schatting 50 tot 57 mijnwerkers vast; er zijn een tot twee doden bevestigd. Reddingsteams hebben de ventilatie hersteld tot niveau 27 van de 32, maar gas (ongeveer tien keer de toegestane waarde) en puin blokkeren de route. Vijf reddingswerkers zijn onwel geworden en er is nog geen contact met de ingeslotenen.",
-      "bron": "Business Standard / Reuters",
-      "url": "https://www.business-standard.com/amp/india-news/bengal-coal-mine-blast-57-workers-feared-trapped-rescue-ops-continue-126121500168_1.html",
-      "leeftijd": "ca. 5 uur geleden"
+      "kop": "Servië: 14 doden en ruim 1.700 gewonden na explosie in explosievenfabriek bij Belgrado",
+      "tekst": "Bij de explosie van zaterdag in de explosievenfabriek Prva Iskra in Barič, aan de rand van Belgrado, zijn zeker 14 mensen omgekomen en meer dan 1.700 gewond geraakt. Door opeenvolgende ontploffingen konden hulpdiensten en onderzoekers het terrein dagenlang niet op; Servië heeft maandagavond het EU-mechanisme voor civiele bescherming ingeschakeld. Commissievoorzitter Von der Leyen en commissaris Kos bezoeken donderdag de plek; de oorzaak wordt nog onderzocht.",
+      "bron": "Euronews",
+      "url": "https://www.euronews.com/2026/12/15/von-der-leyen-and-kos-to-visit-serbia-in-wake-of-devastating-factory-explosion",
+      "leeftijd": "1 uur geleden"
     },
     {
-      "kop": "Aardbeving Gansu (China): 62 doden, zoektocht naar 41 vermisten in vrieskou",
-      "tekst": "Na de beving met kracht 5,8 in het district Huining (provincie Gansu) staat het dodental op 62, van wie twee in buurregio Ningxia; ruim 120 mensen raakten gewond. Meer dan 900 reddingswerkers zoeken volgens staatszender CCTV naar 41 mensen die vermoedelijk bekneld zitten, bij sneeuw en temperaturen onder nul. Ruim 7.000 bewoners zijn geëvacueerd.",
-      "bron": "The New Daily (Reuters/AAP/Xinhua)",
-      "url": "https://www.thenewdaily.com.au/news/world/2026/12/15/china-earthquake-snow",
-      "leeftijd": "ca. 14 uur geleden"
+      "kop": "China: 62 doden na aardbeving in Gansu, overlevenden kampen met strenge kou",
+      "tekst": "De aardbeving in het district Huining in de provincie Gansu (kracht 5,8 volgens China, 5,4 volgens USGS) heeft zeker 62 levens geëist en bijna 150 gewonden veroorzaakt, ook in buurregio Ningxia. De zoek- en reddingsactie is volgens staatspersbureau Xinhua grotendeels afgerond. Overlevenden verblijven in noodopvang bij temperaturen tot -15 graden; er zijn tenten, kachels en warme kleding gestuurd.",
+      "bron": "AFP via Malay Mail",
+      "url": "https://malaymail.com/news/world/2026/12/15/all-the-buildings-just-collapsed-in-an-instant-earthquake-kills-62-injures-almost-150-in-chinas-freezing-north-west/247205",
+      "leeftijd": "11 uur geleden"
     },
     {
-      "kop": "Explosie en brand in woning Hillegom",
-      "tekst": "In Hillegom is vannacht brand uitgebroken in een woning na een explosie. Bij het huis hing maandenlang cameratoezicht nadat er in september een explosief was gevonden; dat toezicht was pas kort geleden opgeheven.",
+      "kop": "India: ruim 50 mijnwerkers nog vast na explosie in kolenmijn in West-Bengalen",
+      "tekst": "Na een explosie zondagavond in de Chinakuri-kolenmijn in Kulti (West-Bengalen) zitten nog altijd ruim 50 mijnwerkers vast op zo'n 340 meter diepte; de opgegeven aantallen lopen uiteen van 51 tot 57. Er zijn een tot twee doden bevestigd en vijf mensen gered. Reddingsploegen hebben dinsdagochtend het 27e niveau bereikt, maar giftige gassen (methaan en koolmonoxide) vertragen de operatie naar het 32e niveau.",
+      "bron": "India TV News",
+      "url": "https://www.indiatvnews.com/west-bengal/news-west-bengal-mine-rescue-operations-reach-27th-level-alternative-route-identified-2026-12-15-1061901",
+      "leeftijd": "enkele uren geleden"
+    },
+    {
+      "kop": "Israël: 53 mensen gered bij brand in woontoren in Jeruzalem",
+      "tekst": "Bij een brand in de twintig verdiepingen tellende toren Migdal Ha'ir in het centrum van Jeruzalem zijn maandagavond laat 53 ingesloten mensen gered. In totaal zijn 23 mensen naar het ziekenhuis gebracht, van wie twee in ernstige toestand; er zijn geen doden gemeld en de brand is onder controle. Het gebouw had sinds 2016 geen brandveiligheidskeuring meer doorstaan; de oorzaak wordt onderzocht.",
+      "bron": "The Times of Israel",
+      "url": "https://www.timesofisrael.com/blaze-erupts-at-jerusalem-high-rise-trapping-dozens-inside-2-people-seriously-hurt/",
+      "leeftijd": "7 uur geleden"
+    },
+    {
+      "kop": "Nederland: brand in woning in Hillegom na explosie",
+      "tekst": "In Hillegom is afgelopen nacht brand uitgebroken in een woning na een explosie. Het cameratoezicht in de straat was pas kort geleden opgeheven; begin september werd daar al eens een explosief gevonden.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2643882-brand-in-huis-hillegom-na-explosie-cameratoezicht-nog-maar-kort-opgeheven",
-      "leeftijd": "ca. 6 uur geleden"
+      "leeftijd": "7 uur geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "ESA-ministers beslissen vanmiddag in Rome over eigen Europese bemande ruimtevaart",
-      "tekst": "De ministers van de ESA-lidstaten vergaderen vanaf 13.15 uur in Rome over een plan om Europa binnen tien jaar zelfstandig astronauten te laten lanceren. De kosten worden geschat op 10 miljard euro over tien jaar, met een eerste eigen bemande vlucht in 2036. ESA-directeur Aschbacher verwacht instemming; een besluit is er nog niet.",
-      "bron": "NOS / dpa-AFX",
-      "url": "https://nos.nl/artikel/2643889-historische-keuze-voor-europa-in-tien-jaar-op-eigen-kracht-de-ruimte-in",
-      "leeftijd": "ca. 5 uur geleden"
-    },
-    {
-      "kop": "Nederland: Eerste Kamer stemt over Belastingplan, extra geld tegen verborgen energiearmoede",
-      "tekst": "De Eerste Kamer stemt vandaag over het Belastingplan 2027. Daarnaast krijgen gemeenten extra geld om huishoudens met verborgen energiearmoede actief op te sporen en te helpen.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643895-extra-geld-om-mensen-op-te-sporen-met-verborgen-energiearmoede",
-      "leeftijd": "ca. 3 tot 5 uur geleden"
-    },
-    {
-      "kop": "Israël valt Hezbollah-doelen in Libanon aan, eerste aanval onder regering-Eisenkot",
-      "tekst": "Israël heeft ondergrondse opslagplaatsen in de Bekaa-vallei getroffen, de eerste aanval op Libanon onder de nieuwe regering-Eisenkot. Er zijn geen evacuatiewaarschuwingen gegeven en er zijn geen directe meldingen van slachtoffers. Sinds 26 juni geldt een staakt-het-vuren.",
+      "kop": "G20 in Florida: slotdag met ontmoeting Trump-Xi na felle botsing over Oekraïne",
+      "tekst": "De G20-top op het golfresort van president Trump gaat vandaag de tweede en laatste dag in, met een ontmoeting tussen Trump en de Chinese president Xi aan de zijlijn. De openingssessie van maandag duurde ruim drie uur en liet diepe verdeeldheid zien over handel, de oorlog in Oekraïne en AI-regels. Europese leiders, onder wie bondskanselier Merz, spraken Poetin en Lavrov rechtstreeks aan op de oorlog; Poetin ontkende Oekraïne te zijn binnengevallen.",
       "bron": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/15/israel-strikes-lebanon-in-first-attack-under-new-eisenkot-government",
-      "leeftijd": "vandaag, enkele uren geleden"
+      "url": "https://www.aljazeera.com/news/2026/12/15/g20-summit-opens-with-leaders-divided-on-ukraine-war-international-trade",
+      "leeftijd": "6 uur geleden"
     },
     {
-      "kop": "Tankers keren terug naar overslaghavens bij Straat van Hormuz ondanks risico's",
-      "tekst": "Minstens vier tankers zijn teruggekeerd naar Fujairah (VAE) en Sohar (Oman). Iran zegt dat tankers op zeemijnen zijn gelopen, wat het Amerikaanse CENTCOM betwist. Het IEA verlaagde de raming van het olieaanbod in 2027 met 1,3 miljoen vaten per dag.",
-      "bron": "Bloomberg",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-15/tankers-head-back-to-oil-transfer-hubs-near-hormuz-despite-risks",
-      "leeftijd": "vandaag, enkele uren geleden"
+      "kop": "Oekraïne: Russische aanvallen op tien regio's, elf gewonden",
+      "tekst": "Rusland heeft afgelopen nacht doelen in tien Oekraïense regio's aangevallen, waarbij elf mensen gewond raakten, onder wie een kind. In Zaporizja troffen glijbommen woonwijken en een school; in Rivne, Zjytomyr en Wolynië waren onderstations het doelwit en in Odesa haven- en spoorinfrastructuur. Energiebedrijven werken aan herstel van de stroomvoorziening.",
+      "bron": "Ukrinform",
+      "url": "https://www.ukrinform.net/rubric-ato/4195369-ten-regions-targeted-in-russian-attacks-overnight-11-people-injured-koretskyi.html",
+      "leeftijd": "2 uur geleden"
     },
     {
-      "kop": "Japan stelt vervanging van Aegis-torpedobootjagers uit door begrotingsdruk",
-      "tekst": "Japan vervangt vier torpedobootjagers van de Kongo-klasse volgens bronnen pas rond 2037 in plaats van vanaf 2032. Het vijfjarige defensiebudget komt op 66,3 biljoen yen (circa 410 miljard dollar): 54 procent meer dan het vorige plan, maar minder dan de gevraagde circa 80 biljoen yen.",
-      "bron": "Reuters",
-      "url": "https://www.reuters.com/business/aerospace-defense/japan-delay-replacing-aegis-destroyers-budget-pressures-bite-sources-say-2026-12-15/",
-      "leeftijd": "vandaag, enkele uren geleden"
+      "kop": "Noord-Korea kondigt versnelde uitbreiding van kernmacht aan",
+      "tekst": "Noord-Korea zegt zijn nucleaire capaciteiten verder en sneller te zullen versterken en verwijst daarbij naar de oplopende spanningen met de Verenigde Staten en Japan. De VS herhaalden maandag dat volledige denuclearisatie van Noord-Korea het doel blijft; het onderwerp komt naar verwachting ook aan bod in het gesprek tussen Trump en Xi.",
+      "bron": "UPI",
+      "url": "https://www.upi.com/Top_News/World-News/2026/12/15/North-Korea-nuclear-buildup-US-Japan-NCS-IAEA/7131797319487/",
+      "leeftijd": "vandaag"
     },
     {
-      "kop": "VS: rechter verwerpt nieuwste strafzaak tegen oud-FBI-directeur Comey",
-      "tekst": "Een Amerikaanse rechter heeft de nieuwste zaak tegen voormalig FBI-directeur James Comey verworpen. De regering-Trump deed eerder al drie pogingen om hem te vervolgen.",
+      "kop": "ESA-ministers beslissen in Rome over eigen Europese bemande ruimtevaart",
+      "tekst": "Ministers van de 23 ESA-landen besluiten vandaag in Rome of Europa binnen tien jaar een eigen bemand ruimteschip en ruimtestation moet krijgen, om minder afhankelijk te worden van de VS. Concreet gaat het om 260 miljoen euro voor het uitwerken van de plannen; ESA schat de totale kosten tot 2036 op ongeveer 10 miljard euro. De uitkomst was bij het opstellen van dit overzicht nog niet bekend.",
       "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643876-rechter-vs-verwerpt-nieuwste-zaak-tegen-oud-fbi-chef-comey",
-      "leeftijd": "ca. 11 uur geleden"
+      "url": "https://nos.nl/artikel/2643889-historische-keuze-voor-europa-in-tien-jaar-op-eigen-kracht-de-ruimte-in",
+      "leeftijd": "6 uur geleden"
+    },
+    {
+      "kop": "Nederland: Eerste Kamer stemt vandaag over Belastingplan 2027",
+      "tekst": "De Eerste Kamer stemt vandaag over het Belastingplan 2027; na steun van de VVD lijkt een meerderheid verzekerd. Daarnaast krijgen gemeenten extra geld om huishoudens met zogeheten verborgen energiearmoede actief op te sporen en te helpen.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643883-wekdienst-15-12-eerste-kamer-stemt-over-belastingplan-uitspraak-in-hoger-beroep-om-dubbele-moord-weiteveen",
+      "leeftijd": "6 uur geleden"
     }
   ],
   "tech": [
     {
-      "kop": "Reuters: Nvidia pauzeert leveringen van AI-chips aan Chinese bedrijven",
-      "tekst": "Nvidia heeft volgens bronnen van Reuters de export van vier typen AI-chips naar China in elk geval deze maand stilgelegd, hoewel de Amerikaanse regels de verkoop toestaan. Alibaba, Tencent en ByteDance zouden ruim 3 miljoen chips hebben besteld, ter waarde van meer dan 35 miljard euro. De reden en de duur van de pauze zijn onbekend; Nvidia heeft niet gereageerd.",
-      "bron": "NOS / Reuters",
+      "kop": "Nvidia stopt leveringen aan China van AI-chips die wel aan de exportregels voldoen",
+      "tekst": "Nvidia heeft volgens twee bronnen van Reuters de levering van vier chipmodellen aan Chinese bedrijven stilgelegd, waaronder de L20, RTX Pro 5000 en RTX Pro 6000D, en geplande leveringen van de nieuwe RTX Pro 5500 geschrapt. De chips mogen volgens de Amerikaanse exportregels wel worden verkocht, wat de stap opmerkelijk maakt; ze behoren niet tot Nvidia's meest geavanceerde producten. Nvidia heeft niet officieel gereageerd.",
+      "bron": "Reuters via NOS",
       "url": "https://nos.nl/artikel/2643894-reuters-nvidia-pauzeert-leveringen-chips-aan-chinese-bedrijven",
-      "leeftijd": "ca. 4 uur geleden"
+      "leeftijd": "7 uur geleden"
     },
     {
-      "kop": "VS: tweepartijenwetsvoorstel voor toezicht op geavanceerde AI",
-      "tekst": "Twee Amerikaanse senatoren hebben een wetsvoorstel ingediend dat ontwikkelaars van geavanceerde AI verplicht cyberdreigingen en interne modelevaluaties te delen met het ministerie van Handel. Op de G20 waarschuwden leiders voor AI-risico's, maar de top lijkt uit te komen op lichte regels.",
-      "bron": "The Information",
-      "url": "https://www.theinformation.com/briefings/senators-introduce-bipartisan-bill-regulate-advanced-ai",
-      "leeftijd": "vandaag, enkele uren geleden"
+      "kop": "G20-leiders dringen bij Trump aan op internationale AI-regels",
+      "tekst": "Op de G20-top pleitten onder anderen Macron, de Britse premier Burnham, de Finse president Stubb en de Braziliaanse president Lula voor internationale regels voor kunstmatige intelligentie; Lula noemde inzetten op deregulering een recept voor een ramp. Trump wil de sector grotendeels zichzelf laten reguleren. Burnham wil begin volgend jaar een AI-veiligheidsakkoord tussen onder meer de VS en China tot stand brengen; AI staat vandaag in een aparte sessie op de agenda.",
+      "bron": "AFP via Malay Mail",
+      "url": "https://www.malaymail.com/news/world/2026/12/15/navigate-extremely-carefully-g20-leaders-push-for-ai-regulation-putting-them-at-odds-with-trump/247211",
+      "leeftijd": "11 uur geleden"
     },
     {
-      "kop": "Britse toezichthouder: Meta moet AI-agenten van concurrenten toelaten op WhatsApp",
-      "tekst": "De Britse mededingingsautoriteit CMA heeft Meta een tijdelijk bevel opgelegd om AI-agenten van concurrenten op WhatsApp toe te laten. De maatregel geldt zolang het onderzoek loopt dat op 9 december begon.",
-      "bron": "The Next Web",
-      "url": "https://thenextweb.com/news/cma-orders-meta-whatsapp-rival-ai-agents-interim-measures",
-      "leeftijd": "vandaag, enkele uren geleden"
-    },
-    {
-      "kop": "OpenAI schakelt Chinese advertentiebureaus in voor meer omzet richting beursgang",
-      "tekst": "OpenAI werkt volgens Bloomberg met Chinese advertentiebureaus om de omzet te verhogen in aanloop naar de beursgang die voor volgend jaar is gepland.",
-      "bron": "Bloomberg",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-15/openai-taps-chinese-ad-firms-to-boost-revenue-ahead-of-ipo",
-      "leeftijd": "vandaag, enkele uren geleden"
-    },
-    {
-      "kop": "Cloudflare sluit rekenkrachtdeal van 8,6 miljard dollar met niet-genoemd AI-bedrijf",
-      "tekst": "Cloudflare heeft een overeenkomst van 8,6 miljard dollar gesloten met een AI-bedrijf waarvan de naam niet is bekendgemaakt. Het gaat om 7,9 miljard dollar voor CPU-capaciteit en 750 miljoen dollar aan clouddiensten, verspreid over zeven jaar.",
-      "bron": "The Next Web",
-      "url": "https://thenextweb.com/news/cloudflare-8-6b-cpu-deal-unnamed-ai-company",
-      "leeftijd": "vandaag, enkele uren geleden"
-    },
-    {
-      "kop": "Apple stelt AI-functies voor de Apple Watch voor onbepaalde tijd uit",
-      "tekst": "Apple stelt de functies Siri Recap en Live Rewind voor de Apple Watch voor onbepaalde tijd uit na kritiek op de gevolgen voor de privacy.",
-      "bron": "The Next Web",
-      "url": "https://thenextweb.com/news/apple-delays-siri-recap-live-rewind-watch-ai",
-      "leeftijd": "vandaag, enkele uren geleden"
-    },
-    {
-      "kop": "OpenAI Skydive: computer bedienen met spraak, voorlopig niet in de EER",
-      "tekst": "OpenAI rolt Skydive uit, een functie in de ChatGPT-desktopapp voor macOS waarmee de computer via spraak wordt bediend op basis van live schermbeelden. De uitrol begint bij Pro-gebruikers, maar niet in de Europese Economische Ruimte. Google biedt zijn nieuwe Gemini-agent eerst aan in de VS, Canada, Australië en Zuid-Korea.",
-      "bron": "Unite.AI",
-      "url": "https://www.unite.ai/openai-rolls-out-skydive-for-faster-computer-control-on-macos/",
-      "leeftijd": "ca. 12 tot 18 uur geleden"
+      "kop": "DeepSeek brengt open-sourcemodel V4.1-Flash-1214 uit met verbeterde computerbediening",
+      "tekst": "Het Chinese DeepSeek heeft een bijgewerkte versie van zijn open-sourcemodel uitgebracht, beschikbaar via web, app en API, met de gewichten op Hugging Face en ModelScope. Het model kan volgens het bedrijf zelfstandig een computer bedienen voor langlopende taken en gereedschappen parallel aanroepen. DeepSeek erkent dat er een achterstand blijft op de beste gesloten modellen; de eigen prestatieclaims zijn niet onafhankelijk bevestigd.",
+      "bron": "AlternativeTo",
+      "url": "https://alternativeto.net/news/2026/12/deepseek-s-latest-v4-1-flash-1214-ai-model-can-now-run-your-computer-and-help-train-itself/",
+      "leeftijd": "vandaag"
     }
   ],
-  "conclusie": "Het afgelopen uur zijn er geen grote nieuwe gebeurtenissen bijgekomen; de reddingsoperaties in India en China lopen door zonder doorbraak. Vanmiddag worden besluiten verwacht van de ESA-ministers in Rome, de Eerste Kamer over het Belastingplan en op de slotdag van de G20 in Miami. In tech blijft de spanning rond AI-chips voor China en de regulering van AI-agenten het beeld bepalen."
+  "conclusie": "Het beeld wordt bepaald door de nasleep van drie zware incidenten: de fabrieksexplosie in Servië, de aardbeving in Gansu en de mijnramp in West-Bengalen, waar de redding nog loopt. Politiek draait de dag om de slotdag van de G20 in Florida, met de ontmoeting Trump-Xi en de onenigheid over Oekraïne en AI-regels, terwijl in Europa besluiten vallen over eigen bemande ruimtevaart en in Nederland over het Belastingplan. In de techsector vallen de leveringsstop van Nvidia aan China en het nieuwe open model van DeepSeek op."
 }
