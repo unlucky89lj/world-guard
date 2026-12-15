@@ -465,3 +465,6 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 .ov-staven { background: linear-gradient(rgba(232,230,225,.14) 1px, transparent 1px) 0 0 / 100% 50%; border-bottom: 1px solid rgba(232,230,225,.14); }
 .ov-week > div.nu i { background: var(--warn); }
 .ov-week > div.nu b, .ov-week > div.nu small { color: var(--ink); }
+
+/* Nieuwsscherm: tellers staan nu boven de nieuwsupdate; de samenvatting mag de breedte van het blok beter benutten */
+.nu-conclusie { max-width: 120ch; }
