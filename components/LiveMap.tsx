@@ -197,7 +197,8 @@ export default function LiveMap() {
       const base = savedBase();
       setBase(base);
       // tolerance: een stip van 4 px is met een vinger niet te raken, dus 10 px speling eromheen
-      const m = L.map(box.current, { preferCanvas: true, renderer: L.canvas({ tolerance: 10 }), worldCopyJump: true, minZoom: 2 }).setView([30, 10], 3);
+      const m = L.map(box.current, { preferCanvas: true, renderer: L.canvas({ tolerance: 10 }), minZoom: 2, maxBounds: [[-85, -200], [85, 200]], maxBoundsViscosity: 1 })
+        .setView(box.current.clientWidth > 2800 ? [42, 10] : [30, 10], box.current.clientWidth > 2800 ? 4 : 3); // één wereld (tegels met noWrap): op een heel breed scherm een stap verder ingezoomd, anders blijft de helft leeg
       map.current = m;
       // Twee achtergronden: satelliet (EOX Sentinel-2, gratis niet-commercieel met bronvermelding) en kaart (OSM, donker gemaakt)
       const eox = 'https://tiles.maps.eox.at/wmts/1.0.0';
@@ -211,13 +212,13 @@ export default function LiveMap() {
       };
       const bases: Record<Exclude<Base, 'gloed'>, Layer> = {
         satelliet: L.layerGroup([
-          dicht(L.tileLayer(`${eox}/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg`, {
+          dicht(L.tileLayer(`${eox}/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg`, { noWrap: true,
             maxZoom: 19, maxNativeZoom: 14, className: 'tegels-satelliet',
             attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> door <a href="https://eox.at">EOX IT Services GmbH</a> (bevat aangepaste Copernicus Sentinel-gegevens 2024)',
           })),
-          L.tileLayer(`${eox}/overlay_bright_3857/default/g/{z}/{y}/{x}.png`, { maxZoom: 19, maxNativeZoom: 16, attribution: 'Grenzen en namen &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers, weergave &copy; EOX' }),
+          L.tileLayer(`${eox}/overlay_bright_3857/default/g/{z}/{y}/{x}.png`, { noWrap: true, maxZoom: 19, maxNativeZoom: 16, attribution: 'Grenzen en namen &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers, weergave &copy; EOX' }),
         ]),
-        kaart: dicht(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        kaart: dicht(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { noWrap: true,
           maxZoom: 19, className: 'tegels-donker',
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers',
         })),
@@ -265,6 +266,12 @@ export default function LiveMap() {
       m.on('zoomend', () => { if (cur === 'gloed') { showBase('gloed'); toonNamen(); } });
       setBaseRef.current = showBase;
       m.attributionControl.addAttribution('Satellieten: <a href="https://celestrak.org">CelesTrak</a>, windparken: <a href="https://emodnet.ec.europa.eu">EMODnet</a>, zeekabels: OpenStreetMap, vliegtuigen: <a href="https://opensky-network.org">OpenSky</a>, schepen: <a href="https://openwaters.io/ais/">Open Waters AIS</a> (met gegevens van AISHub, aisstream.io en BarentsWatch; bevat gegevens onder de Noorse licentie voor open overheidsgegevens, NLOD, verspreid door Kystverket), <a href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</a> (CC BY 4.0) en <a href="https://aisstream.io">aisstream.io</a>, webcams: <a href="https://www.windy.com/webcams">Windy.com</a>, verkeerscamera\'s: <a href="https://www.rwsverkeersinfo.nl">Rijkswaterstaat</a> / INMOVES, wegcamera\'s: Fintraffic / digitraffic.fi (CC BY 4.0) en Powered by TfL Open Data, zoeken: <a href="https://nominatim.org">Nominatim</a>');
+      // Bronregel: ingeklapt tot één korte regel, een klik of Enter klapt de volledige lijst uit
+      const bron = m.attributionControl.getContainer()!;
+      bron.tabIndex = 0; bron.setAttribute('role', 'button'); bron.setAttribute('aria-expanded', 'false'); bron.setAttribute('aria-label', 'Bronnen van de kaart tonen of verbergen');
+      const wissel = (e: Event) => { if ((e.target as HTMLElement).closest('a')) return; bron.setAttribute('aria-expanded', String(bron.classList.toggle('open'))); e.stopPropagation(); };
+      bron.addEventListener('click', wissel);
+      bron.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(e); } });
       m.on('click', () => setSel(null));
       // Wereldbol draait mee, hooguit 8 keer per seconde: elke update tekent de hele pagina opnieuw
       let lastCenter = 0;
@@ -361,11 +368,15 @@ export default function LiveMap() {
         // Twee knoppen op deze laag: 'verkeer' en 'live'. Staat er een aan, dan blijft alleen over wat bij een aangezette knop hoort
         const { webcams: verkeer, live } = alleenRef.current, alles = !verkeer && !live;
         for (const c of data.current.cams) if (alles && !c.verkeer && !c.liveIn) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
-        for (const c of data.current.cams) if (c.verkeer && (alles || verkeer)) dot(c.lat, c.lon, PRIVE.webcams, 6, cam(c)).addTo(g.webcams);
+        // Uitgezoomd vormden de 811 Finse en 805 Londense verkeerscamera's één gele vlek: daar een bolletje met aantal, net als bij vliegtuigen
+        const z = m.getZoom(), vk = alles || verkeer ? data.current.cams.filter((c) => c.verkeer) : [];
+        if (z < DETAIL_ZOOM) for (const c of cluster<Cam>(vk, 360 / 2 ** (z + 2))) (c.n > 1 ? bundel('webcams', c, z) : dot(c.lat, c.lon, PRIVE.webcams, 6, cam(vk.find((v) => v.lat === c.lat && v.lon === c.lon) ?? vk[0]))).addTo(g.webcams);
+        else for (const c of vk) dot(c.lat, c.lon, PRIVE.webcams, 6, cam(c)).addTo(g.webcams);
         // Livebeeld: groene stip met witte rand, bovenop, zodat je ze tussen de fotocamera's terugvindt
         for (const c of data.current.cams) if (c.liveIn && (alles || live)) L.circleMarker([c.lat, c.lon], { radius: 5, color: PRIVE.live, weight: 2, fillColor: COLOR.webcams, fillOpacity: 1 }).on('click', pick(cam(c))).addTo(g.webcams);
       };
       hertekenRef.current = () => { drawDense(true); tekenCams(); };
+      m.on('zoomend', () => tekenCams()); // de bolletjes van de verkeerscamera's horen bij het zoomniveau
       m.on('moveend', () => drawDense(true)); // alleen wat in beeld is wordt getekend, dus na elke verschuiving opnieuw (moveend volgt ook op zoomen)
 
       // Rampen: dezelfde feeds.json als het dashboard; kritieke rampen pulseren
