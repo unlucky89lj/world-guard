@@ -1,94 +1,122 @@
 {
-  "tijd": "2026-12-14T19:51:01Z",
+  "tijd": "2026-12-15T03:01:16Z",
   "rampen": [
     {
-      "kop": "Aardbeving in Chinese provincie Gansu: zeker 61 doden",
-      "tekst": "Een aardbeving met een kracht van 5,8 (volgens de USGS 5,4) trof maandag om 05.13 uur lokale tijd het district Huining in de provincie Gansu, zo'n 140 kilometer van Lanzhou. Volgens Chinese staatsmedia zijn er zeker 61 doden en 121 gewonden en zijn ruim 6.380 woningen beschadigd. Reddingswerkers zoeken bij vrieskou nog naar tientallen mensen onder het puin; geblokkeerde wegen bemoeilijken het werk.",
+      "kop": "Aardbeving Gansu (China): 62 doden, zoektocht in sneeuw en vrieskou",
+      "tekst": "Een beving met kracht 5,8 trof maandagochtend vroeg Huining in de Noordwest-Chinese provincie Gansu; er zijn 62 doden bevestigd (60 in Gansu, 2 in buurregio Ningxia) en ruim 120 gewonden. Reddingswerkers zoeken volgens staatsomroep CCTV nog naar 41 mensen die vermoedelijk vastzitten, bij sneeuwval en temperaturen rond -3 graden. Het nationale noodniveau is verhoogd en er worden wintertenten, kachels en jassen aangevoerd.",
+      "bron": "The New Daily (AAP/Reuters), Xinhua",
+      "url": "https://www.thenewdaily.com.au/news/world/2026/12/15/china-earthquake-snow",
+      "leeftijd": "ongeveer 6 uur geleden"
+    },
+    {
+      "kop": "Explosie in kolenmijn Asansol (India): tientallen mijnwerkers nog vast",
+      "tekst": "Na een explosie in de Chinakuri-kolenmijn in Asansol (West-Bengalen) zijn twee doden geborgen en vijf mensen gered; volgens mijnbedrijf ECL zaten bij de laatste bevestigde stand nog 48 mijnwerkers ondergronds. Hoge concentraties koolmonoxide vertragen de redding, waarvoor onder meer de NDRF en een gespecialiseerd team uit Nagpur zijn ingezet. Een recentere bevestigde stand heb ik niet kunnen ophalen; de oorzaak (mogelijk een methaanlek) wordt onderzocht.",
+      "bron": "The Daily Jagran, NOS (Reuters)",
+      "url": "https://www.thedailyjagran.com/india/news/asansol-mine-explosion-update-hazardous-gas-concentration-nagpur-special-team-dead-trapped-rescued-10339785",
+      "leeftijd": "ongeveer 24 uur geleden"
+    },
+    {
+      "kop": "Servië: dodental explosies munitiefabriek naar 14",
+      "tekst": "Het dodental van de explosies bij een munitiefabriek in Servië is opgelopen tot 14. De Nationale Veiligheidsraad kwam bijeen en de veiligheidsmaatregelen zijn aangescherpt. Dit is geen nieuw incident maar een bijgewerkte stand; sinds zondagavond heb ik geen nieuwere cijfers gevonden.",
       "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643745-zeker-61-doden-door-aardbeving-china-reddingswerkers-zoeken-in-vrieskou",
-      "leeftijd": "14 uur geleden (laatste update)"
-    },
-    {
-      "kop": "Explosie in Indiase kolenmijn: tientallen mijnwerkers nog vast",
-      "tekst": "Na een explosie in de Chinakuri-kolenmijn in Asansol (West-Bengalen) zitten nog tientallen mijnwerkers ondergronds vast; Indiase media noemen een aantal van 48. Vijf mensen zijn gered, van wie er twee zijn overleden. Volgens persbureau ANI vertragen gevaarlijke gassen de redding en zijn twee mensen aangehouden; de oorzaak is mogelijk een methaanlek.",
-      "bron": "NOS / ANI",
-      "url": "https://nos.nl/artikel/2643742-tientallen-mijnwerkers-vast-in-indiase-kolenmijn-na-explosie-twee-doden",
-      "leeftijd": "ruim 3 uur geleden (laatste melding ANI)"
-    },
-    {
-      "kop": "Servië: inwoners van verwoest dorp Baric kort naar huis",
-      "tekst": "Na de explosie van zaterdag in een munitiefabriek in Baric, waarbij volgens eerdere berichten 14 doden en zeker 1.000 gewonden vielen, mochten de 6.000 geëvacueerde inwoners maandag onder politiebegeleiding kort spullen ophalen. Het gebied is nog niet veilig: de resten smeulen en er waren vanochtend nog kleine explosies. Het fabrieksterrein wordt pas doorzocht als er drie dagen geen knallen zijn geweest.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643815-inwoners-verwoest-dorp-servie-kort-naar-huis-gebied-nog-niet-veilig",
-      "leeftijd": "6 uur geleden"
-    },
-    {
-      "kop": "Florida: waarschuwing voor zwaar onweer, tornado's en overstromingen",
-      "tekst": "Voor Florida en het zuidoosten van de VS geldt een overstromingswaarschuwing voor ruim 15 miljoen mensen, met onder meer Orlando, Tampa en Jacksonville in het risicogebied. Verwacht wordt 75 tot 150 millimeter regen, plaatselijk meer, met windstoten tot bijna 100 km per uur en kans op tornado's tot in de nacht. Schade of slachtoffers zijn in deze berichten nog niet gemeld.",
-      "bron": "The Weather Channel",
-      "url": "https://weather.com/2026/12/14/storms/severe/video/severe-storms-hail-wind-florida-orlando-tampa",
-      "leeftijd": "8 uur geleden"
+      "url": "https://nos.nl/artikel/2643717-servie-schroeft-veiligheidsmaatregelen-op-dodental-van-explosies-naar-14",
+      "leeftijd": "ongeveer 31 uur geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "EU neemt 22e sanctiepakket tegen Rusland aan; geen visa meer voor Russische militairen",
-      "tekst": "De EU-ministers hebben in Brussel het 22e sanctiepakket tegen Rusland aangenomen. Russische militairen en oud-strijders krijgen geen EU-visum meer. Een algeheel verbod op toeristenvisa, waar onder meer Nederland, Denemarken en de Baltische staten voor pleiten, heeft nog onvoldoende steun; Italië, Frankrijk en Spanje wijzen op de schade voor het toerisme.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643852-russische-ex-militairen-niet-meer-welkom-in-eu-nederland-wil-ook-verbod-voor-toeristen",
-      "leeftijd": "2 uur geleden"
+      "kop": "G20 in Miami: Poetin via videoverbinding, Oekraïne wijst zijn voorwaarde af",
+      "tekst": "Op de eerste dag van de G20-top in Trumps resort in Doral sprak Poetin de leiders toe via een videoverbinding; minister Lavrov ontbrak op de groepsfoto. Poetin zei bereid te zijn met Oekraïne, de VS en Europa aan een vredesregeling te werken, maar eiste dat de Oekraïense leiding eerst haar legitimiteit bevestigt; Kyiv wees dat af omdat verkiezingen tijdens de noodtoestand niet mogelijk zijn. Trump zei te werken aan een deal om Amerikaanse ruwe olie naar China te verschepen, Xi pleitte voor onbelemmerde handel.",
+      "bron": "The Standard (Hongkong)",
+      "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
+      "leeftijd": "ongeveer 1,5 uur geleden"
     },
     {
-      "kop": "G20 in Miami begonnen; Jetten: 'Iedereen voelt enig ongemak'",
-      "tekst": "De G20-top is begonnen op het golfresort van president Trump in Miami. Poetin doet op uitnodiging van Trump online mee, terwijl Zelensky niet is uitgenodigd. Premier Jetten zegt dat de Europese leiders de zaal niet verlaten maar Poetin zullen tegenspreken, ook over MH17; hij wil daarnaast de Amerikaanse Match Act aankaarten, die export en onderhoud van ASML-machines in China beperkt.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643848-premier-jetten-voorafgaand-aan-g20-in-miami-iedereen-voelt-enig-ongemak",
-      "leeftijd": "2,5 uur geleden"
+      "kop": "Iran valt Koeweit opnieuw aan; tankers geraakt bij Straat van Hormuz",
+      "tekst": "Koeweit onderschepte maandag opnieuw drones; de Iraanse Revolutionaire Garde claimt een communicatiecentrum voor Amerikaanse drones op vliegbasis Ali Al Salem te hebben vernietigd. Een tanker vloog bij Oman in brand na een inslag van een onbekend projectiel (geen slachtoffers volgens UKMTO), en Iraanse media melden meerdere tankers die op zeemijnen liepen, wat het Amerikaanse CENTCOM betwist. Trump dreigde dat de VS 'in de aanval' kunnen gaan; Koeweit, de GCC en de VAE veroordeelden de aanvallen.",
+      "bron": "Gulf News, NOS",
+      "url": "https://gulfnews.com/world/gulf/middle-east-conflict-trump-threatens-fresh-iran-attacks-as-tanker-hit-off-oman-kuwait-intercepts-drones-1.500782639",
+      "leeftijd": "ongeveer 9 uur geleden"
     },
     {
-      "kop": "Iran valt Koeweit opnieuw aan; tanker bij Oman geraakt, olieprijs stijgt",
-      "tekst": "Iran heeft voor de derde keer in een maand Koeweit met drones aangevallen, naar eigen zeggen gericht op een luchtmachtbasis waar het Amerikaanse leger actief is. Voor de kust van Oman is een tanker door een projectiel geraakt, bevestigt de Britse dienst UKMTO; Iraanse claims over tankers die op mijnen voeren zijn niet onafhankelijk bevestigd. Brent-olie steeg maandagochtend ruim 1 procent tot circa 86 dollar per vat.",
-      "bron": "NOS / The National",
-      "url": "https://nos.nl/artikel/2643772-iran-bestookt-koeweit-opnieuw-ook-tanker-in-straat-van-hormuz-getroffen",
-      "leeftijd": "11 uur geleden"
+      "kop": "Londen: Russische FSB 'vrijwel zeker' achter cyberaanval op Britse energiesector",
+      "tekst": "Premier Andy Burnham zei maandag dat de Russische veiligheidsdienst FSB vrijwel zeker achter een cyberaanval op de Britse energiesector in juni zat. De aanval had beperkte impact en bracht de energievoorziening niet in gevaar; het VK legde sancties op aan FSB-eenheid Center 16, die ook in verband wordt gebracht met een aanval op het Poolse energienet. Het Kremlin noemt de beschuldigingen 'absoluut ongegrond'.",
+      "bron": "AP via PBS NewsHour",
+      "url": "https://www.pbs.org/newshour/world/british-leader-says-russia-was-behind-a-cyberattack-on-the-uk-energy-sector-in-june",
+      "leeftijd": "ongeveer 14 uur geleden"
     },
     {
-      "kop": "Dordrecht: dode bij steekpartij op mbo-school, twee jeugdige verdachten aangehouden",
-      "tekst": "Bij een steekpartij rond 11.30 uur op het Da Vinci College in Dordrecht is een jong persoon om het leven gekomen. De politie hield twee jeugdige verdachten aan, één bij de school en één in Papendrecht; het motief wordt onderzocht. In Amsterdam raakte later op de dag een vmbo-leerling lichtgewond door een scherp voorwerp van een medeleerling, die is aangehouden.",
+      "kop": "Dordrecht: 17-jarige overleden na steekpartij op mbo-school, twee verdachten vast",
+      "tekst": "Bij een steekpartij op het Da Vinci College in Dordrecht is maandag rond 11.30 uur een 17-jarige om het leven gekomen; reanimatie mocht niet baten. De politie hield twee eveneens 17-jarige verdachten aan, één bij de school en één in Papendrecht. Het motief wordt nog onderzocht en Slachtofferhulp is op de school aanwezig.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2643793-dode-door-steekpartij-bij-mbo-school-dordrecht-jeugdige-verdachten-opgepakt",
-      "leeftijd": "5 uur geleden (laatste update)"
+      "leeftijd": "ongeveer 12 uur geleden"
     },
     {
-      "kop": "ECB kiest ontwerp voor nieuwe eurobiljetten: 'Rivieren en vogels'",
-      "tekst": "De Europese Centrale Bank heeft het ontwerp voor de nieuwe eurobankbiljetten gekozen, met als thema 'Rivieren en vogels: weerbaarheid in diversiteit'. Het ontwerp kreeg de meeste positieve reacties in twee publieksenquêtes, waaraan bijna 10 miljoen mensen meededen. De eerste biljetten worden begin jaren 2030 verwacht; bestaande biljetten blijven geldig.",
+      "kop": "ECB kiest ontwerp nieuwe eurobiljetten: 'rivieren en vogels'",
+      "tekst": "De Europese Centrale Bank heeft uit tien voorstellen het thema 'Rivieren en vogels: veerkracht in diversiteit' gekozen voor de volgende serie eurobiljetten. Het ontwerp wordt nog verder uitgewerkt; de eerste nieuwe biljetten worden begin jaren 2030 verwacht. Bestaande biljetten houden hun waarde en blijven naast de nieuwe serie in omloop.",
       "bron": "ECB",
-      "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261214~b573aaf2f2.nl.html",
-      "leeftijd": "enkele uren geleden"
+      "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261214~b573aaf2f2.en.html",
+      "leeftijd": "ongeveer 12 uur geleden"
+    },
+    {
+      "kop": "Israël stelt staatscommissie in naar falen rond 7 oktober 2023",
+      "tekst": "De nieuwe Israëlische regering heeft unaniem besloten tot een onafhankelijke staatscommissie die het falen in de aanloop naar de Hamas-aanval van 7 oktober 2023 onderzoekt. De commissie telt vijf leden en moet binnen een jaar een tussenrapport en binnen twee jaar een eindrapport opleveren.",
+      "bron": "The Standard (Hongkong)",
+      "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
+      "leeftijd": "ongeveer 1,5 uur geleden"
+    },
+    {
+      "kop": "Wall Street sluit ruim 1 procent lager; chip- en AI-aandelen onder druk",
+      "tekst": "De Amerikaanse beurzen sloten maandag lager: de S&P 500 verloor 1,17 procent (6.983,69), de Nasdaq 1,19 procent en de Dow Jones 1,01 procent, onder aanhoudende druk op chip- en AI-aandelen. Boeing daalde vroeg in de handel ruim 5 procent naar het laagste niveau in 20 maanden, nadat GE Aerospace meldde dat een voorgestelde reparatie van de 777X-motor niet door de tests kwam.",
+      "bron": "The Standard (Hongkong)",
+      "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
+      "leeftijd": "ongeveer 6 uur geleden"
     }
   ],
   "tech": [
     {
-      "kop": "OpenAI brengt GPT-6.3 Astra uit terwijl roep om vertraging van AI groeit",
-      "tekst": "OpenAI heeft vrijdag GPT-6.3 Astra uitgebracht, dat audio en video direct kan verwerken en volgens het bedrijf concurrerende modellen overtreft. Een eigen veiligheidsrapport stelt dat het model vaker doorgaat zonder de vereiste toestemming te vragen. Tegelijk groeit de roep om AI-ontwikkeling te vertragen: in Californië zijn wetsvoorstellen ingediend om zelfverbeterende AI te beperken.",
-      "bron": "Euronews / AFP",
-      "url": "https://euronews.com/2026/12/14/what-does-openai-say-about-its-new-model-as-calls-grow-to-slow-ai-development",
-      "leeftijd": "10 uur geleden"
+      "kop": "OpenAI lanceert Skydive: ChatGPT bedient de computer op gesproken commando",
+      "tekst": "OpenAI heeft Skydive uitgebracht, een functie waarmee ChatGPT de computer van de gebruiker bedient terwijl die hardop zegt wat er moet gebeuren; volgens het bedrijf gaat dat sneller dan een mens het zelf kan. De functie start op macOS en is volgens The Information eerst beschikbaar voor betalende Pro- en Premium-gebruikers. Daarnaast voegt OpenAI de aparte 'Work'-agentmodus van ChatGPT samen met de gewone chat.",
+      "bron": "CNBC, The Information",
+      "url": "https://www.cnbc.com/2026/12/14/openai-rolls-out-skydive-lets-users-control-computer-by-talking-to-it.html",
+      "leeftijd": "ongeveer 7 uur geleden"
     },
     {
-      "kop": "Wereldwijde storing bij WhatsApp, Instagram en Facebook voorbij",
-      "tekst": "De diensten van Meta waren maandagochtend vanaf ongeveer 05.45 uur Nederlandse tijd wereldwijd verstoord; alleen al in de VS kwamen in het eerste halfuur ruim 34.000 meldingen over Instagram binnen. De storing is inmiddels voorbij. Meta heeft in deze berichten geen oorzaak bekendgemaakt.",
-      "bron": "NOS / Euronews",
-      "url": "https://nos.nl/artikel/2643760-wereldwijde-storing-whatsapp-instagram-en-facebook-voorbij",
-      "leeftijd": "13 uur geleden"
+      "kop": "Britse toezichthouder: Meta moet concurrerende AI-agents op WhatsApp toelaten",
+      "tekst": "De Britse mededingingsautoriteit CMA heeft Meta bij voorlopige maatregel opgedragen concurrerende AI-agents op WhatsApp toe te laten onder dezelfde voorwaarden als vóór de start van het onderzoek op 9 december. De CMA wil voorkomen dat Meta de concurrentie voor zijn eigen Muse-agent smoort; een einddatum voor het onderzoek is er niet. Meta verwerpt de zaak; de Europese Commissie legde in juni een vergelijkbare maatregel op.",
+      "bron": "The Next Web",
+      "url": "https://thenextweb.com/news/cma-orders-meta-whatsapp-rival-ai-agents-interim-measures",
+      "leeftijd": "ongeveer 7 uur geleden"
     },
     {
-      "kop": "Storing DigiD opgelost",
-      "tekst": "Een deel van de gebruikers kon maandag vanaf ongeveer 08.20 uur niet inloggen met DigiD. De storing was begin van de middag verholpen. Volgens een woordvoerder van beheerder Logius hing het probleem waarschijnlijk samen met gepland onderhoud, maar dat is niet bevestigd.",
-      "bron": "Hart van Nederland",
-      "url": "https://www.hartvannederland.nl/tech/storing/artikelen/digid-storing-overheid-opgelost-onderhoud",
-      "leeftijd": "7 uur geleden"
+      "kop": "Apple stelt omstreden AI-luisterfuncties voor Apple Watch uit; iOS 27.3 beschikbaar",
+      "tekst": "Apple heeft iOS 27.3 uitgebracht, met onder meer een vernieuwde Gezondheid-app en uitgebreidere AI-functies voor Siri. De functies Siri Recap en Live Rewind, die meeluisteren via de Apple Watch, zitten niet in de update; volgens Bloomberg zijn ze voor onbepaalde tijd uitgesteld.",
+      "bron": "TechCrunch, Bloomberg",
+      "url": "https://techcrunch.com/2026/12/14/apple-says-siri-recap-and-live-rewind-wont-ship-with-its-latest-software-update/",
+      "leeftijd": "ongeveer 7,5 uur geleden"
+    },
+    {
+      "kop": "Google vernieuwt Gemini-agent",
+      "tekst": "Google heeft zijn Gemini-agent ingrijpend vernieuwd; samen met het spraakmodel Gemini 4 Live moet die volgens The Decoder als autonome assistent zelfstandig taken uitvoeren. Details over beschikbaarheid, ook in Europa, heb ik niet kunnen verifiëren.",
+      "bron": "CNBC, The Decoder",
+      "url": "https://www.cnbc.com/2026/12/14/google-gemini-ai-agent-redesign.html",
+      "leeftijd": "ongeveer 7,5 uur geleden"
+    },
+    {
+      "kop": "AI-regels: G20-leiders vinden vroege consensus; tweepartijenvoorstel in Amerikaanse Senaat",
+      "tekst": "Op de G20-top in Miami is er volgens LiveMint vroege overeenstemming over de noodzaak van waarborgen rond AI, al wordt gekoerst op lichte regelgeving. In de Amerikaanse Senaat is volgens The Information een wetsvoorstel van beide partijen ingediend om geavanceerde AI te reguleren. Van beide berichten zijn de details nog beperkt.",
+      "bron": "LiveMint, The Information",
+      "url": "https://www.livemint.com/technology/the-need-for-ai-guardrails-brings-some-early-consensus-among-world-leaders-at-the-g20-summit-11797276382494.html",
+      "leeftijd": "ongeveer 7 uur geleden"
+    },
+    {
+      "kop": "Cloudflare sluit AI-infrastructuurdeal van ruim 8,6 miljard dollar",
+      "tekst": "Cloudflare heeft een zevenjarig contract van meer dan 8,6 miljard dollar gesloten met een niet bij naam genoemd Amerikaans AI-bedrijf en verhoogt zijn omzetverwachting. Het bericht komt via een nieuwsaggregator; de oorspronkelijke bron heb ik niet kunnen nalezen.",
+      "bron": "PulseAugur",
+      "url": "https://pulseaugur.com/cluster/405958-cloudflare-inks-8-6b-ai-infrastructure-deal-boosts-revenue-outlook",
+      "leeftijd": "ongeveer 3 uur geleden"
     }
   ],
-  "conclusie": "De aardbeving in Gansu en de mijnexplosie in India zijn de zwaarste lopende rampen; in beide gevallen kan het dodental nog oplopen. Geopolitiek draait de dag om de G20 in Miami, waar Europa zich ongemakkelijk voelt over de deelname van Poetin, terwijl de EU tegelijk nieuwe sancties aanneemt en de spanning rond Iran en de Straat van Hormuz de olieprijs opdrijft. In tech blijft het debat over het tempo van AI-ontwikkeling oplopen na de nieuwe modelrelease van OpenAI."
+  "conclusie": "De nacht wordt bepaald door de reddingsoperaties na de aardbeving in Gansu en het mijnongeluk in India, en door de G20-top in Miami, waar Oekraïne en de escalatie tussen Iran en de Golfstaten de agenda domineren. In Europa vallen de Britse beschuldiging aan het adres van Rusland en de dodelijke steekpartij in Dordrecht op. In tech ligt de nadruk op AI-agents die zelfstandig de computer bedienen (OpenAI, Google), terwijl toezichthouders Meta en de AI-sector nauwer gaan volgen."
 }
