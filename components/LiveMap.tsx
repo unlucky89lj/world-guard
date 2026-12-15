@@ -30,9 +30,9 @@ const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<L
 const LIVE_URL = `${BASE}/data/live.json`;
 type Beeld = 'overzicht' | 'kaart' | 'nieuws';
 const BEELDEN: [Beeld, string][] = [['overzicht', 'Overzicht'], ['kaart', 'Kaart'], ['nieuws', 'Nieuws']];
-const PRIVE = { vliegtuigen: '#FF6FB5', schepen: '#F2EEE8', webcams: '#E6FF4D' }; // privévluchten roze, jachten wit, verkeerscamera's geel
+const PRIVE = { vliegtuigen: '#FF6FB5', schepen: '#F2EEE8', webcams: '#E6FF4D', live: '#FFFFFF' }; // privévluchten roze, jachten wit, verkeerscamera's geel, webcams met livebeeld een witte rand
 type Deel = keyof typeof PRIVE; // lagen met een eigen kleur en een knop 'alleen deze'
-const DEEL_NAAM: Record<Deel, string> = { vliegtuigen: 'privé', schepen: 'jachten', webcams: 'verkeer' };
+const DEEL_NAAM: Record<Deel, string> = { vliegtuigen: 'privé', schepen: 'jachten', webcams: 'verkeer', live: 'live' };
 const SEV_R = { k: 9, w: 7, o: 4 } as const;
 const DETAIL_ZOOM = 6;  // daaronder worden vliegtuigen en schepen samengevoegd tot bolletjes
 const FRESH_MIN = 20;   // ouder dan dit: oranje lampje
@@ -141,6 +141,8 @@ export default function LiveMap() {
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
   const [sel, setSel] = useState<Detail | null>(null);
+  const [camDag, setCamDag] = useState(false); // webcam met livestream: live of de beelden van vandaag
+  useEffect(() => setCamDag(false), [sel]);
   const [zoekOpen, setZoekOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [base, setBase] = useState<Base>('satelliet');
@@ -149,8 +151,8 @@ export default function LiveMap() {
   const [routes, setRoutes] = useState<Record<string, Route>>({});
   const [toets, setToets] = useState('⌘K'); // pas in de browser bepalen, anders verschilt de pagina van de gebouwde versie
   useEffect(() => { if (!/Mac|iPhone|iPad/.test(navigator.platform)) setToets('Ctrl K'); }, []);
-  const [prive, setPrive] = useState({ vliegtuigen: 0, schepen: 0, webcams: 0 });
-  const [alleen, setAlleen] = useState({ vliegtuigen: false, schepen: false, webcams: false }); // alleen privévluchten, jachten of verkeerscamera's tonen
+  const [prive, setPrive] = useState({ vliegtuigen: 0, schepen: 0, webcams: 0, live: 0 });
+  const [alleen, setAlleen] = useState({ vliegtuigen: false, schepen: false, webcams: false, live: false }); // alleen privévluchten, jachten of verkeerscamera's tonen
   const alleenRef = useRef(alleen), hertekenRef = useRef<() => void>(() => {});
   const wisselAlleen = (id: Deel) => {
     alleenRef.current = { ...alleenRef.current, [id]: !alleenRef.current[id] };
@@ -355,9 +357,12 @@ export default function LiveMap() {
       // Verkeerscamera's zijn er maar een paar tussen duizend webcams: eigen kleur, iets groter, en bovenop getekend
       const tekenCams = () => {
         g.webcams.clearLayers();
-        const alleenVerkeer = alleenRef.current.webcams;
-        for (const c of data.current.cams) if (!c.verkeer && !alleenVerkeer) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
-        for (const c of data.current.cams) if (c.verkeer) dot(c.lat, c.lon, PRIVE.webcams, 6, cam(c)).addTo(g.webcams);
+        // Twee knoppen op deze laag: 'verkeer' en 'live'. Staat er een aan, dan blijft alleen over wat bij een aangezette knop hoort
+        const { webcams: verkeer, live } = alleenRef.current, alles = !verkeer && !live;
+        for (const c of data.current.cams) if (alles && !c.verkeer && !c.live) dot(c.lat, c.lon, COLOR.webcams, 4, cam(c)).addTo(g.webcams);
+        for (const c of data.current.cams) if (c.verkeer && (alles || verkeer)) dot(c.lat, c.lon, PRIVE.webcams, 6, cam(c)).addTo(g.webcams);
+        // Livebeeld: groene stip met witte rand, bovenop, zodat je ze tussen de fotocamera's terugvindt
+        for (const c of data.current.cams) if (c.live && (alles || live)) L.circleMarker([c.lat, c.lon], { radius: 5, color: PRIVE.live, weight: 2, fillColor: COLOR.webcams, fillOpacity: 1 }).on('click', pick(cam(c))).addTo(g.webcams);
       };
       hertekenRef.current = () => { drawDense(true); tekenCams(); };
       m.on('moveend', () => drawDense(true)); // alleen wat in beeld is wordt getekend, dus na elke verschuiving opnieuw (moveend volgt ook op zoomen)
@@ -509,7 +514,7 @@ export default function LiveMap() {
           drawDense(true);
           tekenCams();
           setCount((n) => ({ ...n, vliegtuigen: d.planes?.length ?? 0, schepen: d.ships.length, webcams: d.cams.length }));
-          setPrive({ vliegtuigen: (d.planes ?? []).filter((x) => isPrive(x.call)).length, schepen: d.ships.filter((x) => x.jacht).length, webcams: d.cams.filter((x) => x.verkeer).length });
+          setPrive({ vliegtuigen: (d.planes ?? []).filter((x) => isPrive(x.call)).length, schepen: d.ships.filter((x) => x.jacht).length, webcams: d.cams.filter((x) => x.verkeer).length, live: d.cams.filter((x) => x.live).length });
           setStamp(d.generatedAt);
           setRoutes(d.routes && typeof d.routes === 'object' ? d.routes : {});
           fetch(`${BASE}/data/geschiedenis.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!dead) setHist(parseGeschiedenis(j)); }).catch(() => {}); // grafieken over tijd zijn een extra
@@ -562,7 +567,10 @@ export default function LiveMap() {
     }
     if (t.soort === 'vliegtuigen') toonOndanksFilter('vliegtuigen', isPrive(d.planes[t.index].call));
     if (t.soort === 'schepen') toonOndanksFilter('schepen', !!d.ships[t.index].jacht);
-    if (t.soort === 'webcams') toonOndanksFilter('webcams', !!d.cams[t.index].verkeer);
+    if (t.soort === 'webcams') { // gezochte camera valt buiten de aangezette knoppen: dan gaan die uit
+      const c = d.cams[t.index], a = alleenRef.current;
+      if ((a.webcams || a.live) && !((a.webcams && c.verkeer) || (a.live && c.live))) { toonOndanksFilter('webcams', false); toonOndanksFilter('live', false); }
+    }
     const det = t.soort === 'satellieten' ? sat(d.sats[t.index], satPos(d.sats[t.index], Date.now())) : t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
     map.current?.setView([t.lat, t.lon], Math.max(map.current.getZoom(), 8));
     setBeeld('kaart');
@@ -639,7 +647,19 @@ export default function LiveMap() {
                   {sel.ringen.some((r) => r.soort === 'tsunami') && ' Blauwe ringen: geschatte aankomst van een golf op open oceaan. Volg altijd de lokale instanties.'}
                 </p>
               )}
-              {sel.speler ? (
+              {sel.speler && sel.stream && (
+                <div className="camkeuze" role="group" aria-label="Welk beeld">
+                  <button className="btn" aria-pressed={!camDag} onClick={() => setCamDag(false)}>Live</button>
+                  <button className="btn" aria-pressed={camDag} onClick={() => setCamDag(true)}>Vandaag</button>
+                </div>
+              )}
+              {sel.speler && sel.stream && !camDag ? (
+                <>
+                  {/* De livestream is van de eigenaar van de webcam; Windy toont hem op een eigen pagina en die past in dit kader */}
+                  <iframe className="camspeler camlive" key={sel.stream} src={sel.stream} title={`Livestream: ${sel.title}`} allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups" referrerPolicy="strict-origin-when-cross-origin" />
+                  <p className="camuitleg">Livestream van de eigenaar van de webcam, via Windy. Blijft het beeld leeg of staat er een melding, kies dan Vandaag.</p>
+                </>
+              ) : sel.speler ? (
                 <>
                   <iframe className="camspeler" key={sel.speler} src={sel.speler} title={`Webcambeelden van vandaag: ${sel.title}`} allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups" referrerPolicy="strict-origin-when-cross-origin" />
                   <p className="camuitleg">{sel.stream ? 'Beelden van vandaag; druk op afspelen. Deze webcam heeft ook een livestream.' : 'Beelden van vandaag; druk op afspelen. Deze webcam maakt foto\'s, geen video.'}</p>
@@ -682,11 +702,11 @@ export default function LiveMap() {
                 <span className="laagtekst">
                   <b>{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</b>
                   <small>{l.label.toLowerCase()}</small>
-                  {l.id in PRIVE && (prive[l.id as Deel] > 0 || alleen[l.id as Deel]) && (
-                    <button className="waarvan" aria-pressed={alleen[l.id as Deel]} onClick={() => wisselAlleen(l.id as Deel)} title={alleen[l.id as Deel] ? 'Alles weer tonen' : 'Alleen deze tonen'}>
-                      <i style={{ background: PRIVE[l.id as Deel] }} />{prive[l.id as Deel].toLocaleString('nl-NL')} {DEEL_NAAM[l.id as Deel]}
+                  {((l.id in PRIVE ? [l.id] : []) as Deel[]).concat(l.id === 'webcams' ? ['live'] : []).filter((d) => prive[d] > 0 || alleen[d]).map((d) => (
+                    <button key={d} className="waarvan" aria-pressed={alleen[d]} onClick={() => wisselAlleen(d)} title={alleen[d] ? 'Alles weer tonen' : 'Alleen deze tonen'}>
+                      <i style={d === 'live' ? { background: COLOR.webcams, outline: `2px solid ${PRIVE.live}` } : { background: PRIVE[d] }} />{prive[d].toLocaleString('nl-NL')} {DEEL_NAAM[d]}
                     </button>
-                  )}
+                  ))}
                   {on[l.id] && notes[l.id] && <em>{notes[l.id]!.replace(/^[A-Za-z]+: /, '')}</em>}
                 </span>
                 <button className="oog" aria-pressed={on[l.id]} onClick={() => toggle(l.id)} aria-label={`${l.label} ${on[l.id] ? 'verbergen' : 'tonen'}`}>
