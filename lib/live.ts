@@ -5,8 +5,9 @@ import { safeUrl } from './parse.ts';
 export interface Ship { id: number; name: string; lat: number; lon: number; sog: number; cog: number; time: string; jacht?: true }
 /** AIS-scheepstype 36 (zeilvaartuig) en 37 (pleziervaartuig): jachten en andere privéboten. */
 const isJacht = (type: unknown) => type === 36 || type === 37;
-/** speler: Windy-speler met de beelden van vandaag (voor een iframe); live: livestream, alleen als de webcam die heeft. */
-export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string; speler?: string; live?: string }
+/** speler: Windy-speler met de beelden van vandaag (voor een iframe); live: livestream, alleen als de webcam die heeft.
+ * verkeer: verkeerscamera van Rijkswaterstaat; daar is de speler zelf een livestream. */
+export interface Cam { id: string; title: string; place: string; lat: number; lon: number; img: string; url: string; speler?: string; live?: string; verkeer?: true }
 /** Alleen adressen van Windy zelf mogen in een iframe; een livestream van een derde wordt een gewone link. */
 export const vanWindy = (url: string) => /^https:\/\/([a-z0-9-]+\.)*windy\.com\//.test(url);
 export interface Plane { id: string; call: string; country: string; lat: number; lon: number; alt: number | null; kmh: number | null; hdg: number | null }
@@ -468,4 +469,18 @@ export function parseNieuwsupdate(json: any): Nieuwsupdate | null {
   });
   const uit = { tijd: new Date(t).toISOString(), rampen: lijst(json.rampen), wereld: lijst(json.wereld), tech: lijst(json.tech), conclusie: txt(json.conclusie, 700) };
   return uit.rampen.length + uit.wereld.length + uit.tech.length || uit.conclusie ? uit : null;
+}
+
+/** De livestreams van de verkeerscamera's staan bij INMOVES; alleen dat adres mag in een iframe. */
+export const vanInmoves = (url: string) => /^https:\/\/stream\.inmoves\.nl\//.test(url);
+
+/** Antwoord van api.rwsverkeersinfo.nl/api/cameras/: de verkeerscamera's langs de snelwegen die Rijkswaterstaat op zijn eigen site toont. */
+export function parseVerkeerscameras(json: any): Cam[] {
+  if (!Array.isArray(json)) return [];
+  return json.flatMap((c: any): Cam[] => {
+    const lat = Number(c?.latitude), lon = Number(c?.longitude), speler = safeUrl(c?.stream_url), url = safeUrl(c?.static_url);
+    const title = [txt(c?.road, 10), txt(c?.near, 50)].filter(Boolean).join(' ');
+    if (c?.latitude == null || c?.longitude == null || !pos(lat, lon) || !vanInmoves(speler) || !vanInmoves(url) || !title) return [];
+    return [{ id: `rws-${txt(c?.id, 12)}`, title, place: txt(c?.location_description, 120), lat, lon, img: '', url, speler, verkeer: true }];
+  });
 }

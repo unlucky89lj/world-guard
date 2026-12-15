@@ -2,7 +2,7 @@
 // De sleutels staan als GitHub-secrets (OPENSKY_CLIENT_ID/SECRET, AISSTREAM_KEY, WINDY_KEY) en komen nooit in de browser.
 // Mislukt er iets, dan gaat de build gewoon door: de kaart toont dan de foutmelding.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { isPrive, parseAis, parseDigitraffic, parseOpenSky, parseOpenWaters, parseRoute, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
+import { isPrive, parseAis, parseDigitraffic, parseOpenSky, parseOpenWaters, parseRoute, parseVerkeerscameras, parseWindy, topVluchten, type Cam, type LiveData, type Plane, type Ship } from '../lib/live.ts';
 
 const OPENSKY_TOKEN = 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
 
@@ -115,6 +115,15 @@ async function camPages(key: string): Promise<Cam[]> {
   return all;
 }
 
+// Verkeerscamera's van Rijkswaterstaat (livestreams van INMOVES), zoals op rwsverkeersinfo.nl; geen sleutel nodig
+async function verkeerscameras(): Promise<Cam[]> {
+  const res = await fetch('https://api.rwsverkeersinfo.nl/api/cameras/', { headers: { Accept: 'application/json', 'User-Agent': 'world-guard (github.com/unlucky89lj/world-guard)' }, signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw new Error(`Verkeerscamera's: Rijkswaterstaat gaf foutcode ${res.status}`);
+  const uit = parseVerkeerscameras(await res.json());
+  console.log(`Verkeerscamera's: ${uit.length}`);
+  return uit;
+}
+
 const body: LiveData = { planes: [], ships: [], cams: [], errors: [], generatedAt: new Date().toISOString() };
 // Geplakte sleutels bevatten vaak spaties, enters of aanhalingstekens uit credentials.json
 const clean = (v?: string) => v?.trim().replace(/^["']+|["',]+$/g, '').trim() || undefined;
@@ -129,8 +138,10 @@ await Promise.all([
     for (const r of bronnen) if (r.status === 'fulfilled') { for (const sh of r.value) if (sh.sog >= VAART) alle.set(sh.id, sh); } else body.errors.push(r.reason?.message?.startsWith('Schepen') ? r.reason.message : 'Schepen: een bron was niet bereikbaar');
     body.ships = [...alle.values()];
   }),
-  WINDY_KEY ? cams(WINDY_KEY).then((c) => { body.cams = c; }, (e) => body.errors.push(e.message))
-    : body.errors.push('Webcams: geen WINDY_KEY ingesteld'),
+  // Twee bronnen voor één laag: valt er één uit, dan blijft de andere staan
+  Promise.allSettled([WINDY_KEY ? cams(WINDY_KEY) : Promise.reject(new Error('Webcams: geen WINDY_KEY ingesteld')), verkeerscameras()]).then((r) => {
+    for (const x of r) if (x.status === 'fulfilled') body.cams.push(...x.value); else body.errors.push(x.reason?.message?.match(/^(Webcams|Verkeerscamera)/) ? x.reason.message : "Verkeerscamera's: Rijkswaterstaat niet bereikbaar");
+  }),
 ]);
 // Route (vertrek en aankomst) voor de vluchtkaartjes: het radiosignaal bevat die niet, adsbdb.com zoekt hem op bij de roepnaam
 body.routes = {};

@@ -40,7 +40,7 @@ interface Detail {
   title: string; soort: string; icon: string; color: string; lat: number; lon: number;
   vakjes: [label: string, waarde: string, alarm?: boolean][];
   balken?: [label: string, waarde: number, max: number, tekst: string][];
-  sub?: string; img?: string; speler?: string; stream?: string; link?: [string, string];
+  sub?: string; img?: string; speler?: string; stream?: string; isLive?: boolean; link?: [string, string];
   ringen?: Ring[];
 }
 const nl = (n: number) => n.toLocaleString('nl-NL');
@@ -59,7 +59,11 @@ const ship = (s: Ship): Detail => ({
   balken: [['Snelheid', s.sog, 30, `${s.sog.toFixed(1).replace('.', ',')} knopen (${Math.round(s.sog * 1.852)} km/u)`]],
   link: [`https://www.marinetraffic.com/nl/ais/details/ships/mmsi:${s.id}`, 'Bekijk op MarineTraffic'],
 });
-const cam = (c: Cam): Detail => ({
+const cam = (c: Cam): Detail => c.verkeer ? {
+  // Verkeerscamera: de speler is zelf de livestream, dus die staat direct in het kaartje
+  title: c.title, soort: 'Verkeerscamera · Rijkswaterstaat', icon: 'webcams', color: COLOR.webcams, lat: c.lat, lon: c.lon, sub: c.place,
+  vakjes: [], link: [c.url, 'Bekijk bij INMOVES'], speler: c.speler, isLive: true,
+} : ({
   title: c.title, soort: 'Webcam · Windy', icon: 'webcams', color: COLOR.webcams, lat: c.lat, lon: c.lon, sub: c.place,
   vakjes: [], img: c.img || undefined, link: [c.url, 'Bekijk op Windy'],
   // In het kaartje altijd de speler met de beelden van vandaag: die speelt daar af. De livestream is van de eigenaar van de webcam,
@@ -622,8 +626,8 @@ export default function LiveMap() {
               )}
               {sel.speler ? (
                 <>
-                  <iframe className="camspeler" key={sel.speler} src={sel.speler} title={`Webcambeelden van vandaag: ${sel.title}`} allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups" referrerPolicy="strict-origin-when-cross-origin" />
-                  <p className="camuitleg">{sel.stream ? 'Beelden van vandaag; druk op afspelen. Deze webcam heeft ook een livestream.' : 'Beelden van vandaag; druk op afspelen. Deze webcam maakt foto\'s, geen video.'}</p>
+                  <iframe className="camspeler" key={sel.speler} src={sel.speler} title={`${sel.isLive ? 'Livebeeld' : 'Webcambeelden van vandaag'}: ${sel.title}`} allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups" referrerPolicy="strict-origin-when-cross-origin" />
+                  <p className="camuitleg">{sel.isLive ? 'Livebeeld van de weg. Bron: INMOVES, via Rijkswaterstaat.' : sel.stream ? 'Beelden van vandaag; druk op afspelen. Deze webcam heeft ook een livestream.' : 'Beelden van vandaag; druk op afspelen. Deze webcam maakt foto\'s, geen video.'}</p>
                 </>
               ) : sel.img && <img src={sel.img} alt={`Webcambeeld: ${sel.title}`} width={400} height={225} />}
               {sel.stream && <a className="btn camstream" href={sel.stream} target="_blank" rel="noopener noreferrer">Open de livestream ↗</a>}
