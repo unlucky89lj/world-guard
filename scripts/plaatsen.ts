@@ -24,7 +24,7 @@ for (const i of body.items) {
       nieuw++;
     } catch (e) { mislukt++; console.warn(`Gebied opzoeken mislukt voor ${sleutel}: ${String(e).slice(0, 80)}`); }
   }
-  const gebied = cache[sleutel];
+  const gebied = cache[sleutel]?.replace(/\s*[\u0600-\u06FF]+/g, ''); // sommige namen komen dubbel, ook in Arabisch schrift: alleen de Latijnse vorm tonen
   if (!gebied) continue; // onbekend of mislukt: de melding blijft zoals GDACS hem gaf
   const land = i.place ?? '';
   i.place = land && !gebied.includes(land) ? `${gebied}, ${land}` : gebied;
