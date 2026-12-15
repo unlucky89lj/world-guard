@@ -255,7 +255,7 @@ export default function Overzicht({ planes, rampen, nieuws, update, sats, hist, 
           <h2>Rampen per dag <small>hoogste aantal per dag, deze week</small></h2>
           <div className="ov-week">
             {week.map((d, i) => (
-              <div key={i}><b>{d.n ?? '·'}</b><i style={{ height: d.n === null ? 2 : `${Math.max(6, (d.n / Math.max(1, ...week.map((w) => w.n ?? 0))) * 40)}px`, opacity: d.n === null ? 0.25 : 1 }} /><small>{d.dag}</small></div>
+              <div key={i} className={i === week.length - 1 ? 'nu' : undefined}><b>{d.n ?? '·'}</b><i style={{ height: d.n === null ? 2 : `${Math.max(6, (d.n / Math.max(1, ...week.map((w) => w.n ?? 0))) * 40)}px`, opacity: d.n === null ? 0.25 : i === week.length - 1 ? 1 : 0.45 }} /><small>{d.dag}</small></div>
             ))}
           </div>
         </div>

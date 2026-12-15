@@ -495,7 +495,9 @@ export default function LiveMap() {
 
       // Zeekabels en windparken: één keer per week ververst door GitHub Actions
       fetch(`${BASE}/data/vast.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<VastData>).then((d) => {
-        for (const k of d.kabels) L.polyline(k.lijn, { pane: 'lijnen', color: COLOR.kabels, weight: 1.6, opacity: 0.75, dashArray: k.soort === 'stroom' ? '6 4' : undefined })
+        for (const k of d.kabels) L.polyline(k.lijn, { pane: 'lijnen', color: COLOR.kabels, weight: 1.2, opacity: 0.35, dashArray: k.soort === 'stroom' ? '6 4' : undefined })
+          // rustig op de achtergrond (ze overstemden Europa); onder de muis licht de kabel op
+          .on('mouseover', (e) => e.target.setStyle({ weight: 2.2, opacity: 0.95 })).on('mouseout', (e) => e.target.setStyle({ weight: 1.2, opacity: 0.35 }))
           .on('click', (e) => { L.DomEvent.stopPropagation(e); setSel(kabel(k, e.latlng.lat, e.latlng.lng)); }).addTo(g.kabels);
         for (const w of d.windparken) {
           const layer = w.vlak
@@ -713,7 +715,7 @@ export default function LiveMap() {
                 <span className="laagicoon" style={{ color: l.color }}><Icon name={l.id} /></span>
                 <span className="laagtekst">
                   <b>{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</b>
-                  <small>{l.label.toLowerCase()}</small>
+                  <small>{l.label.toLowerCase()}{on[l.id] ? '' : ' · uit'}</small>
                   {((l.id in PRIVE ? [l.id] : []) as Deel[]).concat(l.id === 'webcams' ? ['live'] : []).filter((d) => prive[d] > 0 || alleen[d]).map((d) => (
                     <button key={d} className="waarvan" aria-pressed={alleen[d]} onClick={() => wisselAlleen(d)} title={alleen[d] ? 'Alles weer tonen' : 'Alleen deze tonen'}>
                       <i style={d === 'live' ? { background: COLOR.webcams, outline: `2px solid ${PRIVE.live}` } : { background: PRIVE[d] }} />{prive[d].toLocaleString('nl-NL')} {DEEL_NAAM[d]}

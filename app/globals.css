@@ -452,3 +452,16 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 /* Heel brede schermen: de kolommen van het overzicht groeien mee, anders blijven het smalle strookjes met kleine tekst */
 @media (min-width: 2200px) { .overzicht { grid-template-columns: 450px minmax(0, 1fr) 450px; } .overzicht > .ov-kolom { zoom: 1.5; } }
 @media (min-width: 3200px) { .overzicht { grid-template-columns: 600px minmax(0, 1fr) 600px; } .overzicht > .ov-kolom { zoom: 2; } }
+
+/* Verfijning na de visuele controle: rustiger nieuwsblok met meer contrast, scanbare nieuwsupdate, duidelijker uit-stand, grafieken met houvast */
+.ov-update { background: rgba(232,230,225,.05); color: var(--ink); }
+.nu-kolommen ol { gap: 0; }
+.nu-kolommen li { padding: 16px 0; }
+.nu-kolommen li + li { border-top: 1px solid var(--line); }
+.nu-kolommen li:first-child { padding-top: 4px; }
+.nu-kolommen strong { font-size: 17px; }
+.nu-kolommen small, .nu-leeg { color: var(--ink-2); }
+.lagen li.uit { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(232,230,225,.03) 6px 12px); }
+.ov-staven { background: linear-gradient(rgba(232,230,225,.14) 1px, transparent 1px) 0 0 / 100% 50%; border-bottom: 1px solid rgba(232,230,225,.14); }
+.ov-week > div.nu i { background: var(--warn); }
+.ov-week > div.nu b, .ov-week > div.nu small { color: var(--ink); }
