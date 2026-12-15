@@ -536,6 +536,7 @@ export const streamInKader = (html: string): boolean => streamAdres(html) !== ''
 /**
  * Geeft de speler van de eigenaar zeker géén beeld? Elke regel komt uit een telling in de browser (december 2026, 91 streams, 18 zonder beeld):
  * een videolijst (.m3u8) of YouTube-stream bleef in een kader altijd leeg, sommige spelers verbieden een kader (X-Frame-Options) of bestaan niet meer (404),
+ * wizjer toont zijn hele website in plaats van een speler,
  * en ipcamlive geeft een lege pagina, de melding "cannot be embedded" of streamavailable 0 in zijn statusantwoord (staat).
  * Bij twijfel (storing, geweigerd verzoek) blijft de stream meetellen.
  * shortcut: vaste regels per aanbieder, en een camera die tijdens de dagelijkse keuring even uit de lucht is telt die dag niet mee; uitbreiden als een nieuwe telling andere dode spelers laat zien.
@@ -543,7 +544,7 @@ export const streamInKader = (html: string): boolean => streamAdres(html) !== ''
 export function spelerDood(adres: string, status: number, html: string, xfo = '', staat = ''): boolean {
   let u: URL;
   try { u = new URL(adres); } catch { return true; }
-  return /(^|\.)(youtube\.com|youtube-nocookie\.com)$/i.test(u.hostname) || /\.m3u8$/i.test(u.pathname)
+  return /(^|\.)(youtube\.com|youtube-nocookie\.com|wizjer\.pl)$/i.test(u.hostname) || /\.m3u8$/i.test(u.pathname)
     || status === 404 || status === 410 || (status === 200 && !String(html ?? '').trim())
     || /^(deny|sameorigin)$/i.test(xfo.trim()) || /cannot be embedded/i.test(String(html ?? ''))
     || /"streamavailable"\s*:\s*"?0"?\s*[,}]/.test(staat);
