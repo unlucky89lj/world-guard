@@ -525,7 +525,20 @@ export function parseLondenseCameras(json: any): Cam[] {
  * Kan de livestream van een Windy-webcam in het kaartje spelen? De streampagina van Windy is een dun jasje om de speler van de eigenaar.
  * Alleen een speler op een https-adres werkt binnen onze https-pagina; http blokkeert de browser, en soms meldt Windy dat de stream weg is.
  */
-export function streamInKader(html: string): boolean {
-  const src = /<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(String(html ?? ''))?.[1] ?? '';
-  return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/|$)/i.test(src.trim());
+export function streamAdres(html: string): string {
+  const src = (/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(String(html ?? ''))?.[1] ?? '').trim();
+  return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/|$)/i.test(src) ? src : '';
+}
+export const streamInKader = (html: string): boolean => streamAdres(html) !== '';
+
+/**
+ * Geeft de speler van de eigenaar zeker géén beeld? Nagekeken in de browser (december 2026): bij deze twee aanbieders bleef elke camera leeg,
+ * en een verwijderde of afgeschermde camera meldt dat in de pagina zelf. Bij twijfel (storing, geweigerd verzoek) blijft de stream meetellen.
+ * shortcut: vaste lijst van aanbieders en meldingen; uitbreiden als er in de steekproef nieuwe dode spelers opduiken.
+ */
+const DODE_AANBIEDERS = /(^|\.)(youtube\.com|youtube-nocookie\.com|comunitatvalenciana\.com)$/i;
+export function spelerDood(adres: string, status: number, html: string): boolean {
+  let host = '';
+  try { host = new URL(adres).hostname; } catch { return true; }
+  return DODE_AANBIEDERS.test(host) || status === 404 || status === 410 || /cannot be embedded|camera deleted/i.test(String(html ?? ''));
 }
