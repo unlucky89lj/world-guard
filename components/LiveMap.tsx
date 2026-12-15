@@ -98,7 +98,7 @@ const sat = (s: SatEl, p: ReturnType<typeof satPos>): Detail => ({
 });
 const SEV_NUM = { k: 3, w: 2, o: 1 } as const;
 const ramp = (i: FeedItem): Detail => ({
-  title: headline(i), soort: `${kindLabel(i.kind)} · ${SEV_LABEL[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!, sub: i.place ?? undefined,
+  title: headline(i), soort: `${kindLabel(i.kind)} · ${SEV_LABEL[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!, sub: i.place ?? undefined, uitleg: i.summary || undefined,
   vakjes: [['Soort', kindLabel(i.kind)], ['Ernst', SEV_LABEL[i.sev], i.sev === 'k'], ['Waarde', i.value || '—'], ['Bron', i.source], ['Gemeld', ago(i.time, Date.now())]],
   balken: [['Ernst', SEV_NUM[i.sev], 3, SEV_LABEL[i.sev]]],
   link: [i.url, 'Lees meer'],
@@ -196,7 +196,8 @@ export default function LiveMap() {
       if (dead || !box.current) return;
       const base = savedBase();
       setBase(base);
-      const m = L.map(box.current, { preferCanvas: true, worldCopyJump: true, minZoom: 2 }).setView([30, 10], 3);
+      // tolerance: een stip van 4 px is met een vinger niet te raken, dus 10 px speling eromheen
+      const m = L.map(box.current, { preferCanvas: true, renderer: L.canvas({ tolerance: 10 }), worldCopyJump: true, minZoom: 2 }).setView([30, 10], 3);
       map.current = m;
       // Twee achtergronden: satelliet (EOX Sentinel-2, gratis niet-commercieel met bronvermelding) en kaart (OSM, donker gemaakt)
       const eox = 'https://tiles.maps.eox.at/wmts/1.0.0';
