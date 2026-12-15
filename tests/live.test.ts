@@ -326,7 +326,8 @@ test('livestream in het kaartje: alleen een speler op https, niet http of een me
     'Sorry. The live stream for this webcam is currently not available.', pagina('javascript:alert(1)'), pagina('https://'), '', pagina("https://webtv.feratel.com/webtv/?cam=1"),
   ].map(streamInKader), [true, false, false, false, false, false, false, true]);
   assert.equal(streamInKader("<iframe src='https://www.youtube.com/embed/abc'></iframe>"), true);
-  const { spelerDood } = await import('../lib/live.ts');
+  const { spelerDood, streamAdres } = await import('../lib/live.ts');
+  assert.equal(streamAdres(pagina('https://ipcamlive.com/player/player.php?alias&#x3D;abc&amp;autoplay&#x3D;1')), 'https://ipcamlive.com/player/player.php?alias=abc&autoplay=1');
   assert.deepEqual([
     spelerDood('https://www.youtube.com/embed/abc', 200, ''), spelerDood('https://www.comunitatvalenciana.com/cam', 200, ''),
     spelerDood('https://x.nl/cam', 404, ''), spelerDood('https://ipcamlive.com/p', 200, 'This camera cannot be embedded. Switch'),
