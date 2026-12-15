@@ -1,108 +1,87 @@
 {
-  "tijd": "2026-12-15T04:00:43Z",
+  "tijd": "2026-12-15T04:56:10Z",
   "rampen": [
     {
-      "kop": "Aardbeving Gansu (China): 62 doden, nog 41 vermisten gezocht in vrieskou",
-      "tekst": "Na de beving van maandagochtend 05.00 uur lokale tijd bij Huining in de Noordwest-Chinese provincie Gansu staat het dodental op 62 (60 in Gansu, 2 in buurregio Ningxia), met 121 gewonden. Ruim 900 reddingswerkers zoeken volgens staatsmedia bij sneeuwval en circa -3 graden naar 41 mensen die vermoedelijk vastzitten; wintertenten, kachels en jassen worden aangevoerd. De opgegeven kracht verschilt per bron (5,4 tot 5,8); sinds de vorige update zijn geen nieuwe cijfers gemeld.",
-      "bron": "The New Daily (AAP/Reuters)",
-      "url": "https://www.thenewdaily.com.au/news/world/2026/12/15/china-earthquake-snow",
-      "leeftijd": "ongeveer 7 uur geleden"
+      "kop": "Aardbeving Gansu (China): 62 doden, zoektocht grotendeels afgerond, ruim 7.000 mensen ontheemd",
+      "tekst": "Na de beving van maandag in Huining (provincie Gansu; kracht 5,8 volgens Chinese staatsmedia, 5,4 volgens de USGS) staat het dodental op ten minste 62, met ruim 150 gewonden. Volgens de autoriteiten is het zoek- en reddingswerk grotendeels afgerond en ligt de nadruk nu op noodhulp aan meer dan 7.000 mensen die zijn ondergebracht in tenten of bij familie. Het vriest (circa -4 graden) en voor de komende drie dagen wordt sneeuw verwacht, met temperaturen tot ongeveer -15 graden.",
+      "bron": "AP (via News4Jax)",
+      "url": "https://www.news4jax.com/news/world/2026/12/15/people-displaced-by-deadly-earthquake-in-northwest-china-face-freezing-temperatures/",
+      "leeftijd": "ongeveer 40 minuten geleden"
     },
     {
-      "kop": "Mijnexplosie West-Bengalen (India): 57 mijnwerkers nog ondergronds, kans op overleven klein",
-      "tekst": "Na de explosie van zondag in de Chinakuri-kolenmijn bij Asansol zijn zeker twee doden bevestigd en zitten volgens een deelstaatfunctionaris nog 57 mensen ondergronds. Giftig gas en een beschadigde hoofdventilator houden reddingsploegen tegen; de veiligheidsraad van Coal India noemt de overlevingskans zeer klein. Twee medewerkers van het particuliere bedrijf dat de mijn exploiteert zijn aangehouden; ophoping van methaan geldt voorlopig als oorzaak.",
-      "bron": "Euronews (met AFP)",
-      "url": "https://www.euronews.com/2026/12/14/rescuers-race-to-reach-more-than-50-workers-feared-trapped-after-india-mine-blast",
-      "leeftijd": "ongeveer 11 uur geleden"
+      "kop": "Mijnexplosie West-Bengalen (India): na 36 uur nog vijf niveaus verwijderd van de getroffen zone",
+      "tekst": "Reddingswerkers in de kolenmijn bij Kulti (district Paschim Bardhaman) hebben dinsdagochtend het 27e niveau bereikt; de explosie van zondagavond was op het 32e niveau, ruim 2 kilometer van de ingang en zo'n 340 meter diep. Methaangas vertraagt het werk, omdat de ventilatie stap voor stap moet worden hersteld. Het aantal ingesloten mijnwerkers is onbevestigd (51 tot 57 volgens verschillende functionarissen); er zijn een of twee doden gemeld.",
+      "bron": "Odisha Bytes",
+      "url": "https://odishabytes.com/36-hours-on-bengal-mine-rescuers-reach-27th-level-still-five-levels-from-blast-zone",
+      "leeftijd": "ongeveer 35 minuten geleden"
     },
     {
-      "kop": "Ecuador: noodtoestand van 90 dagen om overstromingen door El Niño",
-      "tekst": "De regering-Noboa heeft zondag voor 90 dagen de nationale noodtoestand uitgeroepen, waarmee circa 980 miljoen dollar vrijkomt voor de aanpak van zware regen en overstromingen. Sinds augustus zijn 63 doden aan El Niño toegeschreven, onder wie drie dit weekend in het zuidwestelijke kustgebied; 281 huizen, 89 kilometer weg en 17 bruggen zijn verwoest. Het schooljaar eindigt vervroegd op 8 januari.",
-      "bron": "Taipei Times (persbureaus)",
-      "url": "https://www.taipeitimes.com/News/world/archives/2026/12/15/2003869511",
-      "leeftijd": "ongeveer 9 uur geleden"
+      "kop": "VS: groot stormsysteem met overstromings- en tornadodreiging in Florida trekt langs de oostkust",
+      "tekst": "Voor ruim 8 miljoen mensen in Midden- en Noord-Florida (onder meer Tampa en Orlando) gold maandag een tornadowaarschuwing, met een overstromingsdreiging van niveau 3 op 4 en plaatselijk 100 tot 200 millimeter regen. Langs de oostkust werden windstoten tot circa 105 km/u verwacht (Boston) en dinsdagmiddag volgt daar een nieuwe regenzone. Het bericht noemt geen slachtoffers of cijfers over stroomuitval.",
+      "bron": "ABC News",
+      "url": "https://abcnews.com/US/8-million-florida-tornado-watch-sprawling-storm-surges/story?id=138902929",
+      "leeftijd": "ongeveer 8 uur geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "G20 in Miami: Poetin spreekt via video, Europese leiders reageren scherp",
-      "tekst": "Op de eerste dag van de G20-top in Doral (Florida) sprak de Russische president Poetin de leiders toe via een videoverbinding; hij ontkende de invasie van Oekraïne en hekelde westerse sancties, wat op scherpe kritiek van Europese leiders stuitte. Poetin zei bereid te zijn met Oekraïne, de VS en Europa aan een vredesregeling te werken, maar pas nadat de Oekraïense leiding haar legitimiteit bevestigt; Kyiv wijst dat af. De top duurt twee dagen.",
-      "bron": "Euronews",
-      "url": "https://www.euronews.com/2026/12/14/putin-hits-out-at-western-sanctions-and-denies-invasion-of-ukraine-at-g20-summit",
-      "leeftijd": "enkele uren geleden (14 december, tijdstip niet vermeld)"
+      "kop": "Aziatische beurzen op laagste niveau in drie weken door aanhoudende AI-zorgen",
+      "tekst": "De MSCI-index voor Azië-Pacific (zonder Japan) daalde dinsdag 1,4 procent naar het laagste punt sinds 25 november; de Kospi verloor 2,4 procent, de Nikkei 0,8 procent. Oracle boekte meer omzet dan verwacht, maar de orderportefeuille kromp na nieuwe Amerikaanse regels voor toegang op afstand tot geavanceerde AI-chips. Olie blijft rond het laagste niveau in vier maanden; deze week volgen rentebesluiten van de ECB, de Bank of Japan en de Bank of England.",
+      "bron": "Reuters (via Business Recorder)",
+      "url": "https://www.brecorder.com/news/40453692/asia-stocks-near-3-week-low-as-oracle-offers-little-relief-to-ai-worries",
+      "leeftijd": "ongeveer 2 uur geleden"
     },
     {
-      "kop": "Trump wil Amerikaanse olie naar China verschepen; Xi pleit voor onbelemmerde handel",
-      "tekst": "President Trump zei op de G20 te werken aan een overeenkomst om Amerikaanse ruwe olie naar China te verschepen voor raffinage; volumes en financiële voorwaarden zijn niet genoemd. De Chinese president Xi riep op tot onbelemmerde handel en bekritiseerde protectionisme.",
-      "bron": "The Standard (Hongkong)",
-      "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
-      "leeftijd": "ongeveer 3 uur geleden"
+      "kop": "Trump tekent handelsakkoord met India; New Delhi spreekt van 500 miljard dollar",
+      "tekst": "President Trump heeft rond de G20-top in Miami een handelsakkoord met India ondertekend, dat volgens India 500 miljard dollar waard is. Indiase aandelen openen naar verwachting hoger. Details over de inhoud van het akkoord zijn in de geraadpleegde berichten niet bevestigd.",
+      "bron": "New Straits Times (persbureaus)",
+      "url": "https://www.nst.com.my/business/economy/2026/12/1599491/trump-signs-trade-deal-india-says-it-worth-us500bil",
+      "leeftijd": "ongeveer 4 uur geleden"
     },
     {
-      "kop": "Israël stelt staatscommissie in naar falen rond 7 oktober 2023",
-      "tekst": "De nieuwe Israëlische regering heeft unaniem besloten tot een staatscommissie van vijf leden die het falen voorafgaand aan de Hamas-aanval van 7 oktober 2023 onderzoekt. De commissie moet binnen twee jaar rapporteren en binnen een jaar een tussenrapport opleveren.",
-      "bron": "The Standard (Hongkong)",
-      "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
-      "leeftijd": "ongeveer 3 uur geleden"
-    },
-    {
-      "kop": "Wall Street sluit ruim 1 procent lager; Boeing op laagste koers in 20 maanden",
-      "tekst": "De S&P 500 sloot maandag 1,17 procent lager op 6.983,69, de Nasdaq verloor 1,19 procent en de Dow Jones 1,01 procent; chip- en AI-aandelen bleven onder druk staan. Boeing zakte tijdens de handel meer dan 5 procent nadat bleek dat GE Aerospace een andere oplossing zoekt voor een motorprobleem van de 777X, waardoor ingebruikname in 2027 onzeker is.",
-      "bron": "The Standard (Hongkong)",
-      "url": "https://www.thestandard.com.hk/news/article/351388/Morning-Recap-December-15-2026",
-      "leeftijd": "ongeveer 3 uur geleden"
-    },
-    {
-      "kop": "Transnistrië kiest nieuwe leider; Moldavië erkent verkiezing niet",
-      "tekst": "In de pro-Russische afvallige regio Transnistrië is vicepremier Vitalie Neagu met 72,8 procent van de stemmen tot leider gekozen. Hij wordt de eerste leider van de zelfverklaarde republiek met de Moldavische nationaliteit; de zittende leider Krasnoselski mocht na twee termijnen niet meer meedoen. De regering in Chisinau erkent de verkiezing niet.",
-      "bron": "Taipei Times (persbureaus)",
-      "url": "https://www.taipeitimes.com/News/world/archives/2026/12/15/2003869511",
-      "leeftijd": "ongeveer 9 uur geleden"
+      "kop": "EU-leiders houden woensdagavond korte top in Brussel met Oekraïne als enig onderwerp",
+      "tekst": "De Europese Raad komt woensdag 16 december na 20.00 uur enkele uren bijeen, na een diner met de Indiase premier Modi. De reguliere top van 17 en 18 december is geschrapt vanwege de politieke situatie in Spanje; het besluit over de financiering van Oekraïne in 2027, waaronder een lening van 45 miljard euro, schuift volgens bronnen door naar de tweede helft van januari. Zelensky wordt op 17 december in Brussel verwacht.",
+      "bron": "European Pravda",
+      "url": "https://www.eurointegration.com.ua/eng/news/2026/12/14/7252105",
+      "leeftijd": "14 december (tijdstip niet vermeld)"
     }
   ],
   "tech": [
     {
-      "kop": "OpenAI lanceert Skydive: computer besturen met de stem, voorlopig niet in de EER",
-      "tekst": "OpenAI heeft Skydive uitgebracht, waarmee ChatGPT een Mac bedient op gesproken aanwijzingen terwijl het via een live videobeeld meekijkt met het scherm. Het bedrijf claimt dat dit vele malen sneller werkt dan de eerdere computerbediening; de genoemde factor verschilt per medium (17 tot 26 keer). De uitrol begint bij betalende Pro-gebruikers buiten de Europese Economische Ruimte, dus nog niet in Nederland.",
-      "bron": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/14/openais-skydive-offers-high-speed-voice-controlled-computer-use/",
-      "leeftijd": "ongeveer 9 uur geleden"
+      "kop": "Cloudflare sluit AI-contract van ruim 8,6 miljard dollar en verhoogt omzetverwachting",
+      "tekst": "Cloudflare heeft een zevenjarig contract ter waarde van meer dan 8,6 miljard dollar gesloten met een niet bij naam genoemd Amerikaans AI-bedrijf, voor rekeninfrastructuur voor AI-agents. Het bedrijf verhoogde daarop zijn omzetverwachtingen.",
+      "bron": "New Straits Times (persbureaus)",
+      "url": "https://www.nst.com.my/business/corporate/2026/12/1599499/cloudflare-signs-us86bil-ai-deal-raises-revenue-forecasts",
+      "leeftijd": "ongeveer 4 uur geleden"
     },
     {
-      "kop": "Google vernieuwt Gemini-agent: zelfstandig aankopen doen en agenda beheren",
-      "tekst": "Google heeft zijn Gemini-agent herzien; de assistent kan nu zelfstandiger handelen, waaronder aankopen doen en afspraken beheren. De vernieuwing bouwt voort op het eerder deze maand uitgebrachte Gemini 4 Live.",
-      "bron": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/14/google-gemini-ai-agent-redesign.html",
-      "leeftijd": "ongeveer 8 uur geleden"
+      "kop": "Hackers misbruikten Microsoft-lek voor aanvallen op Amerikaanse overheidsinstanties",
+      "tekst": "Volgens beveiligingsbedrijven is een kwetsbaarheid in Microsoft-software misbruikt om federale, statelijke en lokale overheidsinstanties in de VS aan te vallen. Welke kwetsbaarheid het betreft en wie erachter zit, kon in deze ronde niet worden nagelezen.",
+      "bron": "The Hindu (persbureaus)",
+      "url": "https://www.thehindu.com/sci-tech/technology/hackers-exploited-microsoft-flaw-to-target-federal-state-and-local-agencies-security-firms-say/article71816362.ece",
+      "leeftijd": "ongeveer 2 uur geleden"
     },
     {
-      "kop": "Britse toezichthouder: Meta moet concurrerende AI-agents toelaten op WhatsApp",
-      "tekst": "De Britse mededingingsautoriteit heeft Meta met een voorlopige maatregel opgedragen AI-agents van concurrenten toegang te geven tot WhatsApp. Het besluit volgt op een lopend onderzoek naar de beperkingen die Meta rivalen oplegt; de Europese Commissie legde in juni een vergelijkbaar bevel op.",
-      "bron": "Bloomberg",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-14/meta-ordered-to-allow-ai-rivals-access-to-whatsapp-by-uk",
-      "leeftijd": "ongeveer 9 uur geleden"
+      "kop": "Zuid-Korea start met gratis AI-agents van de overheid voor alle burgers",
+      "tekst": "De Zuid-Koreaanse regering heeft een dienst met gratis, door de overheid gesteunde AI-agents uitgerold; de premier prees het initiatief onder de noemer AI for All. Nadere details over de werking konden in deze ronde niet worden nagelezen.",
+      "bron": "Yonhap",
+      "url": "https://en.yna.co.kr/view/AEN20261215001300320",
+      "leeftijd": "ongeveer 4 uur geleden"
     },
     {
-      "kop": "VS: senatoren van beide partijen dienen wetsvoorstel in voor toezicht op geavanceerde AI",
-      "tekst": "Een groep Amerikaanse senatoren van beide partijen heeft een wetsvoorstel ingediend om geavanceerde AI te reguleren. Ontwikkelaars zouden informatie over cyberbeveiliging en modelevaluaties moeten aanleveren bij het ministerie van Handel.",
-      "bron": "The Information",
-      "url": "https://www.theinformation.com/briefings/senators-introduce-bipartisan-bill-regulate-advanced-ai",
-      "leeftijd": "ongeveer 9 uur geleden"
+      "kop": "Anthropic start wederverkoopprogramma in Zuid-Korea en Japan",
+      "tekst": "Anthropic begint een resellerprogramma voor Zuid-Korea en Japan; het Koreaanse SK AX wordt een van de wederverkopers van Claude. Voorwaarden en omvang zijn in de geraadpleegde koppen niet vermeld.",
+      "bron": "Yonhap",
+      "url": "https://en.yna.co.kr/view/AEN20261215002700320",
+      "leeftijd": "ongeveer 4 uur geleden"
     },
     {
-      "kop": "Apple stelt AI-luisterfuncties voor Apple Watch voor onbepaalde tijd uit",
-      "tekst": "Apple brengt de functies Siri Recap en Live Rewind, waarbij de Apple Watch omgevingsgeluid meeluistert, niet uit met de nieuwste software-update en stelt ze voor onbepaalde tijd uit vanwege zorgen over privacy. iOS 27.3 is wel verschenen, met onder meer een vernieuwde Gezondheid-app.",
-      "bron": "Bloomberg",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-14/apple-delays-controversial-watch-ai-listening-features-indefinitely",
-      "leeftijd": "ongeveer 9 uur geleden"
-    },
-    {
-      "kop": "G20-leiders vinden eerste overeenstemming over waarborgen voor AI",
-      "tekst": "Op de G20-top in Miami tekent zich volgens LiveMint een vroege consensus af over de noodzaak van waarborgen voor kunstmatige intelligentie. Concrete afspraken of teksten zijn nog niet gepubliceerd.",
-      "bron": "LiveMint",
-      "url": "https://www.livemint.com/technology/the-need-for-ai-guardrails-brings-some-early-consensus-among-world-leaders-at-the-g20-summit-11797276382494.html",
-      "leeftijd": "ongeveer 8 uur geleden"
+      "kop": "Zuid-Korea en Nederland bespreken samenwerking op chipgebied",
+      "tekst": "Zuid-Korea en Nederland hebben overleg gevoerd over samenwerking in de halfgeleidersector, meldt Yonhap. De inhoud van het overleg kon in deze ronde niet worden nagelezen.",
+      "bron": "Yonhap",
+      "url": "https://en.yna.co.kr/view/AEN20261215004700315",
+      "leeftijd": "ongeveer 2,5 uur geleden"
     }
   ],
-  "conclusie": "De situatie in Gansu en bij de mijn in West-Bengalen is sinds de vorige update niet wezenlijk veranderd: de zoektochten gaan door onder zware omstandigheden en de kans op overlevenden neemt af. Geopolitiek draait alles om de G20-top in Miami, waar Oekraïne en handel de boventoon voeren en dinsdag de tweede dag volgt. In tech valt op dat OpenAI en Google op dezelfde dag zelfstandig handelende assistenten uitbrachten, terwijl toezichthouders in het VK en de VS de teugels aanhalen; vers Nederlands nieuws is in deze nachtelijke ronde niet gevonden."
+  "conclusie": "In de rampgebieden verschuift het beeld: in Gansu van zoeken naar noodhulp in strenge vrieskou, terwijl de redding in de mijn in West-Bengalen na 36 uur nog altijd wordt vertraagd door methaangas. Economisch overheersen de onrust rond AI-aandelen op de Aziatische beurzen en de handelsakkoorden rond de G20; voor Europa is de Oekraïne-top van woensdagavond het eerstvolgende ijkpunt. In tech vallen het miljardencontract van Cloudflare en het misbruikte Microsoft-lek op."
 }
