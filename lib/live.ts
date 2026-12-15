@@ -487,3 +487,35 @@ export function parseVerkeerscameras(json: any): Cam[] {
     return [{ id: `rws-${id}`, title, place: txt(c?.location_description, 120), lat, lon, img: '', url: `https://www.rwsverkeersinfo.nl/cameras/${id}/${naam}`, verkeer: true }];
   });
 }
+
+/**
+ * Wegcamera's van Fintraffic (tie.digitraffic.fi/api/weathercam/v1/stations, CC BY 4.0): per station de eerste camerastand die in gebruik is.
+ * De foto staat op weathercam.digitraffic.fi/<stand>.jpg en ververst ongeveer elke tien minuten.
+ */
+export function parseFinseCameras(json: any): Cam[] {
+  if (!Array.isArray(json?.features)) return [];
+  return json.features.flatMap((f: any): Cam[] => {
+    const [lon, lat] = f?.geometry?.coordinates ?? [], p = f?.properties ?? {};
+    const stand = (Array.isArray(p.presets) ? p.presets : []).find((x: any) => x?.inCollection && /^C\d{5,9}$/.test(x?.id))?.id;
+    if (!pos(lat, lon) || p.collectionStatus !== 'GATHERING' || !stand) return [];
+    // Namen zien eruit als "kt51_Inkoo" of "vt4_Oulu_Kempele": wegnummer, dan de plaats
+    const [weg, ...plaats] = txt(p.name, 60).split('_');
+    return [{ id: `fi-${stand}`, title: [plaats.join(' '), weg].filter(Boolean).join(' · ') || stand, place: 'Finland', lat, lon,
+      img: `https://weathercam.digitraffic.fi/${stand}.jpg`, url: '', verkeer: true }];
+  });
+}
+
+// Londen: foto en filmpje staan in de eigen opslag van TfL; alleen dat adres komt erdoor
+const TFL_BEELD = /^https:\/\/s3-eu-west-1\.amazonaws\.com\/jamcams\.tfl\.gov\.uk\/[\w.]+\.jpg$/;
+
+/** Verkeerscamera's van Transport for London (api.tfl.gov.uk/Place/Type/JamCam, TfL Open Data): alleen camera's die beeld geven. */
+export function parseLondenseCameras(json: any): Cam[] {
+  if (!Array.isArray(json)) return [];
+  return json.flatMap((c: any): Cam[] => {
+    const eig = Object.fromEntries((Array.isArray(c?.additionalProperties) ? c.additionalProperties : []).map((x: any) => [x?.key, x?.value]));
+    const id = txt(c?.id, 40).replace(/^JamCams_/, ''), title = txt(c?.commonName, 60);
+    if (!pos(c?.lat, c?.lon) || eig.available !== 'true' || !TFL_BEELD.test(eig.imageUrl) || !/^[\w.]+$/.test(id) || !title) return [];
+    // Het filmpje van negen seconden heeft hetzelfde adres met .mp4; de pagina leidt dat zelf af
+    return [{ id: `tfl-${id}`, title, place: ['Londen', txt(eig.view, 20)].filter(Boolean).join(' · kijkt naar '), lat: c.lat, lon: c.lon, img: eig.imageUrl, url: '', verkeer: true }];
+  });
+}

@@ -296,3 +296,24 @@ test('verkeerscamera\'s: geldige plek en nummer, link naar de camerapagina van R
   assert.deepEqual(uit[0], { id: 'rws-4', title: 'A1 Amersfoort', place: 'Langs de A1, net ten westen van knooppunt Hoevelaken.', lat: 52.185241, lon: 5.41449, img: '', url: 'https://www.rwsverkeersinfo.nl/cameras/4/a1-amersfoort', verkeer: true });
   assert.deepEqual(parseVerkeerscameras({ results: [c()] }), []);
 });
+
+test('wegcamera\'s Finland en Londen: alleen camera\'s in gebruik, met beeld van het eigen adres van de bron', async () => {
+  const { parseFinseCameras, parseLondenseCameras } = await import('../lib/live.ts');
+  const fi = (id: string, name: string, presets: object[], over: object = {}) => ({ type: 'Feature', id, geometry: { type: 'Point', coordinates: [23.99616, 60.05374, 0] }, properties: { id, name, collectionStatus: 'GATHERING', presets, ...over } });
+  const f = parseFinseCameras({ features: [
+    fi('C01503', 'kt51_Inkoo', [{ id: 'C0150301', inCollection: false }, { id: 'C0150302', inCollection: true }]),
+    fi('C01504', 'vt4_Oulu_Kempele', [{ id: 'C0150401', inCollection: true }]),
+    fi('C01505', 'vt1_Weg', [{ id: 'C0150501', inCollection: true }], { collectionStatus: 'REMOVED_TEMPORARILY' }),
+    fi('C01506', 'vt2_Leeg', [{ id: 'C0150601', inCollection: false }]),
+    fi('C01507', 'vt3_Raar', [{ id: '../../x', inCollection: true }]),
+  ] });
+  assert.deepEqual(f.map((c) => [c.id, c.title, c.img]), [['fi-C0150302', 'Inkoo · kt51', 'https://weathercam.digitraffic.fi/C0150302.jpg'], ['fi-C0150401', 'Oulu Kempele · vt4', 'https://weathercam.digitraffic.fi/C0150401.jpg']]);
+  assert.deepEqual([f[0].lat, f[0].lon, f[0].verkeer], [60.05374, 23.99616, true]);
+
+  const tfl = (id: string, eig: Record<string, string>, over: object = {}) => ({ id: `JamCams_${id}`, commonName: 'A406 Billet Upass E', lat: 51.60067, lon: -0.01594,
+    additionalProperties: Object.entries({ available: 'true', imageUrl: `https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/${id}.jpg`, view: 'West', ...eig }).map(([key, value]) => ({ key, value })), ...over });
+  const l = parseLondenseCameras([tfl('00002.00865', {}), tfl('00002.00866', { available: 'false' }), tfl('00002.00867', { imageUrl: 'https://evil.example.org/jamcams.tfl.gov.uk/x.jpg' }),
+    tfl('00002.00868', { imageUrl: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/../geheim.jpg' }), tfl('00002.00869', {}, { lat: 'x' })]);
+  assert.deepEqual(l, [{ id: 'tfl-00002.00865', title: 'A406 Billet Upass E', place: 'Londen · kijkt naar West', lat: 51.60067, lon: -0.01594, img: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00002.00865.jpg', url: '', verkeer: true }]);
+  assert.deepEqual([parseFinseCameras(null), parseLondenseCameras({})], [[], []]);
+});
