@@ -1,101 +1,87 @@
 {
-  "tijd": "2026-12-15T11:50:58Z",
+  "tijd": "2026-12-15T13:03:33Z",
   "rampen": [
     {
-      "kop": "Servië: 14 doden en ruim 1.700 gewonden na explosie in explosievenfabriek bij Belgrado",
-      "tekst": "Bij de explosie van zaterdag in de explosievenfabriek Prva Iskra in Barič, aan de rand van Belgrado, zijn zeker 14 mensen omgekomen en meer dan 1.700 gewond geraakt. Door opeenvolgende ontploffingen konden hulpdiensten en onderzoekers het terrein dagenlang niet op; Servië heeft maandagavond het EU-mechanisme voor civiele bescherming ingeschakeld. Commissievoorzitter Von der Leyen en commissaris Kos bezoeken donderdag de plek; de oorzaak wordt nog onderzocht.",
-      "bron": "Euronews",
-      "url": "https://www.euronews.com/2026/12/15/von-der-leyen-and-kos-to-visit-serbia-in-wake-of-devastating-factory-explosion",
-      "leeftijd": "1 uur geleden"
+      "kop": "China: zeker 62 doden na aardbeving in Gansu, ruim 7.000 ontheemden in vrieskou",
+      "tekst": "Na de aardbeving van maandagochtend in het district Huining in de Noordwest-Chinese provincie Gansu (kracht 5,8 volgens staatsmedia, 5,4 volgens de USGS) staat de teller op zeker 62 doden en meer dan 150 gewonden. Meer dan 7.000 mensen zijn ondergebracht in tenten of bij familie. Het zoeken naar slachtoffers is grotendeels afgerond; de hulpverlening wordt bemoeilijkt door sneeuw, gladde wegen en verwachte nachttemperaturen tot rond -15 graden.",
+      "bron": "Asharq Al-Awsat (op basis van AP en Chinese staatsmedia)",
+      "url": "https://english.aawsat.com/world/5352840-people-displaced-deadly-earthquake-northwest-china-face-freezing-temperatures",
+      "leeftijd": "4 uur geleden"
     },
     {
-      "kop": "China: 62 doden na aardbeving in Gansu, overlevenden kampen met strenge kou",
-      "tekst": "De aardbeving in het district Huining in de provincie Gansu (kracht 5,8 volgens China, 5,4 volgens USGS) heeft zeker 62 levens geëist en bijna 150 gewonden veroorzaakt, ook in buurregio Ningxia. De zoek- en reddingsactie is volgens staatspersbureau Xinhua grotendeels afgerond. Overlevenden verblijven in noodopvang bij temperaturen tot -15 graden; er zijn tenten, kachels en warme kleding gestuurd.",
-      "bron": "AFP via Malay Mail",
-      "url": "https://malaymail.com/news/world/2026/12/15/all-the-buildings-just-collapsed-in-an-instant-earthquake-kills-62-injures-almost-150-in-chinas-freezing-north-west/247205",
-      "leeftijd": "11 uur geleden"
-    },
-    {
-      "kop": "India: ruim 50 mijnwerkers nog vast na explosie in kolenmijn in West-Bengalen",
-      "tekst": "Na een explosie zondagavond in de Chinakuri-kolenmijn in Kulti (West-Bengalen) zitten nog altijd ruim 50 mijnwerkers vast op zo'n 340 meter diepte; de opgegeven aantallen lopen uiteen van 51 tot 57. Er zijn een tot twee doden bevestigd en vijf mensen gered. Reddingsploegen hebben dinsdagochtend het 27e niveau bereikt, maar giftige gassen (methaan en koolmonoxide) vertragen de operatie naar het 32e niveau.",
-      "bron": "India TV News",
-      "url": "https://www.indiatvnews.com/west-bengal/news-west-bengal-mine-rescue-operations-reach-27th-level-alternative-route-identified-2026-12-15-1061901",
-      "leeftijd": "enkele uren geleden"
-    },
-    {
-      "kop": "Israël: 53 mensen gered bij brand in woontoren in Jeruzalem",
-      "tekst": "Bij een brand in de twintig verdiepingen tellende toren Migdal Ha'ir in het centrum van Jeruzalem zijn maandagavond laat 53 ingesloten mensen gered. In totaal zijn 23 mensen naar het ziekenhuis gebracht, van wie twee in ernstige toestand; er zijn geen doden gemeld en de brand is onder controle. Het gebouw had sinds 2016 geen brandveiligheidskeuring meer doorstaan; de oorzaak wordt onderzocht.",
-      "bron": "The Times of Israel",
-      "url": "https://www.timesofisrael.com/blaze-erupts-at-jerusalem-high-rise-trapping-dozens-inside-2-people-seriously-hurt/",
-      "leeftijd": "7 uur geleden"
-    },
-    {
-      "kop": "Nederland: brand in woning in Hillegom na explosie",
-      "tekst": "In Hillegom is afgelopen nacht brand uitgebroken in een woning na een explosie. Het cameratoezicht in de straat was pas kort geleden opgeheven; begin september werd daar al eens een explosief gevonden.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643882-brand-in-huis-hillegom-na-explosie-cameratoezicht-nog-maar-kort-opgeheven",
-      "leeftijd": "7 uur geleden"
+      "kop": "Servië: 14 doden en ruim 1.700 gewonden na explosies in explosievenfabriek bij Belgrado",
+      "tekst": "Bij de ontploffingen van zaterdag in de staatsfabriek Prva Iskra in Barič, zo'n 30 kilometer van Belgrado, zijn zeker 14 mensen omgekomen en 1.727 gewond geraakt, onder wie 121 kinderen. Ongeveer 6.000 inwoners zijn geëvacueerd en de oorzaak is nog niet vastgesteld; sabotage, een ongeluk en een technisch defect worden alle opengehouden. Het dodental is vandaag ongewijzigd; nieuwe details over het onderzoek op het terrein zijn er dit uur niet.",
+      "bron": "ABC News",
+      "url": "https://abcnews.com/International/huge-blast-reported-serbian-explosives-factory-belgrade/story?id=138867932",
+      "leeftijd": "ongeveer 1 dag geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "G20 in Florida: slotdag met ontmoeting Trump-Xi na felle botsing over Oekraïne",
-      "tekst": "De G20-top op het golfresort van president Trump gaat vandaag de tweede en laatste dag in, met een ontmoeting tussen Trump en de Chinese president Xi aan de zijlijn. De openingssessie van maandag duurde ruim drie uur en liet diepe verdeeldheid zien over handel, de oorlog in Oekraïne en AI-regels. Europese leiders, onder wie bondskanselier Merz, spraken Poetin en Lavrov rechtstreeks aan op de oorlog; Poetin ontkende Oekraïne te zijn binnengevallen.",
-      "bron": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/15/g20-summit-opens-with-leaders-divided-on-ukraine-war-international-trade",
-      "leeftijd": "6 uur geleden"
+      "kop": "Venezuela laat ruim 140 politieke gevangenen vrij na amnestie",
+      "tekst": "Venezuela heeft volgens mensenrechtenorganisatie Foro Penal meer dan 140 gevangenen vrijgelaten die vastzaten voor 'politiek geweld' of 'destabilisatie', vooral demonstranten uit 2024. Interim-president Delcy Rodríguez kondigde een dag eerder amnestie aan voor meer dan 1.000 politieke gevangenen. Foro Penal schat dat er nog zeker 321 mensen om politieke redenen vastzitten en wil dat het decreet wordt gepubliceerd.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644003-venezuela-laat-honderden-politieke-gevangenen-vrij",
+      "leeftijd": "een half uur geleden"
     },
     {
-      "kop": "Oekraïne: Russische aanvallen op tien regio's, elf gewonden",
-      "tekst": "Rusland heeft afgelopen nacht doelen in tien Oekraïense regio's aangevallen, waarbij elf mensen gewond raakten, onder wie een kind. In Zaporizja troffen glijbommen woonwijken en een school; in Rivne, Zjytomyr en Wolynië waren onderstations het doelwit en in Odesa haven- en spoorinfrastructuur. Energiebedrijven werken aan herstel van de stroomvoorziening.",
-      "bron": "Ukrinform",
-      "url": "https://www.ukrinform.net/rubric-ato/4195369-ten-regions-targeted-in-russian-attacks-overnight-11-people-injured-koretskyi.html",
-      "leeftijd": "2 uur geleden"
+      "kop": "Nederland bestelt met Duitsland, Zweden en Spanje voor 2,4 miljard euro aan Patriot-raketten",
+      "tekst": "Nederland, Duitsland, Zweden en Spanje hebben via NAVO-inkoopbureau NSPA voor ongeveer 2,4 miljard euro Patriot-luchtverdedigingsraketten (type GEM-T) besteld. Ze worden gebouwd in een nieuwe fabriek van Comlog (MBDA Duitsland en Raytheon) in het Duitse Schrobenhausen. Aantallen, levertijden en het Nederlandse aandeel zijn niet bekendgemaakt; de bestelling moet voorraden aanvullen die door de oorlog in Oekraïne en het conflict met Iran zijn geslonken.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643999-nederland-bestelt-samen-met-andere-landen-patriot-raketten-via-navo",
+      "leeftijd": "1 uur geleden"
     },
     {
-      "kop": "Noord-Korea kondigt versnelde uitbreiding van kernmacht aan",
-      "tekst": "Noord-Korea zegt zijn nucleaire capaciteiten verder en sneller te zullen versterken en verwijst daarbij naar de oplopende spanningen met de Verenigde Staten en Japan. De VS herhaalden maandag dat volledige denuclearisatie van Noord-Korea het doel blijft; het onderwerp komt naar verwachting ook aan bod in het gesprek tussen Trump en Xi.",
-      "bron": "UPI",
-      "url": "https://www.upi.com/Top_News/World-News/2026/12/15/North-Korea-nuclear-buildup-US-Japan-NCS-IAEA/7131797319487/",
-      "leeftijd": "vandaag"
+      "kop": "G20 in Miami: Europese leiders spreken Poetin aan op oorlog in Oekraïne",
+      "tekst": "Op de G20-top in Miami, op het golfresort van president Trump, hebben Europese leiders volgens France 24 de via video deelnemende Poetin aangesproken op de oorlog in Oekraïne. Zelensky is niet uitgenodigd, en het IMF, de Wereldbank en Zuid-Afrika evenmin; de verwachtingen van de top zijn laag. Nederland is als gast aanwezig, met de Amerikaanse sancties tegen het Internationaal Strafhof en exportbeperkingen voor chipmachines (ASML) als gevoelige punten.",
+      "bron": "France 24 / NOS",
+      "url": "https://www.france24.com/en/americas/20261215-european-leaders-confront-putin-over-ukraine-war-at-g20-summit",
+      "leeftijd": "vandaag (achtergrond NOS: 1 dag geleden)"
     },
     {
-      "kop": "ESA-ministers beslissen in Rome over eigen Europese bemande ruimtevaart",
-      "tekst": "Ministers van de 23 ESA-landen besluiten vandaag in Rome of Europa binnen tien jaar een eigen bemand ruimteschip en ruimtestation moet krijgen, om minder afhankelijk te worden van de VS. Concreet gaat het om 260 miljoen euro voor het uitwerken van de plannen; ESA schat de totale kosten tot 2036 op ongeveer 10 miljard euro. De uitkomst was bij het opstellen van dit overzicht nog niet bekend.",
+      "kop": "ESA-ministers stemmen in Rome over eigen Europese bemande ruimtevaart",
+      "tekst": "De ministers van de 23 ESA-lidstaten beslissen vandaag in Rome over 260 miljoen euro voor de uitwerking van een eigen bemand ruimtevaartuig en ruimtestation. De eerste bemande Europese vlucht zou in 2036 moeten plaatsvinden met een Ariane 6; de kosten tot dan worden op ongeveer 10 miljard euro geraamd. De uitkomst van de stemming was bij het maken van dit overzicht nog niet bekend.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2643889-historische-keuze-voor-europa-in-tien-jaar-op-eigen-kracht-de-ruimte-in",
-      "leeftijd": "6 uur geleden"
-    },
-    {
-      "kop": "Nederland: Eerste Kamer stemt vandaag over Belastingplan 2027",
-      "tekst": "De Eerste Kamer stemt vandaag over het Belastingplan 2027; na steun van de VVD lijkt een meerderheid verzekerd. Daarnaast krijgen gemeenten extra geld om huishoudens met zogeheten verborgen energiearmoede actief op te sporen en te helpen.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643883-wekdienst-15-12-eerste-kamer-stemt-over-belastingplan-uitspraak-in-hoger-beroep-om-dubbele-moord-weiteveen",
       "leeftijd": "6 uur geleden"
     }
   ],
   "tech": [
     {
-      "kop": "Nvidia stopt leveringen aan China van AI-chips die wel aan de exportregels voldoen",
-      "tekst": "Nvidia heeft volgens twee bronnen van Reuters de levering van vier chipmodellen aan Chinese bedrijven stilgelegd, waaronder de L20, RTX Pro 5000 en RTX Pro 6000D, en geplande leveringen van de nieuwe RTX Pro 5500 geschrapt. De chips mogen volgens de Amerikaanse exportregels wel worden verkocht, wat de stap opmerkelijk maakt; ze behoren niet tot Nvidia's meest geavanceerde producten. Nvidia heeft niet officieel gereageerd.",
-      "bron": "Reuters via NOS",
+      "kop": "Nederland: gegevens van 49.000 epilepsiepatiënten gestolen bij hack SEIN",
+      "tekst": "Bij een hack bij epilepsie- en slaapcentrum SEIN zijn medische en persoonsgegevens buitgemaakt; SEIN gaat er voorlopig van uit dat alle 49.000 huidige en voormalige patiënten zijn getroffen. Het gaat onder meer om namen, contactgegevens, BSN's, medicatielijsten en diagnoses. De aanvallers kwamen binnen via een extern dataplatform; de zorg gaat door, patiënten zijn gewaarschuwd voor phishing en een extern onderzoek loopt.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644004-medische-gegevens-van-tienduizenden-epilepsiepatienten-gestolen",
+      "leeftijd": "een half uur geleden"
+    },
+    {
+      "kop": "Australië: hack legt supermarktketen Woolworths grotendeels plat",
+      "tekst": "De cyberaanval op Woolworths, de grootste supermarktketen van Australië, leidt inmiddels tot lege schappen en uitgevallen bezorging. Gegevens van bijna 11 miljoen klanten zijn gestolen en na nieuwe inbraken op 8 december zijn de meeste digitale systemen uitgezet; de schade bedraagt zeker 180 miljoen Australische dollar (circa 108 miljoen euro). Er is geen losgeld geëist, de daders zijn onbekend en sabotage door een buitenlandse staat wordt niet uitgesloten.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2643998-lege-schappen-en-geen-bezorging-hack-bij-de-grootste-supermarkt-van-australie",
+      "leeftijd": "1 uur geleden"
+    },
+    {
+      "kop": "Reuters: Nvidia pauzeert leveringen van AI-chips aan Chinese bedrijven",
+      "tekst": "Nvidia heeft volgens bronnen van Reuters de export van vier typen AI-chips naar China in elk geval deze maand stilgelegd, hoewel de Amerikaanse regels die leveringen toestaan. De reden en de duur zijn onbekend en Nvidia reageerde niet. Alibaba, Tencent en ByteDance zouden samen meer dan 3 miljoen geavanceerde chips hebben besteld, ter waarde van ruim 35 miljard euro.",
+      "bron": "NOS (op basis van Reuters)",
       "url": "https://nos.nl/artikel/2643894-reuters-nvidia-pauzeert-leveringen-chips-aan-chinese-bedrijven",
-      "leeftijd": "7 uur geleden"
+      "leeftijd": "6 uur geleden"
     },
     {
-      "kop": "G20-leiders dringen bij Trump aan op internationale AI-regels",
-      "tekst": "Op de G20-top pleitten onder anderen Macron, de Britse premier Burnham, de Finse president Stubb en de Braziliaanse president Lula voor internationale regels voor kunstmatige intelligentie; Lula noemde inzetten op deregulering een recept voor een ramp. Trump wil de sector grotendeels zichzelf laten reguleren. Burnham wil begin volgend jaar een AI-veiligheidsakkoord tussen onder meer de VS en China tot stand brengen; AI staat vandaag in een aparte sessie op de agenda.",
-      "bron": "AFP via Malay Mail",
-      "url": "https://www.malaymail.com/news/world/2026/12/15/navigate-extremely-carefully-g20-leaders-push-for-ai-regulation-putting-them-at-odds-with-trump/247211",
-      "leeftijd": "11 uur geleden"
+      "kop": "OpenAI lanceert Skydive: computer besturen met spraak in realtime",
+      "tekst": "OpenAI heeft Skydive gepresenteerd, een spraak- en tekstinterface in de ChatGPT-desktopapp voor macOS die het scherm meeleest en zelf klikt, typt en tussen programma's wisselt. Volgens OpenAI werkt het 17 tot 26 keer sneller dan de bestaande computerbesturing. De uitrol begint bij Pro-gebruikers buiten de EER, het VK en Zwitserland en bij zakelijke Premium-klanten; Europese consumenten moeten dus wachten.",
+      "bron": "Analytics India Magazine",
+      "url": "https://analyticsindiamag.com/ai-news/openai-unveils-skydive-to-control-computers-through-voice-in-real-time",
+      "leeftijd": "8 uur geleden"
     },
     {
-      "kop": "DeepSeek brengt open-sourcemodel V4.1-Flash-1214 uit met verbeterde computerbediening",
-      "tekst": "Het Chinese DeepSeek heeft een bijgewerkte versie van zijn open-sourcemodel uitgebracht, beschikbaar via web, app en API, met de gewichten op Hugging Face en ModelScope. Het model kan volgens het bedrijf zelfstandig een computer bedienen voor langlopende taken en gereedschappen parallel aanroepen. DeepSeek erkent dat er een achterstand blijft op de beste gesloten modellen; de eigen prestatieclaims zijn niet onafhankelijk bevestigd.",
-      "bron": "AlternativeTo",
-      "url": "https://alternativeto.net/news/2026/12/deepseek-s-latest-v4-1-flash-1214-ai-model-can-now-run-your-computer-and-help-train-itself/",
+      "kop": "VK: toezichthouder verplicht Meta om AI-agenten van concurrenten op WhatsApp toe te laten",
+      "tekst": "De Britse mededingingsautoriteit CMA heeft Meta volgens berichtgeving opgedragen AI-agenten van concurrenten toegang te geven tot WhatsApp. Google bracht intussen een nieuwe Gemini-agent uit die onder meer e-mail en boodschappen afhandelt. Van beide berichten kon alleen de kop worden geverifieerd, niet de volledige tekst.",
+      "bron": "The Indian Express (via AI-nieuwsoverzicht)",
+      "url": "https://indianexpress.com/article/technology/tech-news-technology/uks-competition-watchdog-orders-meta-to-allow-rival-ai-agents-to-operate-on-whatsapp-11006095/",
       "leeftijd": "vandaag"
     }
   ],
-  "conclusie": "Het beeld wordt bepaald door de nasleep van drie zware incidenten: de fabrieksexplosie in Servië, de aardbeving in Gansu en de mijnramp in West-Bengalen, waar de redding nog loopt. Politiek draait de dag om de slotdag van de G20 in Florida, met de ontmoeting Trump-Xi en de onenigheid over Oekraïne en AI-regels, terwijl in Europa besluiten vallen over eigen bemande ruimtevaart en in Nederland over het Belastingplan. In de techsector vallen de leveringsstop van Nvidia aan China en het nieuwe open model van DeepSeek op."
+  "conclusie": "De noodhulp na de aardbeving in Gansu verloopt moeizaam door vrieskou en sneeuw, terwijl het dodental in Servië stabiel blijft op 14. In Europa valt de gezamenlijke Patriot-bestelling van 2,4 miljard euro op, naast de ESA-stemming over eigen bemande ruimtevaart en de G20-top waar Oekraïne de gesprekken beheerst. In tech domineren cyberincidenten (SEIN, Woolworths) en de onzekerheid rond Nvidia-leveringen aan China."
 }
