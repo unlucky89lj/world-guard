@@ -1,143 +1,27 @@
 {
-  "tijd": "2026-12-15T22:55:54Z",
+  "tijd": "2026-12-15T23:55:41Z",
   "rampen": [
-    {
-      "kop": "India: dodental mijnexplosie West-Bengalen naar vijf, 53 mijnwerkers nog vermist",
-      "tekst": "Na de explosie van zondagavond in de Chinakuri-kolenmijn bij Kulti (West-Bengalen) is het dodental opgelopen tot vijf; naar schatting 53 mijnwerkers zitten nog vast. Reddingsteams zijn ongeveer 1.190 meter gevorderd, maar de vermoedelijke plek van de explosie is nog niet bereikt en vijf reddingswerkers raakten bewusteloos door gas. Het leger sluit aan en Australische mijnexperts worden woensdagochtend verwacht.",
-      "bron": "Asianet Newsable",
-      "url": "https://newsable.asianetnews.com/gallery/india/west-bengal-coal-mine-blast-update-death-toll-rises-many-trapped-army-australian-experts-to-join-chinakuri-mine-rescue-vpfvom4",
-      "leeftijd": "ongeveer 5 uur geleden"
-    },
-    {
-      "kop": "Indonesië: dodental plotselinge overstroming op Bali naar vier",
-      "tekst": "In Kintamani (regentschap Bangli, Bali) zijn vier mensen op een motor meegesleurd toen zij een rivierbedding overstaken en door een vloedgolf werden verrast. Het vierde lichaam is dinsdag op zee gevonden bij Karangasem, waarmee de zoekactie is beëindigd. Voor Bali gelden tot en met 17 december waarschuwingen voor zware regen.",
-      "bron": "The Watchers",
-      "url": "https://watchers.news/2026/12/15/kintamani-bali-flash-flood/",
-      "leeftijd": "ongeveer 3,5 uur geleden"
-    },
-    {
-      "kop": "Indische Oceaan: cycloon Bertrand zwakt af, Malediven herstellen van cycloon Kaani",
-      "tekst": "Cycloon Bertrand in de zuidwestelijke Indische Oceaan zwakt af (windsnelheden rond 120 km/u) en wordt naar verwachting rond 17 december subtropisch; voor Rodrigues (Mauritius) geldt een waarschuwing voor zware deining. Op de Malediven, waar tweelingstorm Kaani op 10 december overtrok, zijn 5.903 mensen van 35 eilanden in opvang ondergebracht en raakten 27 scholen en 9 zorginstellingen beschadigd. Doden of gewonden zijn niet gemeld.",
-      "bron": "The Watchers",
-      "url": "https://watchers.news/2026/12/15/twin-cyclones-bertrand-kaani-equator-maldives/",
-      "leeftijd": "ongeveer 3 uur geleden"
-    },
-    {
-      "kop": "Jeruzalem: 53 mensen gered uit brandende woontoren; kou treft overlevenden aardbeving China",
-      "tekst": "In Jeruzalem heeft de brandweer 53 mensen gered uit een brandende woontoren, meldt Euronews; over slachtoffers en de oorzaak geeft het bulletin geen details. Volgens hetzelfde bulletin verblijven ontheemde overlevenden van de aardbeving in China bij vriestemperaturen in noodopvang.",
-      "bron": "Euronews",
-      "url": "https://www.euronews.com/video/2026/12/15/latest-news-bulletin-december-15th-2026-evening",
-      "leeftijd": "ongeveer 6 uur geleden"
-    }
+    {"kop": "Aardbeving Gansu (China): zeker 62 doden, ontheemden in strenge vorst", "tekst": "Na de aardbeving van 13 december in het district Huining (Gansu, magnitude 5,8 volgens staatsmedia, 5,4 volgens USGS) zijn zeker 62 doden en ruim 150 gewonden geteld. Meer dan 7.000 mensen zijn ontheemd en verblijven in tenten of bij familie bij temperaturen rond -4 graden; er wordt nog drie dagen sneeuw verwacht met nachtvorst tot circa -15 graden. De zoek- en reddingsfase is grotendeels afgerond, de nadruk ligt nu op noodhulp.", "bron": "AP", "url": "https://www.news4jax.com/news/world/2026/12/15/people-displaced-by-deadly-earthquake-in-northwest-china-face-freezing-temperatures/", "leeftijd": "ongeveer 19 uur geleden"},
+    {"kop": "Mijnexplosie West-Bengalen (India): circa 50 mijnwerkers nog vast", "tekst": "Na een explosie op 13 december in de Chinakuri No. 3-kolenmijn bij Asansol zitten naar schatting 40 tot 57 mijnwerkers vast; het officiële dodental loopt uiteen van één tot twee. Reddingswerkers zijn circa 1.190 meter gevorderd, maar giftige gassen en hitte vertragen het werk en er is nog geen contact met de vermisten. Vijf reddingswerkers zijn onwel geworden.", "bron": "The Watchers", "url": "https://watchers.news/2026/12/15/chinakuri-coal-mine-explosion-west-bengal-rescue/", "leeftijd": "5 uur geleden"},
+    {"kop": "Vulkaan Kanlaon (Filipijnen): aantal vulkanische bevingen bijna verdubbeld", "tekst": "Het Filipijnse instituut PHIVOLCS registreerde 36 vulkanische aardbevingen in 24 uur, tegen 19 een dag eerder, na de explosieve uitbarsting van 12 december. Waarschuwingsniveau 2 blijft van kracht en de zone van 4 kilometer rond de krater is verboden gebied. In vijf plaatsen in Negros Occidental viel as; de zwaveldioxide-uitstoot daalde naar 2.800 ton per dag.", "bron": "The Watchers", "url": "https://watchers.news/2026/12/15/kanlaon-volcano-earthquakes-eruption-philippines/", "leeftijd": "4 uur geleden"},
+    {"kop": "Zwaar onweer Sydney: wegen onder water, ruim 15.000 aansluitingen zonder stroom", "tekst": "Een zware onweersbui bracht bij Bankstown bijna 50 millimeter regen in een uur en windstoten tot 92 km/u. Meerdere wegen liepen onder, ruim 15.000 klanten zaten zonder stroom en de hulpdienst SES kreeg 291 meldingen. De weerswaarschuwing is ingetrokken; er zijn geen doden of gewonden gemeld.", "bron": "The Watchers", "url": "https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/", "leeftijd": "5 uur geleden"},
+    {"kop": "Malediven herstellen van cycloon Kaani; cycloon Bertrand zwakt af", "tekst": "Cycloon Kaani kwam op 10-11 december aan land bij het Laamu-atol; bijna 6.000 mensen uit 35 eilanden werden opgevangen en 27 scholen en 9 zorginstellingen raakten beschadigd. Voor vijf atollen geldt nog 30 dagen een regionale rampverklaring; doden zijn niet gemeld. Tweelingcycloon Bertrand zwakt af boven de zuidwestelijke Indische Oceaan en bleef op zee.", "bron": "The Watchers", "url": "https://watchers.news/2026/12/15/twin-cyclones-bertrand-kaani-equator-maldives/", "leeftijd": "4 uur geleden"}
   ],
   "wereld": [
-    {
-      "kop": "Trump akkoord met verkoop F-35's aan Turkije",
-      "tekst": "President Trump heeft op de G20-top in Miami tegen president Erdogan gezegd dat Turkije voldoet aan de voorwaarden voor F-35's en nieuwe F-16's. De verkoop lag sinds 2019 stil vanwege de Turkse aankoop van Russische S-400-luchtafweer; Turkije zou die systemen hebben verkocht, volgens Middle East Eye aan Indonesië. Om hoeveel toestellen het gaat is niet bekend.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644063-trump-akkoord-met-verkoop-van-f-35-s-aan-turkije",
-      "leeftijd": "ongeveer 5 uur geleden"
-    },
-    {
-      "kop": "Europese leiders botsen op G20 hard met virtueel aanwezige Poetin",
-      "tekst": "Europese leiders, met de Duitse bondskanselier Merz voorop, hebben de Russische president Poetin, die via een videoverbinding aan de G20-top in Miami deelnam, scherp aangesproken op de oorlog in Oekraïne. Merz sprak volgens Euronews ook minister Lavrov erop aan.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644062-europese-leiders-botsen-hard-met-virtueel-aanwezige-poetin-op-g20-top-in-miami",
-      "leeftijd": "ongeveer 5 uur geleden"
-    },
-    {
-      "kop": "Diner Trump en Xi: nog geen uitkomsten bekend",
-      "tekst": "Over het besloten diner van president Trump en de Chinese president Xi na afloop van de G20 zijn nog geen uitkomsten gemeld. Het Witte Huis liet vooraf weten geen grote aankondigingen te verwachten; een verlenging van het handelsbestand, dat volgende maand afloopt, geldt als mogelijk.",
-      "bron": "South China Morning Post",
-      "url": "https://www.scmp.com/news/us/diplomacy/article/3377852/no-announcements-expected-trump-xi-miami-meeting-g20-white-house-says",
-      "leeftijd": "vandaag"
-    },
-    {
-      "kop": "Rusland en Oekraïne ruilen elk 500 krijgsgevangenen",
-      "tekst": "Rusland en Oekraïne zijn begonnen aan de grootste gevangenenruil sinds het begin van de oorlog; volgens Euronews zijn aan beide kanten 500 krijgsgevangenen uitgewisseld. Tegelijk beschadigden Russische luchtaanvallen woningen en een school in Zaporizja.",
-      "bron": "NOS / Euronews",
-      "url": "https://nos.nl/artikel/2644021-rusland-en-oekraine-beginnen-aan-grootste-gevangenenruil-sinds-begin-oorlog",
-      "leeftijd": "ongeveer 9 uur geleden"
-    },
-    {
-      "kop": "België: gevallen regering-De Wever zit vast, vervolg onduidelijk",
-      "tekst": "De Belgische regering van premier De Wever viel nadat het laatste voorstel voor circa 10 miljard euro aan bezuinigingen vrijdagnacht strandde; koning Filip aanvaardde zaterdag het ontslag. De vijf voormalige coalitiepartijen zijn het nog oneens over het vervolg: nieuwe verkiezingen, een doorstart of iets anders. De Wever moet donderdag vragen beantwoorden in het parlement.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644060-zombieregering-belgie-strompelt-door-zelfs-ontslag-indienen-lukt-niet",
-      "leeftijd": "ongeveer 5,5 uur geleden"
-    },
-    {
-      "kop": "Venezuela laat honderden politieke gevangenen vrij",
-      "tekst": "Venezuela laat honderden politieke gevangenen vrij, van wie velen meededen aan de protesten van 2024 tegen de regering-Maduro; Euronews spreekt van gratie voor 1.200 mensen. EU-buitenlandchef Kallas dringt volgens Euronews aan op verlichting van sancties.",
-      "bron": "NOS / Euronews",
-      "url": "https://nos.nl/artikel/2644003-venezuela-laat-honderden-politieke-gevangenen-vrij",
-      "leeftijd": "ongeveer 10,5 uur geleden"
-    },
-    {
-      "kop": "Volkskrant: Nederland voert met andere landen online sabotageacties uit tegen Rusland",
-      "tekst": "Nederland voert volgens de Volkskrant samen met andere landen online sabotageacties uit tegen Rusland. Dat gaat verder dan tot nu toe bekend was, meldt de NOS op basis van de krant.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644036-volkskrant-nederland-voert-met-andere-landen-online-sabotageacties-uit-tegen-rusland",
-      "leeftijd": "ongeveer 7,5 uur geleden"
-    },
-    {
-      "kop": "Nederland: ook Eerste Kamer steunt nieuw box 3-stelsel",
-      "tekst": "De Eerste Kamer gaat instemmen met de hervorming van box 3, waarbij belasting wordt geheven over winst in plaats van over rendement. De steun komt er ondanks zorgen over de uitvoerbaarheid. De Tweede Kamer nam daarnaast alle begrotingen aan, na uitstel ook die van Landbouw.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644035-ook-eerste-kamer-steunt-box-3-met-belasting-op-winst-in-plaats-van-rendement",
-      "leeftijd": "ongeveer 7,5 uur geleden"
-    }
+    {"kop": "G20-top Miami sluit af: Europese leiders botsen met Poetin", "tekst": "Op de tweedaagse G20-top in Miami sprak Poetin via een videoverbinding, ontkende hij een invasie van Oekraïne en hekelde hij de westerse sancties. Merz, Meloni en de Britse premier Burnham spraken hem tegen; premier Jetten zei de Russen te hebben aangesproken op Oekraïne en MH17. Trump zou de top afsluiten met een persconferentie en een diner met de Chinese president Xi; een uitkomst daarvan was bij het opstellen van dit overzicht niet bevestigd.", "bron": "Euronews", "url": "https://www.euronews.com/2026/12/15/europe-tonight-european-leaders-confront-putin-at-g20-as-kallas-seeks-israel-reset", "leeftijd": "7 uur geleden"},
+    {"kop": "Oekraïne en Rusland beginnen grote gevangenenruil", "tekst": "In Belarus is de eerste fase van een tweedaagse gevangenenruil uitgevoerd; volgens Zelensky ging het om 500 krijgsgevangenen per kant. Woensdag volgt een tweede ruil; Trump sprak van in totaal 1.702 gevangenen per kant. Beide landen bevestigden daarnaast een bestand rond Kerst (katholiek en orthodox) en Nieuwjaar.", "bron": "Euronews", "url": "https://www.euronews.com/2026/12/15/ukraine-and-russia-swap-500-pows-each-in-large-scale-exchange-zelenskyy-says", "leeftijd": "8 uur geleden"},
+    {"kop": "EU heroverweegt strafmaatregelen tegen Israël na regeringswissel", "tekst": "EU-buitenlandchef Kallas sprak in Jeruzalem met de nieuwe Israëlische minister van Buitenlandse Zaken Lapid, als eerste hoge diplomaat sinds het aantreden van de nieuwe regering. De EU beziet opnieuw het nooit aangenomen voorstel om Israëlische start-ups deels uit het onderzoeksprogramma Horizon Europe te weren; een besluit is er nog niet. Kallas noemde als prioriteiten het Gaza-vredesplan, kolonistengeweld en het vrijgeven van Palestijnse belastinggelden.", "bron": "Euronews", "url": "https://www.euronews.com/2026/12/15/eu-reviews-plan-to-suspend-israeli-start-ups-from-research-programme-as-reset-takes-first-", "leeftijd": "7 uur geleden"},
+    {"kop": "Eerste Kamer steunt nieuw box 3-stelsel", "tekst": "Ook in de Eerste Kamer is er een meerderheid (D66, VVD, CDA, BBB, JA21, SGP, 50PLUS) voor het nieuwe box 3-stelsel, waarin winst op vastgoed en aandelen wordt belast op het moment van realisatie in plaats van een verondersteld rendement. Het stelsel moet uiterlijk in 2029 ingaan; goud en crypto volgen naar verwachting vanaf 2030. De stemming stond voor dinsdagavond gepland; de uitslag is in dit overzicht niet geverifieerd.", "bron": "NOS", "url": "https://nos.nl/artikel/2644035-ook-eerste-kamer-steunt-box-3-met-belasting-op-winst-in-plaats-van-rendement", "leeftijd": "8 uur geleden"},
+    {"kop": "Geheim Noord-Europees inlichtingennetwerk steunt Oekraïne", "tekst": "Volgens onderzoek van de Volkskrant steunen Noord-Europese inlichtingendiensten, waaronder de Nederlandse, Oekraïne verder dan bekend was, via een geheim netwerk met de codenaam Legoland dat inlichtingen deelt en sabotage tegen Rusland uitvoert. Defensie probeerde publicatie via een kort geding tegen te houden; er is een compromis bereikt.", "bron": "NOS Nieuwsuur", "url": "https://nos.nl/nieuwsuur/artikel/2644029-15-12-in-nieuwsuur-geheim-europees-netwerk-helpt-oekraine-jetten-over-de-g20-armoede-gezinnen-thuiswonende-kinderen", "leeftijd": "9 uur geleden"},
+    {"kop": "Colombia: zeker 13 doden bij gewapende aanval op dorp", "tekst": "Bij een gewapende aanval op het dorp Yarumales zijn zeker 13 mensen gedood en meer dan zeven gewond geraakt. President De la Espriella maakte daarnaast bekend dat Colombia de diplomatieke banden met Cuba en Nicaragua verbreekt vanwege mensenrechtenschendingen.", "bron": "BBC", "url": "https://www.bbc.co.uk/news/articles/cjy5xz7y7y0do", "leeftijd": "ongeveer een dag geleden"}
   ],
   "tech": [
-    {
-      "kop": "OpenAI-top pleit in Washington voor nieuwe federale AI-toezichthouder",
-      "tekst": "Sam Altman en Greg Brockman van OpenAI zijn dinsdag in Washington om een voorstel toe te lichten voor een nieuwe Amerikaanse overheidsinstantie die AI helpt reguleren en samenwerkt met een vergelijkbaar internationaal orgaan. Zij spreken met Congresleden en regeringsfunctionarissen, na eerdere gesprekken in de marge van de G20. Axios meldde de plannen als eerste.",
-      "bron": "AP (via ClickOrlando)",
-      "url": "https://www.clickorlando.com/business/2026/12/15/openais-leaders-are-pushing-for-a-new-federal-agency-to-regulate-ai-tech/",
-      "leeftijd": "ongeveer 7,5 uur geleden"
-    },
-    {
-      "kop": "OpenAI lanceert Skydive: ChatGPT bedient de Mac via spraak of tekst",
-      "tekst": "OpenAI heeft Skydive gepresenteerd, waarmee ChatGPT een Mac in realtime kan bedienen via spraak of tekst. Volgens het bedrijf is dit ruim tien keer sneller dan zijn bestaande computerbesturing. De functie komt eerst beschikbaar voor bepaalde Pro- en zakelijke gebruikers op macOS; Windows volgt later.",
-      "bron": "OpenAI / The Neuron",
-      "url": "https://openai.com/index/meet-skydive/",
-      "leeftijd": "ongeveer 1 dag geleden"
-    },
-    {
-      "kop": "OpenAI: geen volledig zelfverbeterende AI; Sacks beschuldigt Anthropic van hypocrisie",
-      "tekst": "OpenAI zegt niet te streven naar volledige recursieve zelfverbetering, waarbij AI zonder menselijke beoordeling opeenvolgende modellen ontwerpt en traint. Witte Huis-adviseur David Sacks verweet Anthropic op X hypocrisie: het bedrijf zou zelfverbetering tegenover investeerders als voordeel presenteren en tegenover beleidsmakers als gedeeld gevaar.",
-      "bron": "Fox News",
-      "url": "https://foxnews.com/live-news/ai-news-models-safety-openai-anthropic-12-15-26",
-      "leeftijd": "ongeveer 11 uur geleden"
-    },
-    {
-      "kop": "Britse toezichthouder: Meta moet concurrerende AI-agenten op WhatsApp toelaten",
-      "tekst": "De Britse mededingingsautoriteit heeft Meta opgedragen AI-agenten van concurrenten op WhatsApp te blijven toelaten. De maatregel geldt zolang het onderzoek loopt naar de vraag of Meta zijn eigen AI bevoordeelt.",
-      "bron": "Reuters",
-      "url": "https://www.reuters.com/technology/uks-competition-watchdog-orders-meta-allow-rival-ai-agents-operate-whatsapp-2026-12-14/",
-      "leeftijd": "ongeveer 1 dag geleden"
-    },
-    {
-      "kop": "VS: golf van AI-gestuurde cyberaanvallen treft NASA en zo'n 80 andere overheidsdiensten",
-      "tekst": "NASA, het ministerie van Energie, het octrooibureau en bijna 80 andere Amerikaanse overheidsinstanties zijn volgens Reuters getroffen door een golf van AI-ondersteunde cyberaanvallen. De aanvallen volgden op de bekendmaking van een kwetsbaarheid in software van Microsoft.",
-      "bron": "Reuters",
-      "url": "https://www.reuters.com/legal/government/us-space-energy-patent-agencies-hit-by-new-ai-hacking-wave-data-shows-2026-12-14/",
-      "leeftijd": "ongeveer 1 dag geleden"
-    },
-    {
-      "kop": "Google brengt Gemini-agent en Gemini 4 Live uit",
-      "tekst": "Google heeft een Gemini-agent gelanceerd die taken op de achtergrond uitvoert, met koppelingen naar Google-apps en ochtendupdates. De agent is aanvankelijk gratis voor bepaalde gebruikers in de VS, Canada, Australië en Zuid-Korea; de Live-functies worden in meer dan 190 landen uitgerold.",
-      "bron": "The Decoder",
-      "url": "https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/",
-      "leeftijd": "ongeveer 1 dag geleden"
-    },
-    {
-      "kop": "Nederland: medische gegevens van 49.000 epilepsiepatiënten gestolen",
-      "tekst": "Bij een datadiefstal zijn medische gegevens van 49.000 epilepsiepatiënten buitgemaakt. Volgens expertisecentrum SEIN komt de zorg voor patiënten niet in gevaar. In Australië leidt een hack bij supermarktketen Woolworths intussen tot lege schappen en stilgevallen bezorging.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644004-medische-gegevens-van-tienduizenden-epilepsiepatienten-gestolen",
-      "leeftijd": "ongeveer 10,5 uur geleden"
-    }
+    {"kop": "OpenAI-top pleit voor nieuwe federale AI-toezichthouder", "tekst": "OpenAI-topman Sam Altman en president Greg Brockman bepleiten in Washington een nieuwe federale instantie voor AI, die moet samenwerken met een vergelijkbaar internationaal orgaan. Zij spreken met Congresleden en regeringsfunctionarissen, een dag na soortgelijke gesprekken op de G20. Eerder stelde Demis Hassabis van Google DeepMind een publiek-private toezichthouder voor.", "bron": "AP", "url": "https://www.clickorlando.com/business/2026/12/15/openais-leaders-are-pushing-for-a-new-federal-agency-to-regulate-ai-tech/", "leeftijd": "8 uur geleden"},
+    {"kop": "OpenAI brengt Skydive uit: ChatGPT bedient de Mac via spraak", "tekst": "Met Skydive kan ChatGPT een Mac in realtime bedienen via spraak of tekst; volgens OpenAI is het ruim tien keer sneller dan de bestaande computer-use-functies. Het is beschikbaar voor een deel van de Pro- en zakelijke gebruikers op macOS; Windows volgt later.", "bron": "OpenAI", "url": "https://openai.com/index/meet-skydive/", "leeftijd": "afgelopen 24 uur"},
+    {"kop": "Google lanceert Gemini Decision 2 en muziekmodel Lyria 4", "tekst": "Google bracht op 15 december Gemini Decision 2 uit, een model dat tekst, beeld, audio, video en pdf's omzet in kansgebaseerde beslissingen voor onder meer routering en beleidscontroles, beschikbaar via AI Studio en als preview in Google Cloud. Daarnaast verscheen Lyria 4, een muziekmodel dat eerst een volledig nummer plant voordat het audio genereert.", "bron": "AI News Brief", "url": "https://www.ai-news-brief.info/google-releases-gemini-decision-2-for-probability-based-ai-decisions/", "leeftijd": "vandaag"},
+    {"kop": "Britse toezichthouder dwingt Meta concurrerende AI-agents op WhatsApp toe te laten", "tekst": "De Britse mededingingsautoriteit heeft Meta opgedragen AI-agents van concurrenten op WhatsApp te blijven toelaten zolang het onderzoek loopt naar de vraag of Meta zijn eigen AI bevoordeelt.", "bron": "Reuters", "url": "https://www.reuters.com/technology/uks-competition-watchdog-orders-meta-allow-rival-ai-agents-operate-whatsapp-2026-12-14/", "leeftijd": "ongeveer een dag geleden"},
+    {"kop": "Nieuwe golf AI-gestuurde hacks treft tientallen Amerikaanse overheidsdiensten", "tekst": "NASA, het ministerie van Energie, het octrooibureau en bijna 80 andere Amerikaanse overheidsinstanties zijn getroffen door een golf van AI-ondersteunde cyberaanvallen, kort nadat een kwetsbaarheid in Microsoft-software bekend werd.", "bron": "Reuters", "url": "https://www.reuters.com/legal/government/us-space-energy-patent-agencies-hit-by-new-ai-hacking-wave-data-shows-2026-12-14/", "leeftijd": "ongeveer een dag geleden"},
+    {"kop": "Anthropic wil wettelijk verplichte onafhankelijke beoordelaars bij AI-labs", "tekst": "Anthropic publiceerde zeven principes voor wetgeving die onafhankelijke beoordelaars binnen ontwikkelaars van geavanceerde AI plaatst, met overheidsingrijpen bij sterke aanwijzingen voor catastrofale risico's. Het bedrijf mikt op wetgeving in 2027 en erkent dat het model experimenteel is en gekwalificeerde beoordelaars schaars zijn.", "bron": "AI News Brief", "url": "https://www.ai-news-brief.info/anthropic-urges-laws-requiring-embedded-independent-ai-evaluators/", "leeftijd": "vandaag"}
   ],
-  "conclusie": "De nasleep van de G20-top in Miami domineert: Trump stemt in met F-35's voor Turkije, Europese leiders botsten met Poetin en over het diner van Trump en Xi zijn nog geen uitkomsten bekend. In India is het dodental van de mijnexplosie in West-Bengalen opgelopen tot vijf, terwijl naar schatting 53 mijnwerkers nog vastzitten. In de techsector verschuift de aandacht naar toezicht: OpenAI pleit voor een federale AI-toezichthouder en in Nederland zijn gegevens van 49.000 epilepsiepatiënten gestolen."
+  "conclusie": "De nasleep van de aardbeving in Gansu en de moeizame reddingsoperatie in de Indiase kolenmijn bepalen het rampennieuws, zonder nieuwe grote incidenten in Europa of Nederland. Geopolitiek draait de dag om de afsluiting van de G20 in Miami, de gevangenenruil tussen Oekraïne en Rusland en de voorzichtige toenadering tussen de EU en Israël. In tech verschuift het zwaartepunt naar toezicht: zowel OpenAI als Anthropic vraagt om nieuwe regels, terwijl OpenAI en Google nieuwe modellen en agents uitbrengen."
 }
