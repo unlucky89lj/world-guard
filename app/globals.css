@@ -468,3 +468,11 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 
 /* Nieuwsscherm: tellers staan nu boven de nieuwsupdate; de samenvatting mag de breedte van het blok beter benutten */
 .nu-conclusie { max-width: 120ch; }
+
+/* Conflicten: label bij een wereldbericht, knoppen boven de lijsten, berichtenlijst in het kaartje op de kaart */
+.conflictlabel { color: #FF7FA8; }
+.conflictknoppen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.conflictknoppen .chipkop { font: 600 14px var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.berichten { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.berichten a { display: block; color: var(--ink); font-size: 13px; line-height: 1.35; }
+.berichten small { color: var(--muted); font-size: 11px; }

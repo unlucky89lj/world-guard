@@ -339,3 +339,14 @@ test('livestream in het kaartje: alleen een speler op https, niet http of een me
     spelerDood('https://nietyoutube.com/x', 0, ''), spelerDood('https://rtsp.me/embed/x/', 200, 'var t = "Camera deleted"'), spelerDood('https://x.nl/a', 200, 'x', '', ''),
   ], [false, false, false, false, false]);
 });
+
+test('conflictVan: het juiste conflict bij een kop, en geen valse treffers', async () => {
+  const { conflictVan, CONFLICTEN } = await import('../lib/conflicten.ts');
+  const id = (t: string) => conflictVan(t)?.id;
+  assert.deepEqual([
+    id('Russia and Ukraine set to hold biggest prisoner swap'), id('Zuid-Soedan: gevechten bij Juba'), id('Sudanese army retakes Khartoum suburb'),
+    id('Nigeria announces new budget'), id('Niger junta expels envoy'), id('Malicious app found in store'), id('Mali: aanval op konvooi'),
+    id('VS zet reders onder druk om door de Straat van Hormuz te varen'), id('Kabinet presenteert plannen voor energienet'), id('Oekraïense drone treft raffinaderij'),
+  ], ['oekraine', 'zuid-soedan', 'soedan', undefined, 'sahel', undefined, 'sahel', 'iran', undefined, 'oekraine']);
+  assert.equal(new Set(CONFLICTEN.map((c) => c.id)).size, 27);
+});
