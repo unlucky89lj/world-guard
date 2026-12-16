@@ -1,150 +1,66 @@
 {
-  "tijd": "2026-12-16T05:01:05Z",
+  "tijd": "2026-12-16T05:56:29Z",
   "rampen": [
     {
-      "kop": "India: dodental mijnexplosie West-Bengalen loopt op naar 18",
-      "tekst": "In de Chinakuri No. 3-kolenmijn bij Asansol (West-Bengalen) is het dodental na de explosie van zondagavond volgens de Indiase autoriteiten opgelopen tot 18. Ongeveer 50 mijnwerkers zouden nog ondergronds vastzitten; de redding verloopt traag door giftige gassen en slecht zicht. De oorzaak is nog niet bevestigd, maar eerste onderzoek wijst op een mogelijk methaanlek.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644101-dodental-explosie-indiase-kolenmijn-loopt-op-naar-achttien",
-      "leeftijd": "ongeveer 1 uur geleden"
-    },
-    {
-      "kop": "Servië: overheid wist van te veel explosieven in ontplofte munitiefabriek",
-      "tekst": "Bij de reeks explosies in munitiefabriek Prva Iskra in Baric, zo'n 25 km ten zuiden van Belgrado, vielen 14 doden en meer dan 1.700 gewonden; een groot deel van het dorp is verwoest. Volgens onderzoeksjournalisten van BIRN stelde een staatsinspectie in oktober 2025 al vast dat er honderdduizenden kilo's explosieven te veel lagen, deels onveilig opgeslagen. De oorzaak is nog onbekend; de EU stuurt mobiele laboratoria om lucht, water en bodem te testen.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644084-servische-overheid-wist-dat-er-te-veel-explosieven-lagen-in-ontplofte-fabriek",
-      "leeftijd": "ruim 7 uur geleden"
-    },
-    {
-      "kop": "China: duizenden ontheemden na aardbeving Gansu wacht strenge vorst",
-      "tekst": "Na de aardbeving van 13 december in Huining (provincie Gansu; M5,4 volgens USGS, M5,8 volgens China) staat het dodental volgens Xinhua op 62, met circa 150 gewonden. Ruim 7.500 mensen verblijven in 22 opvanglocaties; het zoeken is grotendeels afgerond en de stroom is hersteld. Er wordt sneeuw verwacht en de temperatuur kan richting 20 december dalen tot ongeveer -17 graden.",
-      "bron": "The Watchers (op basis van Xinhua, AP)",
-      "url": "https://watchers.news/2026/12/15/gansu-earthquake-snow-freezing-temperatures/",
-      "leeftijd": "gisteren (15 december)"
-    },
-    {
-      "kop": "Malediven herstellen van cycloon Kaani; cycloon Bertrand zwakt af",
-      "tekst": "Cycloon Kaani kwam op 10-11 december aan land in het Laamu-atol; voor vijf atollen geldt 30 dagen een regionale rampverklaring en ruim 5.900 mensen van 35 eilanden zijn opgevangen. Beschadigd zijn onder meer 27 scholen, 9 zorginstellingen en 12 resorts; doden zijn niet gemeld. Cycloon Bertrand zwakt af boven de zuidwestelijke Indische Oceaan (120 km/u) en blijft op zee; voor Rodrigues (Mauritius) gold tot vanochtend een waarschuwing voor hoge deining.",
-      "bron": "The Watchers",
-      "url": "https://watchers.news/2026/12/15/twin-cyclones-bertrand-kaani-equator-maldives/",
-      "leeftijd": "ruim 9 uur geleden"
-    },
-    {
-      "kop": "Indonesië: vier doden bij plotselinge overstroming op Bali",
-      "tekst": "In Kintamani (regentschap Bangli, Bali) zijn op 14 december vier mensen op een motor meegesleurd toen zij na zware regen een rivier overstaken. Het vierde slachtoffer is op 15 december voor de kust van Karangasem gevonden; de zoekactie is beëindigd. De overige schade wordt nog geïnventariseerd.",
-      "bron": "The Watchers (op basis van BNPB, Basarnas)",
-      "url": "https://watchers.news/2026/12/15/kintamani-bali-flash-flood/",
-      "leeftijd": "ongeveer 10 uur geleden"
+      "kop": "India: tien extra lichamen gevonden in kolenmijn West-Bengalen, leger schiet te hulp",
+      "tekst": "In de Chinakuri No. 3-kolenmijn bij Asansol staat het dodental op 18: na ongeveer 63 uur zoeken zijn tien extra lichamen gelokaliseerd, waarvan er acht zijn geborgen. Ongeveer 40 mijnwerkers zitten nog ondergronds vast; de hoofdventilator is beschadigd, waardoor giftige gassen zich ophopen, en vijf reddingswerkers raakten bewusteloos. Het leger stuurt 85 militairen ter ondersteuning en er is een Australische deskundige onderweg.",
+      "bron": "Business Standard",
+      "url": "https://www.business-standard.com/amp/india-news/bengal-coal-mine-blast-death-toll-rises-to-18-army-joins-rescue-operation-126121600198_1.html",
+      "leeftijd": "ruim 1,5 uur geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "G20-top bij Miami eindigt in verdeeldheid over Oekraïne, klimaat en AI",
-      "tekst": "De tweedaagse G20-top op het golfresort van president Trump in Doral is afgesloten; Trump sprak van grote eenheid, maar Brazilië tekende de slotverklaring niet, mede uit protest tegen de uitsluiting van Zuid-Afrika. Europese leiders en Canada botsten met de online aanwezige Poetin; premier Jetten zei dat Poetin de oorlog begon en die kan beëindigen door serieus te onderhandelen. Over klimaat en AI kwam geen overeenstemming.",
+      "kop": "Iran zegt stappen te zetten om Amerikaanse zeeblokkade te doorbreken",
+      "tekst": "Volgens de Iraanse veiligheidschef Mohsen Rezaei hebben de strijdkrachten orders gekregen om de Amerikaanse zeeblokkade volgens een vooraf bepaald tijdpad te doorbreken. De Revolutionaire Garde stelt dat de VS geen veilige scheepvaart garanderen. Details over concrete acties zijn niet bekend; de Straat van Hormuz blijft dicht en de energieprijzen blijven hoog.",
+      "bron": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/liveblog/2026/12/16/iran-war-live-tehran-moves-to-break-the-blockade-as-orders-go-out",
+      "leeftijd": "ongeveer 4 uur geleden"
+    },
+    {
+      "kop": "Straat van Hormuz: vier schepen op één dag aangevallen, Amerikaans dodental naar 25",
+      "tekst": "De Britse maritieme dienst UKMTO bevestigt voor maandag vier aanvallen op schepen in en rond de Straat van Hormuz, waaronder een bulkcarrier en een lng-tanker voor de kust van Oman; op de tanker brak brand uit in de machinekamer, de bemanning is veilig. Het Pentagon heeft twee militairen die op 3 december bij een voertuigongeluk in Jordanië omkwamen aan het dodental van de Iran-oorlog toegevoegd, dat daarmee op 25 staat. De onderhandelingen liggen stil.",
+      "bron": "ABC News",
+      "url": "https://abcnews.com/International/live-updates/iran-live-updates-kuwaits-army-reports-fresh-drone/?id=138898700",
+      "leeftijd": "ruim 8 uur geleden"
+    },
+    {
+      "kop": "Verenigd Koninkrijk: uitgelekt memo van ambassadeur in VS brengt premier Burnham in verlegenheid",
+      "tekst": "Een memo van de Britse ambassadeur in Washington, Turner, geschreven ter voorbereiding op de G20, is uitgelekt. Daarin staat dat Trumps band met Poetin een vredesakkoord voor Oekraïne in de weg staat en dat na het Republikeinse verlies bij de verkiezingen van november geen matiging van zijn beleid te verwachten is. De Britse regering onderzoekt het lek; premier Burnham houdt volgens zijn woordvoerder vertrouwen in de ambassadeur.",
       "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644099-g20-top-in-achtertuin-trump-legt-verdeeldheid-over-oekraine-klimaat-en-ai-bloot",
-      "leeftijd": "ruim 3 uur geleden"
-    },
-    {
-      "kop": "Oekraïne: zeker zeven doden bij raketaanval op Kyiv, gevangenenruil begonnen",
-      "tekst": "Bij een Russische raketaanval op Kyiv zijn dinsdagavond zeker 7 mensen gedood en 10 gewond geraakt; in Dnipro viel nog een dode en drones troffen Charkiv. Dezelfde dag wisselden Rusland en Oekraïne 1.000 krijgsgevangenen uit (500 per kant), de eerste dag van een door de VS en de VAE bemiddelde ruil. President Zelensky zei bereid te zijn af te treden en zich niet herkiesbaar te stellen als dat de oorlog beëindigt.",
-      "bron": "Reuters (via Devdiscourse)",
-      "url": "https://www.devdiscourse.com/article/international/4021721-reuters-world-news-summary",
-      "leeftijd": "ongeveer 5 uur geleden"
-    },
-    {
-      "kop": "Haïti: bijna 300 doden bij offensief tegen bendes, VN wil onderzoek",
-      "tekst": "Bij een militaire operatie tegen bendes in Carrefour, een voorstad van Port-au-Prince, zijn volgens de VN in acht dagen zeker 297 mensen gedood en 150 gewond geraakt; ruim 16.000 bewoners sloegen op de vlucht. VN-mensenrechtenchef Volker Türk vraagt om een onafhankelijk onderzoek en bekritiseert het grootschalige gebruik van drones en helikopterbeschietingen. Reuters meldt daarnaast dat drie Salvadoraanse militairen zijn omgekomen bij een gevecht met bendes.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644088-bijna-300-doden-bij-offensief-tegen-bendes-in-haiti-vn-bezorgd-over-burgers",
-      "leeftijd": "ruim 7 uur geleden"
-    },
-    {
-      "kop": "Pakistan: zeker elf doden bij aanval separatisten in Beloetsjistan",
-      "tekst": "Separatisten hebben in een kuststad in de zuidwestelijke provincie Beloetsjistan zeker 10 burgers en een militair gedood. De aanval volgt enkele dagen na een aanval op het Reko Diq-mijnproject van Barrick Mining. Het leger zegt de aanval te hebben afgeslagen.",
-      "bron": "Reuters (via Devdiscourse)",
-      "url": "https://www.devdiscourse.com/article/international/4021721-reuters-world-news-summary",
-      "leeftijd": "ongeveer 5 uur geleden"
-    },
-    {
-      "kop": "Roemenië: straaljagers de lucht in na schending luchtruim",
-      "tekst": "Twee vliegende objecten zijn dinsdagavond laat het Roemeense luchtruim binnengekomen, waarna meerdere gevechtsvliegtuigen opstegen. Volgens de piloten leken de objecten op weerballonnen.",
-      "bron": "Reuters (via Devdiscourse)",
-      "url": "https://www.devdiscourse.com/article/international/4021721-reuters-world-news-summary",
-      "leeftijd": "ongeveer 5 uur geleden"
-    },
-    {
-      "kop": "Trump akkoord met levering F-35's aan Turkije",
-      "tekst": "President Trump heeft ingestemd met de levering van F-35-gevechtsvliegtuigen aan NAVO-partner Turkije; een aantal is niet bekendgemaakt. Voorwaarde was dat Turkije zijn Russische S-400-luchtafweer zou wegdoen; volgens bronnen is dat gebeurd, al is dat niet officieel bevestigd. De aankoop lag sinds 2019 stil.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644063-trump-akkoord-met-verkoop-van-f-35-s-aan-turkije",
-      "leeftijd": "ruim 11 uur geleden"
-    },
-    {
-      "kop": "Nederland: ook Eerste Kamer steunt nieuw box 3-stelsel",
-      "tekst": "In de Eerste Kamer is een meerderheid voor de hervorming van box 3, waarbij belasting wordt geheven over werkelijk behaalde winst in plaats van een fictief rendement; de stemming stond voor dinsdagavond gepland. Het stelsel moet uiterlijk in 2029 ingaan; goud en crypto volgen mogelijk vanaf 2030. Senatoren en uitvoerders zien nog problemen met de snelle invoering en de linkse oppositie wijst op een ongedekt bedrag van 17,5 miljard euro.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644035-ook-eerste-kamer-steunt-box-3-met-belasting-op-winst-in-plaats-van-rendement",
-      "leeftijd": "ruim 13 uur geleden"
-    },
-    {
-      "kop": "Nederland: kabinet grijpt in bij UWV om wachtlijsten",
-      "tekst": "Bijna 14.000 werknemers wachten langer dan zes maanden op een beoordeling van hun arbeidsongeschiktheid, tegen minder dan 8.000 begin dit jaar; volgend jaar worden dat er naar verwachting ongeveer 41.000. Het kabinet stelt een regeringscommissaris aan en minister Vijlbrief hoopt in het voorjaar een eerste noodpakket af te spreken.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644018-kabinet-grijpt-in-bij-uwv-vanwege-vele-werknemers-op-wachtlijsten",
-      "leeftijd": "ongeveer 15 uur geleden"
+      "url": "https://nos.nl/artikel/2644091-britse-premier-in-verlegenheid-door-uitlekken-memo-van-ambassadeur-in-vs",
+      "leeftijd": "ruim 8 uur geleden"
     }
   ],
   "tech": [
     {
-      "kop": "Trump wijst internationaal AI-toezicht af op G20",
-      "tekst": "President Trump heeft op de G20 internationaal toezicht op AI afgewezen, maar liet de mogelijkheid open om met China afspraken over waarborgen te maken en wilde dit bij een diner met president Xi bespreken. Volgens een analyse van Reuters boekte de top weinig voortgang op AI. De Britse premier Burnham zei volgens berichten dat een beoogd internationaal AI-veiligheidspact vrijwillig wordt na Amerikaanse bezwaren.",
-      "bron": "Reuters (via Devdiscourse)",
-      "url": "https://www.devdiscourse.com/article/international/4021721-reuters-world-news-summary",
-      "leeftijd": "ongeveer 5 uur geleden"
+      "kop": "EU-lidstaten stemmen in met rijhulpsysteem van Tesla, Nederlandse RDW speelt sleutelrol",
+      "tekst": "In het technisch comité voor motorvoertuigen van de Europese Commissie heeft een gekwalificeerde meerderheid van lidstaten ingestemd met Tesla's rijhulpsysteem, waardoor de voorlopige goedkeuring van de Nederlandse RDW voor de hele EU kan gaan gelden. Tesla moet de naam Full Self-Driving wijzigen in Assisted Driving, de snelheidsmarge verkleinen en het toezicht op de bestuurder aanscherpen; oudere auto's met HW3 vallen erbuiten. De invoering begint pas na publicatie door de Commissie; een datum is niet genoemd.",
+      "bron": "Electrek (mede op basis van Bloomberg)",
+      "url": "https://electrek.co/2026/12/15/tesla-assisted-driving-fsd-eu-approval-vote/",
+      "leeftijd": "ruim 17 uur geleden"
     },
     {
-      "kop": "OpenAI pleit in Washington voor federale AI-toezichthouder",
-      "tekst": "OpenAI-topmannen Sam Altman en Greg Brockman presenteren in Washington een voorstel voor een nieuw Amerikaans federaal agentschap dat AI reguleert en samenwerkt met een vergelijkbaar internationaal orgaan. Zij zouden spreken met Congresleden en regeringsfunctionarissen, na eerdere gesprekken op de G20. Google DeepMind-topman Demis Hassabis stelde eerder een publiek-privaat toezichtsorgaan voor.",
-      "bron": "AP (via ClickOnDetroit)",
-      "url": "https://www.clickondetroit.com/business/2026/12/15/openais-leaders-are-pushing-for-a-new-federal-agency-to-regulate-ai-tech/",
-      "leeftijd": "ruim 13 uur geleden"
+      "kop": "Cloudflare sluit AI-rekencontract van ruim 8,6 miljard dollar",
+      "tekst": "Cloudflare heeft een zevenjarige overeenkomst gesloten met een niet nader genoemd groot Amerikaans AI-bedrijf: ongeveer 7,9 miljard dollar voor CPU-rekeninfrastructuur en ruim 750 miljoen dollar aan clouddiensten. De capaciteit wordt in 2027 in delen opgeleverd. Het bedrijf verhoogde de omzetverwachting voor het vierde kwartaal naar 875 tot 876 miljoen dollar, maar zegt dat de deal daar weinig aan bijdraagt.",
+      "bron": "PPC Land (op basis van persbericht en 8-K)",
+      "url": "https://ppc.land/cloudflare-wins-8-6bn-compute-deal-from-one-unnamed-ai-company",
+      "leeftijd": "ruim 8 uur geleden"
     },
     {
-      "kop": "NYT: Nvidia-topman Huang gaf in besloten hoorzitting meer affaires toe",
-      "tekst": "Volgens The New York Times heeft Nvidia-topman Jensen Huang begin december in een besloten hoorzitting van het Amerikaanse Congres meerdere kortstondige affaires met buitenlandse vrouwen toegegeven. De hoorzitting ging vooral over zijn relatie met een oud-bestuurder van Nvidia-klant Megaspeed, die volgens sommige Amerikaanse functionarissen banden heeft met de Chinese inlichtingendienst (China ontkent), en over chipleveringen aan China ondanks exportbeperkingen. Huang vertrok bij Nvidia en keerde anderhalve week later terug als topman.",
-      "bron": "NOS (op basis van The New York Times)",
-      "url": "https://nos.nl/artikel/2644100-nyt-nvidia-topman-gaf-in-hoorzitting-meer-affaires-met-buitenlandse-vrouwen-toe",
-      "leeftijd": "ruim 2 uur geleden"
-    },
-    {
-      "kop": "ASML: Jetten bespreekt Amerikaanse Match Act op G20",
-      "tekst": "Premier Jetten heeft op de G20 gesproken over de voorgestelde Amerikaanse Match Act, die de export kan beperken en daarmee ASML kan raken. Trump noemde het wetsvoorstel een slechte wet; China heeft met tegenmaatregelen gedreigd. Jetten benadrukte dat de dialoog met Peking open moet blijven.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644099-g20-top-in-achtertuin-trump-legt-verdeeldheid-over-oekraine-klimaat-en-ai-bloot",
-      "leeftijd": "ruim 3 uur geleden"
-    },
-    {
-      "kop": "Google brengt beslismodel Gemini Decision 2 uit",
-      "tekst": "Google heeft op 15 december Gemini Decision 2 uitgebracht, een model dat tekst, beeld, audio, video en pdf's omzet in antwoorden met kansinschattingen. Het is beschikbaar via een API in AI Studio, met een gratis niveau, en als publieke preview in Google Cloud. Volgens dezelfde bron kwam Nvidia met een eerste eigen beslismodel met open gewichten.",
-      "bron": "AI News Brief",
-      "url": "https://www.ai-news-brief.info/google-releases-gemini-decision-2-for-probability-based-ai-decisions/",
+      "kop": "Frankrijk staat garant voor helft van lening van 229 miljoen euro aan Mistral",
+      "tekst": "Het Franse AI-bedrijf Mistral leent 229 miljoen euro bij banken om de rekencapaciteit van zijn datacenter in Les Ulis, ten zuiden van Parijs, uit te breiden. De Franse staat staat via Bpifrance garant voor 114,5 miljoen euro; volgens Bpifrance is het de eerste keer dat de garantieregeling voor strategische projecten voor een AI-project wordt gebruikt. Het datacenter van 10 megawatt wordt samen met het Amerikaanse Digital Realty geëxploiteerd.",
+      "bron": "Maddyness (met AFP)",
+      "url": "https://www.maddyness.com/2026/12/15/mistral-leve-229-millions-deuros-en-dette-avec-bpifrance-en-garantie/",
       "leeftijd": "gisteren (15 december)"
     },
     {
-      "kop": "The New York Times sluit AI-licentiedeal met Google",
-      "tekst": "The New York Times heeft een meerjarige overeenkomst met Google gesloten, waardoor Google zijn modellen mag trainen op NYT-artikelen en samenvattingen en fragmenten mag gebruiken. Het wordt omschreven als de tweede overeenkomst van dit type. Financiële details staan niet in het geraadpleegde bericht.",
-      "bron": "AI News Brief",
-      "url": "https://www.ai-news-brief.info/the-new-york-times-reaches-ai-licensing-deal-with-google/",
-      "leeftijd": "gisteren (15 december)"
-    },
-    {
-      "kop": "Nederland: medische gegevens van mogelijk 49.000 epilepsiepatiënten gestolen",
-      "tekst": "Bij epilepsie- en slaapcentrum SEIN zijn via een extern dataplatform gegevens buitgemaakt, waaronder namen, adressen, burgerservicenummers, diagnoses en medicatieoverzichten. SEIN gaat ervan uit dat alle 49.000 huidige en voormalige patiënten zijn getroffen; de behandelomgeving is niet geraakt en de zorg gaat door. Het lek is gemeld bij de Autoriteit Persoonsgegevens en patiënten worden gewaarschuwd voor phishing.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644004-medische-gegevens-van-tienduizenden-epilepsiepatienten-gestolen",
-      "leeftijd": "ruim 16 uur geleden"
+      "kop": "Verenigd Koninkrijk: klantgegevens Sainsbury's mogelijk buitgemaakt bij hack",
+      "tekst": "Bij een aanval op de bestelsite voor feestmaaltijden van de Britse supermarktketen Sainsbury's zijn mogelijk namen, e-mailadressen, woonadressen en telefoonnummers van klanten ingezien. Wachtwoorden, betaalgegevens en gegevens van het spaarprogramma zijn volgens het bedrijf niet geraakt; het aantal getroffen klanten is niet bekendgemaakt. Het incident volgt op een reeks cyberaanvallen op Britse bedrijven.",
+      "bron": "ITV News",
+      "url": "https://www.itv.com/news/2026-12-15/sainsburys-reveals-food-to-order-customer-data-may-have-been-accessed-in-hack",
+      "leeftijd": "ongeveer 18 uur geleden"
     }
   ],
-  "conclusie": "De nacht wordt bepaald door de nasleep van de G20-top bij Miami, die zonder overeenstemming over Oekraïne, klimaat en AI eindigde, terwijl Rusland Kyiv opnieuw met raketten trof. Bij de rampen springen het oplopende dodental in de Indiase kolenmijn en de vragen over de Servische munitiefabriek eruit. In tech draait het om AI-toezicht: de VS wijzen internationale regels af, terwijl OpenAI juist om een federale toezichthouder vraagt."
+  "conclusie": "Het afgelopen uur bracht weinig nieuw nieuws; de belangrijkste actualisering is de reddingsactie in de Indiase kolenmijn, waar nog ongeveer 40 mijnwerkers vastzitten en het leger nu meehelpt. In het Midden-Oosten loopt de spanning rond de Straat van Hormuz verder op nu Iran zegt de Amerikaanse blokkade te willen doorbreken. In tech valt de Europese instemming met Tesla's rijhulpsysteem op, met een sleutelrol voor de Nederlandse RDW."
 }
