@@ -1,136 +1,122 @@
 {
-  "tijd": "2026-12-16T02:56:31Z",
+  "tijd": "2026-12-16T03:56:36Z",
   "rampen": [
     {
-      "kop": "Mijnexplosie West-Bengalen: dodental naar vijf, 53 mijnwerkers nog vermist",
-      "tekst": "In de Chinakuri-kolenmijn bij Asansol (India), waar zondagavond een explosie plaatsvond, zijn dinsdag vier lichamen gevonden; het dodental staat daarmee op vijf en naar schatting 53 mijnwerkers zitten nog vast. Reddingsteams zijn circa 1,2 km gevorderd, maar de vermoedelijke explosieplek ligt op 2,2 km van de enige ingang en methaan en puin vertragen het werk. Het leger sluit aan en Australische mijnexperts worden woensdagochtend verwacht.",
-      "bron": "Asianet Newsable",
-      "url": "https://newsable.asianetnews.com/gallery/india/west-bengal-coal-mine-blast-update-death-toll-rises-many-trapped-army-australian-experts-to-join-chinakuri-mine-rescue-vpfvom4",
-      "leeftijd": "ongeveer 9 uur geleden"
+      "kop": "Mijnexplosie West-Bengalen: dodental naar acht, zeker 50 mijnwerkers nog vast",
+      "tekst": "In de Chinakuri-kolenmijn bij Asansol (India), waar zondagavond een explosie plaatsvond, zijn woensdagochtend vroeg zeven lichamen geborgen; het dodental staat daarmee volgens reddingsfunctionarissen op acht. Zeker 50 mijnwerkers zitten nog ondergronds vast. Het leger (85 militairen), CRPF en CISF helpen bij de redding, die wordt vertraagd door methaan en ingestort gesteente; de cijfers verschillen per bron.",
+      "bron": "NationPress",
+      "url": "https://www.nationpress.com/national/chinakuri-mine-blast-8-dead-50-trapped",
+      "leeftijd": "ongeveer 2 uur geleden"
     },
     {
-      "kop": "Aardbeving Gansu (China): 62 doden, ruim 7.500 ontheemden in strenge kou",
-      "tekst": "Na de aardbeving van 13 december (M5,4 volgens USGS, M5,8 volgens China) in Huining, Gansu, staat het dodental op 62 met ongeveer 150 gewonden. De zoekacties zijn grotendeels afgerond; 7.525 mensen verblijven in 22 opvanglocaties en stroom en wegen zijn hersteld. Er wordt sneeuw verwacht op 17 en 18 december en de temperatuur kan zakken tot rond -17 graden, met risico op onderkoeling.",
-      "bron": "The Watchers",
-      "url": "https://watchers.news/2026/12/15/gansu-earthquake-snow-freezing-temperatures/",
-      "leeftijd": "ongeveer 8 uur geleden"
+      "kop": "Aardbeving Gansu (China): 62 doden, ruim 7.000 ontheemden in strenge kou",
+      "tekst": "Na de aardbeving in Huining in de provincie Gansu (M5,8 volgens Chinese staatsmedia, M5,4 volgens USGS) staat het dodental op ten minste 62, met meer dan 150 gewonden. De zoekacties zijn grotendeels afgerond en stroom en wegen zijn hersteld; de aandacht ligt nu op noodhulp. Meer dan 7.000 mensen zijn elders ondergebracht, terwijl drie dagen sneeuw en nachttemperaturen rond -15 graden worden verwacht.",
+      "bron": "Al Jazeera (AP, DPA, Reuters)",
+      "url": "https://www.aljazeera.com/news/2026/12/15/thousands-displaced-by-earthquake-in-northwest-china-face-extreme-cold",
+      "leeftijd": "ongeveer 19 uur geleden"
     },
     {
       "kop": "Malediven herstellen van cycloon Kaani; cycloon Bertrand zwakt af",
-      "tekst": "Cycloon Kaani trok op 10 en 11 december over de oostelijke Malediven; 5.903 mensen van 35 eilanden zijn tijdelijk opgevangen en 27 scholen en 9 zorginstellingen raakten beschadigd, vooral in de atollen Thaa en Laamu. Er geldt nog een regionale rampverklaring voor vijf atollen en het Rode Halve Maan helpt bij de schade-opname. Cycloon Bertrand zwakt snel af boven de zuidwestelijke Indische Oceaan.",
+      "tekst": "Cycloon Kaani trok op 10 december over de oostelijke Malediven; 5.903 mensen van 35 eilanden zijn tijdelijk opgevangen en 27 scholen, 9 zorginstellingen en 12 resorts raakten beschadigd, vooral in de atollen Thaa en Laamu. De rampverklaring geldt nog voor vijf atollen; over doden is niets gemeld. Cycloon Bertrand zwakt af boven de zuidwestelijke Indische Oceaan en wordt naar verwachting uiterlijk 17 december subtropisch.",
       "bron": "The Watchers",
       "url": "https://watchers.news/2026/12/15/twin-cyclones-bertrand-kaani-equator-maldives/",
-      "leeftijd": "ongeveer 7 uur geleden"
+      "leeftijd": "15 december, ruim 8 uur geleden"
+    },
+    {
+      "kop": "Vulkaan Kanlaon (Filipijnen): aantal vulkanische bevingen bijna verdubbeld",
+      "tekst": "Na de explosieve uitbarsting van 13 december (lokale tijd) registreerde vulkaandienst PHIVOLCS bij de Kanlaon op het eiland Negros 36 vulkanische aardbevingen in een etmaal, tegen 19 een dag eerder. Alarmniveau 2 blijft van kracht en de zone van 4 km rond de krater is verboden gebied. Eerder viel as in onder meer Bago City en La Carlota; over evacuaties is niets gemeld.",
+      "bron": "The Watchers",
+      "url": "https://watchers.news/2026/12/15/kanlaon-volcano-earthquakes-eruption-philippines/",
+      "leeftijd": "15 december, ruim 8 uur geleden"
     },
     {
       "kop": "Plotselinge overstroming op Bali: dodental vier",
-      "tekst": "Na de plotselinge overstroming van 14 december in Kintamani op Bali (Indonesië) is het laatste vermiste slachtoffer op zee gevonden. Het dodental komt daarmee op vier en de zoekactie is afgerond.",
+      "tekst": "Na de plotselinge overstroming van 14 december in Kintamani op Bali (Indonesië) is het laatste vermiste slachtoffer op zee gevonden. Het dodental komt daarmee op vier.",
       "bron": "The Watchers",
       "url": "https://watchers.news/2026/12/15/kintamani-bali-flash-flood/",
-      "leeftijd": "15 december, minder dan een dag geleden"
-    },
-    {
-      "kop": "Zwaar onweer zet wegen in Sydney onder water",
-      "tekst": "Een zware onweersbui bracht in Sydney (Australië) bijna 50 mm regen in één uur, waardoor op meerdere plaatsen wegen onderliepen. Over slachtoffers is niets gemeld.",
-      "bron": "The Watchers",
-      "url": "https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/",
       "leeftijd": "15 december, minder dan een dag geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "Zelensky bereid af te treden als dat de oorlog beëindigt",
-      "tekst": "De Oekraïense president Zelensky zegt dat hij direct zou opstappen en zich niet herkiesbaar stelt als dat de oorlog met Rusland beëindigt. Hij verwijt Poetin dat die zijn legitimiteit ter discussie stelt om vredesoverleg te ontlopen; Poetin zei op de G20 dat Oekraïne eerst een legitieme regering nodig heeft. Zelensky wil een bevriezing van de huidige frontlijn accepteren, mits er door de VS gesteunde veiligheidsgaranties komen.",
-      "bron": "ABC News (Australië), op basis van Reuters",
-      "url": "https://www.abc.net.au/news/2026-12-16/volodymyr-zelenskyy-willing-to-step-down/107505300",
-      "leeftijd": "ongeveer 3 uur geleden"
+      "kop": "G20-top in Miami afgesloten met 'Doral-verklaring', Oekraïne ontbreekt",
+      "tekst": "President Trump heeft de G20-top in Florida afgesloten met een slotverklaring over de rol van het bedrijfsleven, deregulering en economische groei, die hij de Doral-verklaring noemt. Volgens het Russische staatspersbureau TASS wordt Oekraïne er niet in genoemd; eerder was onzeker of er wel een gezamenlijke verklaring zou komen. Trump sloot de top af met een besloten diner met de Chinese president Xi, waarvan de uitkomst nog niet bekend is; het VK neemt het voorzitterschap over.",
+      "bron": "The Hill (via Yahoo News); TASS",
+      "url": "https://www.yahoo.com/news/politics/articles/live-updates-trump-takes-shots-172152209.html",
+      "leeftijd": "ongeveer 8 uur geleden"
     },
     {
-      "kop": "G20-top in Miami: Europese leiders botsen met Poetin",
-      "tekst": "Op de G20-top in Florida botsten Europese leiders hard met de Russische president Poetin, die via een videoverbinding deelnam. Bondskanselier Merz verweet hem steeds nieuwe redenen te vinden om de oorlog voort te zetten; Macron zei dat sancties pas verdwijnen als de oorlog stopt. Europa trad daarbij eensgezind op.",
+      "kop": "Zelensky bereid af te treden als dat de oorlog beëindigt",
+      "tekst": "De Oekraïense president Zelensky zegt tegen Reuters dat hij zou opstappen en zich niet herkiesbaar stelt als dat de oorlog met Rusland beëindigt. Hij verwijt Poetin dat die zijn legitimiteit ter discussie stelt om vredesoverleg te ontlopen, en zegt bereid te zijn het conflict langs de huidige frontlijn te bevriezen in ruil voor door de VS gesteunde veiligheidsgaranties. Oekraïense onderhandelaars spreken woensdag aan de grens met Belarus met de Amerikaanse gezanten Witkoff en Kushner, tijdens een gevangenenruil.",
+      "bron": "Reuters (via Yahoo News)",
+      "url": "https://uk.news.yahoo.com/exclusive-zelenskiy-says-ready-step-203718896.html",
+      "leeftijd": "ongeveer 6 uur geleden"
+    },
+    {
+      "kop": "G20: Europese leiders botsen met Poetin",
+      "tekst": "Op de G20-top botsten Europese leiders hard met de Russische president Poetin, die via een videoverbinding deelnam. Bondskanselier Merz verweet hem niet te luisteren en steeds nieuwe redenen te vinden om de oorlog voort te zetten; de Franse president Macron zei dat de sancties eindigen als Rusland de oorlog stopt. De nieuwe Britse premier Burnham veroordeelde de oorlog, maar zei dat zijn land geen escalatie zoekt.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2644062-europese-leiders-botsen-hard-met-virtueel-aanwezige-poetin-op-g20-top-in-miami",
-      "leeftijd": "ongeveer 9 uur geleden"
-    },
-    {
-      "kop": "Rusland en Oekraïne: grootste gevangenenruil van de oorlog loopt, tweede ruil gepland",
-      "tekst": "Rusland en Oekraïne hebben dinsdag elk ongeveer 500 krijgsgevangenen vrijgelaten; voor woensdag staat een tweede uitwisseling gepland. De ruil is vorige maand in Abu Dhabi afgesproken onder Amerikaanse bemiddeling, samen met drie tijdelijke bestanden rond kerst, de jaarwisseling en het orthodoxe kerstfeest. Of die bestanden standhouden moet nog blijken.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644021-rusland-en-oekraine-beginnen-aan-grootste-gevangenenruil-sinds-begin-oorlog",
-      "leeftijd": "ongeveer 13 uur geleden"
-    },
-    {
-      "kop": "Wall Street sluit lager; Oracle stijgt bijna 10 procent",
-      "tekst": "De Amerikaanse beurzen sloten dinsdag lager: de Dow Jones verloor 1,62 procent, de S&P 500 1,30 procent en de Nasdaq 0,87 procent. Energieaandelen drukten de markt door dalende olieprijzen. Oracle won 9,9 procent na een hogere omzetverwachting.",
-      "bron": "The Standard (Hongkong)",
-      "url": "https://www.thestandard.com.hk/news/article/351508/Morning-Recap-December-16-2026",
-      "leeftijd": "ongeveer 4 uur geleden"
+      "leeftijd": "ongeveer 10,5 uur geleden"
     },
     {
       "kop": "Trump akkoord met verkoop F-35's aan Turkije",
-      "tekst": "President Trump stemt in met de verkoop van F-35-gevechtsvliegtuigen aan Turkije. Dat volgt nadat Turkije zijn Russische S-400-luchtafweersystemen heeft afgestoten.",
+      "tekst": "President Trump heeft ingestemd met de levering van F-35-gevechtsvliegtuigen aan NAVO-partner Turkije. De verkoop was sinds 2019 geblokkeerd vanwege de Turkse aankoop van Russische S-400-luchtafweersystemen; volgens Middle East Eye heeft Turkije die inmiddels verkocht, mogelijk aan Indonesië. Om hoeveel toestellen het gaat is niet bekend.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2644063-trump-akkoord-met-verkoop-van-f-35-s-aan-turkije",
-      "leeftijd": "ongeveer 9 uur geleden"
+      "leeftijd": "ongeveer 10,5 uur geleden"
     },
     {
       "kop": "Belgische regering blijft in impasse",
-      "tekst": "De Belgische regering functioneert nog, maar niemand weet hoe de politieke impasse moet worden doorbroken; zelfs het indienen van ontslag lukt niet. Een doorstart geldt als een van de opties.",
+      "tekst": "De Belgische federale regering zit vast in een politieke impasse en functioneert volgens de NOS als 'zombieregering'; zelfs het indienen van ontslag lukt niet. Nieuwe verkiezingen lijken mogelijk, maar het is onduidelijk hoe het verder moet.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2644060-zombieregering-belgie-strompelt-door-zelfs-ontslag-indienen-lukt-niet",
-      "leeftijd": "ongeveer 9 uur geleden"
+      "leeftijd": "ongeveer 11 uur geleden"
     },
     {
-      "kop": "Nederland: kabinet grijpt in bij UWV, Eerste Kamer steunt nieuw box 3-stelsel",
-      "tekst": "Het kabinet stuurt een regeringscommissaris naar het UWV om de wachtlijsten voor keuringen terug te dringen. Daarnaast steunt ook de Eerste Kamer de nieuwe box 3-heffing op werkelijke winst, na toezeggingen van het kabinet over de invoering. De Tweede Kamer heeft inmiddels alle begrotingen aangenomen.",
+      "kop": "Nederland: Eerste Kamer steunt nieuw box 3-stelsel, alle begrotingen aangenomen",
+      "tekst": "Ook de Eerste Kamer steunt de nieuwe box 3-regeling, waarin werkelijke winst wordt belast in plaats van een verondersteld rendement; het kabinet deed toezeggingen na zorgen over de uitvoering. De Tweede Kamer heeft na eerder uitstel nu ook de begroting van Landbouw aangenomen, waarmee alle begrotingen zijn goedgekeurd.",
       "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644018-kabinet-grijpt-in-bij-uwv-vanwege-vele-werknemers-op-wachtlijsten",
-      "leeftijd": "ongeveer 11 tot 13 uur geleden"
+      "url": "https://nos.nl/artikel/2644035-ook-eerste-kamer-steunt-box-3-met-belasting-op-winst-in-plaats-van-rendement",
+      "leeftijd": "ongeveer 12,5 uur geleden"
     },
     {
-      "kop": "Thailand voert toegangsheffing voor buitenlandse toeristen in",
-      "tekst": "Het Thaise kabinet heeft een vaste toegangsheffing van 450 baht voor buitenlandse toeristen goedgekeurd, inclusief reisverzekering en 30 dagen geldig voor meerdere inreizen. De heffing gaat 180 dagen na publicatie in, eerst voor vliegreizigers en een jaar later voor aankomsten over land en zee.",
+      "kop": "Wall Street sluit lager; Oracle stijgt bijna 10 procent",
+      "tekst": "De Amerikaanse beurzen sloten dinsdag lager: de Dow Jones verloor 1,62 procent, de S&P 500 1,30 procent en de Nasdaq 0,87 procent. Lagere olieprijzen drukten de energieaandelen. Oracle won tegen de trend in 9,9 procent.",
       "bron": "The Standard (Hongkong)",
       "url": "https://www.thestandard.com.hk/news/article/351508/Morning-Recap-December-16-2026",
-      "leeftijd": "enkele uren geleden"
+      "leeftijd": "ongeveer 5 uur geleden"
     }
   ],
   "tech": [
     {
-      "kop": "Trump wijst wereldwijde AI-regels af op G20, wel open voor overleg met China",
-      "tekst": "President Trump zei op de G20-top dat de VS een breed mondiaal regelgevend kader voor AI volledig afwijst, maar dat hij openstaat voor gesprekken met China over bepaalde waarborgen. Onder meer Meloni (Italië), Stubb (Finland), Martin (Ierland) en de Britse premier Burnham drongen juist aan op gezamenlijke, controleerbare afspraken. De slotverklaring noemt alleen het economische potentieel van AI en gaat niet in op regulering.",
-      "bron": "Associated Press (via KOB 4)",
-      "url": "https://www.kob.com/ap-top-news/trump-says-hes-open-to-ai-guardrail-talks-but-rejects-establishing-broad-global-regulation/",
-      "leeftijd": "ongeveer 5 uur geleden bijgewerkt"
+      "kop": "G20: Trump wijst internationaal AI-toezicht af, Xi en Europa willen samenwerking",
+      "tekst": "President Trump verwierp op de G20-top internationaal toezicht op AI, maar hield de mogelijkheid open van waarborgen die met China worden afgesproken. De Chinese president Xi wierf voor een door Peking geleid samenwerkingskader en kondigde een gezamenlijk onderzoekscentrum aan. De Italiaanse premier Meloni vroeg om controleerbare afspraken over risico's waarbij mensen de controle kunnen verliezen; de Finse president Stubb wees op de Europese AI Act. Een gezamenlijke tekst over AI-regels kwam er niet.",
+      "bron": "Reuters (via The Korea Times)",
+      "url": "https://www.koreatimes.co.kr/world/20261216/trump-xi-and-europeans-differ-over-global-ai-rules",
+      "leeftijd": "ongeveer 5 uur geleden"
     },
     {
       "kop": "OpenAI pleit in Washington voor federale AI-toezichthouder",
-      "tekst": "OpenAI-topmannen Sam Altman en Greg Brockman presenteren in Washington een voorstel voor een nieuwe federale instantie die AI reguleert en samenwerkt met een vergelijkbaar internationaal orgaan. Ze spraken een dag eerder al met G20-functionarissen in Florida. OpenAI zegt ook met Californië en andere staten te blijven samenwerken.",
+      "tekst": "OpenAI-topmannen Sam Altman en Greg Brockman presenteren in Washington een voorstel voor een nieuwe federale instantie die AI reguleert en samenwerkt met een vergelijkbaar internationaal orgaan. Ze spraken een dag eerder al met functionarissen op de G20 in Florida. OpenAI zegt ook met Californië en andere staten in gesprek te blijven over strengere regels.",
       "bron": "Associated Press (via ClickOnDetroit)",
       "url": "https://www.clickondetroit.com/business/2026/12/15/openais-leaders-are-pushing-for-a-new-federal-agency-to-regulate-ai-tech/",
-      "leeftijd": "ongeveer 12 uur geleden"
+      "leeftijd": "ongeveer 13 uur geleden"
     },
     {
-      "kop": "OpenAI brengt Skydive uit: computer bedienen met je stem",
-      "tekst": "OpenAI heeft Skydive uitgebracht, een spraakgestuurde agent die het scherm van de gebruiker kan zien en handelingen op de computer uitvoert. Volgens berichtgeving is de dienst voorlopig beschikbaar voor betalende Pro- en zakelijke abonnees en nog niet voor particuliere gebruikers in de EU en het VK.",
-      "bron": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/14/openai-rolls-out-skydive-lets-users-control-computer-by-talking-to-it.html",
-      "leeftijd": "ongeveer 1,5 dag geleden"
-    },
-    {
-      "kop": "Australië roept nationaal kabinet bijeen over AI en cyberaanvallen",
-      "tekst": "Premier Albanese van Australië zei na de G20-top in Miami dat hij volgende week het nationaal kabinet bijeenroept over kunstmatige intelligentie en cyberaanvallen. Verdere details over de agenda zijn niet bekendgemaakt.",
+      "kop": "Australië: supermarktketen Woolworths negende dag plat na hack",
+      "tekst": "De systemen voor online bestellen en bevoorrading van de Australische supermarktketen Woolworths liggen na een hack voor de negende dag plat, waardoor in sommige winkels schappen leegraken. Naar verluidt zijn ongeveer 10,3 miljoen klantgegevens buitgemaakt; wie erachter zit is niet bekend en het bedrijf noemt geen hersteldatum. Premier Albanese roept volgende week het nationaal kabinet bijeen over AI en cyberaanvallen.",
       "bron": "ABC News (Australië)",
-      "url": "https://abc.net.au/news/2026-12-16/federal-politics-live-blog-albanese-g20/107502198",
-      "leeftijd": "ongeveer 7 uur geleden"
+      "url": "https://www.abc.net.au/news/2026-12-16/woolworths-hack-behind-the-scenes/107500700",
+      "leeftijd": "ongeveer 10 uur geleden"
     },
     {
       "kop": "Volkskrant: Nederland voert online sabotageacties uit tegen Rusland",
-      "tekst": "Volgens de Volkskrant gaat Nederland samen met andere landen verder met online sabotageacties tegen Rusland dan tot nu toe bekend was. De NOS heeft de berichtgeving overgenomen.",
+      "tekst": "Volgens de Volkskrant gaat Nederland samen met andere landen verder met online sabotageacties tegen Rusland dan tot nu toe bekend was. Ook speciale eenheden in Oekraïne zouden actief zijn.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2644036-volkskrant-nederland-voert-met-andere-landen-online-sabotageacties-uit-tegen-rusland",
-      "leeftijd": "ongeveer 11 uur geleden"
+      "leeftijd": "ongeveer 12,5 uur geleden"
     }
   ],
-  "conclusie": "Het nieuws van de afgelopen uren wordt bepaald door de nasleep van de G20-top in Miami: Zelensky zegt bereid te zijn af te treden als dat vrede oplevert, terwijl de gevangenenruil met Rusland doorloopt en Europa en Poetin lijnrecht tegenover elkaar staan. De ernstigste lopende ramp is de mijnexplosie in West-Bengalen, waar het dodental is opgelopen tot vijf en nog tientallen mijnwerkers vastzitten. In tech draait het om AI-toezicht: Trump wijst mondiale regels af, terwijl Europese leiders en ook OpenAI juist om vormen van toezicht vragen."
+  "conclusie": "De G20-top in Miami is afgesloten met een beperkte slotverklaring zonder Oekraïne en zonder afspraken over AI-regels, terwijl Zelensky zegt te willen aftreden als dat vrede oplevert. De ernstigste lopende ramp is de mijnexplosie in West-Bengalen, waar het dodental is opgelopen tot acht en nog zeker 50 mijnwerkers vastzitten. In tech blijft AI-toezicht het hoofdthema: Trump wijst internationaal toezicht af, Europa en China willen samenwerking en OpenAI vraagt om een federale toezichthouder."
 }
