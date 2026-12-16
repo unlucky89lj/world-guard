@@ -1,143 +1,122 @@
 {
-  "tijd": "2026-12-16T01:00:26Z",
+  "tijd": "2026-12-16T02:00:20Z",
   "rampen": [
     {
-      "kop": "Mijnexplosie West-Bengalen (India): 51 tot 57 mijnwerkers nog vast",
-      "tekst": "Na de explosie van zondagavond in de Chinakuri-kolenmijn bij Asansol zitten volgens de autoriteiten nog 51 tot 57 mijnwerkers vast; er zijn één of twee doden bevestigd, de opgaven lopen uiteen. Reddingsteams zijn ruim 1,2 km gevorderd tot niveau 27 van 32, maar methaan en andere giftige gassen, puin en een gedeeltelijke instorting vertragen het werk. Vijf reddingswerkers zijn met gasvergiftiging naar het ziekenhuis gebracht.",
+      "kop": "Mijnexplosie West-Bengalen: nog ruim 50 mijnwerkers vast",
+      "tekst": "Na een explosie zondagavond in de Chinakuri-kolenmijn bij Asansol (India) zitten volgens de autoriteiten nog 51 tot 57 mijnwerkers vast; er zijn één of twee doden bevestigd. Reddingsteams zijn bijna 1,2 km ondergronds gevorderd tot niveau 27 van 32, maar methaanconcentraties van circa tien keer de norm, puin en een deels ingestort dak vertragen het werk. Vijf reddingswerkers zijn met gasvergiftiging opgenomen.",
       "bron": "DD News",
       "url": "https://ddnews.gov.in/en/bengal-mine-blast-rescuers-cover-1-2-km-underground-57-miners-feared-trapped/",
-      "leeftijd": "ongeveer 12 uur geleden"
-    },
-    {
-      "kop": "Aardbeving Gansu (China): zeker 62 doden, ruim 7.000 ontheemden in strenge vorst",
-      "tekst": "Na de beving van 13 december in het district Huining (magnitude 5,8 volgens staatsmedia, 5,4 volgens USGS) staan de cijfers op zeker 62 doden en meer dan 150 gewonden. Ruim 7.000 mensen zijn geëvacueerd en verblijven in tenten of bij familie bij circa -4 graden; er wordt drie dagen sneeuw verwacht en de temperatuur kan dalen tot -15 graden. De zoek- en reddingsfase is grotendeels afgerond, de nadruk ligt op noodhulp.",
-      "bron": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/15/thousands-displaced-by-earthquake-in-northwest-china-face-extreme-cold",
-      "leeftijd": "ongeveer 16 uur geleden"
-    },
-    {
-      "kop": "Stormsysteem VS: overstromingsdreiging Florida, sneeuw en vorst elders",
-      "tekst": "Een stormsysteem raakt naar schatting 210 miljoen mensen in minstens 25 Amerikaanse staten. Ruim 10 miljoen mensen, vrijwel allemaal in Florida, vielen dinsdag onder een overstromingswaarschuwing, met lokaal tot ongeveer 28 cm regen en een vermoedelijke tornado in Port Orange; van Texas tot Florida gelden vorstwaarschuwingen tot woensdagochtend. Doden zijn niet gemeld; maandag werden duizenden vluchten vertraagd of geschrapt.",
-      "bron": "Yahoo News",
-      "url": "https://www.yahoo.com/news/weather-news/article/severe-winter-weather-puts-more-than-10-million-under-flood-watches-with-tornado-threats-in-florida-and-snow-in-the-midwest-113311488.html",
       "leeftijd": "ongeveer 13 uur geleden"
     },
     {
-      "kop": "Overstroming Bali (Indonesië): dodental naar vier",
-      "tekst": "Het dodental van de plotselinge overstroming van 14 december in Kintamani op Bali is opgelopen tot vier, nadat het laatste vermiste slachtoffer in zee is gevonden. Daarmee is de zoekactie afgerond.",
-      "bron": "The Watchers",
-      "url": "https://watchers.news/2026/12/15/kintamani-bali-flash-flood/",
-      "leeftijd": "15 december, tijdstip onbekend"
+      "kop": "Aardbeving Gansu (China): 62 doden, duizenden ontheemden in strenge kou",
+      "tekst": "De beving van maandag in Huining, provincie Gansu (kracht 5,4 volgens USGS, 5,8 volgens Chinese staatsmedia) heeft zeker 62 levens geëist en meer dan 150 gewonden veroorzaakt. Ruim 7.000 mensen zijn ondergebracht in tenten of bij familie. De zoekactie is grotendeels afgerond; de hulpverlening richt zich nu op opvang, terwijl sneeuw en temperaturen tot -15 graden worden verwacht.",
+      "bron": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/15/thousands-displaced-by-earthquake-in-northwest-china-face-extreme-cold",
+      "leeftijd": "ongeveer 17 uur geleden"
     },
     {
-      "kop": "Twee vliegtuigen botsen op platform JFK (New York): drie gewonden",
-      "tekst": "Op luchthaven JFK zijn dinsdagochtend vroeg twee vliegtuigen op het platform met elkaar in botsing gekomen; volgens de havenautoriteit raakten zeker drie mensen gewond. Alle inzittenden zijn met bussen naar de terminal gebracht en de luchthaven functioneert normaal.",
-      "bron": "ABC News",
-      "url": "https://abcnews.com/US/2-planes-collide-jfk-tarmac-resulting-3-injuries/story?id=138933105",
-      "leeftijd": "ongeveer 17 uur geleden"
+      "kop": "Cycloon Bertrand zwakt af; Malediven herstellen van cycloon Kaani",
+      "tekst": "Cycloon Bertrand in de zuidwestelijke Indische Oceaan is afgezwakt tot windsnelheden van circa 120 km/u en wordt naar verwachting op 17 december subtropisch. Voor Rodrigues (Mauritius) geldt nog een waarschuwing voor zware deining van ongeveer 4 meter. Op de Malediven zijn na tweelingstorm Kaani ruim 5.900 mensen van 35 eilanden geëvacueerd en 27 scholen en 9 zorginstellingen beschadigd; in vijf atollen geldt een rampverklaring.",
+      "bron": "The Watchers",
+      "url": "https://watchers.news/2026/12/15/twin-cyclones-bertrand-kaani-equator-maldives/",
+      "leeftijd": "ongeveer 6 uur geleden"
+    },
+    {
+      "kop": "Plotselinge overstroming op Bali: dodental naar vier",
+      "tekst": "Bij de stortvloed van 14 december in Kintamani op Bali (Indonesië) is het dodental opgelopen tot vier, nadat het laatste vermiste slachtoffer in zee is gevonden. De zoekactie is daarmee afgerond.",
+      "bron": "The Watchers",
+      "url": "https://watchers.news/2026/12/15/kintamani-bali-flash-flood/",
+      "leeftijd": "15 december, enkele uren tot een dag geleden"
     }
   ],
   "wereld": [
     {
-      "kop": "G20 in Miami sluit af, vermoedelijk zonder gezamenlijke slotverklaring",
-      "tekst": "President Trump ontving de G20-leiders dinsdag voor een tweede dag en sloot af met een besloten diner met de Chinese president Xi Jinping. De top legde verdeeldheid bloot over handel, schulden en AI-regels en zou de eerste sinds 2008 worden zonder gezamenlijke verklaring van de leiders. De uitkomst van het diner was bij het ophalen van dit bericht nog niet bekend.",
-      "bron": "The Standard",
-      "url": "https://www.thestandard.com.hk/news/article/351508/Morning-Recap-December-16-2026",
+      "kop": "G20-top in Miami afgesloten; verdeeldheid over Rusland en Oekraïne",
+      "tekst": "De G20-top in Florida is geëindigd met een slotverklaring die grote twistpunten ontwijkt, waaronder de oorlog in Oekraïne, AI-regulering en klimaat. Europese leiders botsten openlijk met de Russische delegatie: bondskanselier Merz vroeg minister Lavrov hoeveel Russische soldaten hij nog wilde opofferen, waarna Trump Merz bekritiseerde. Van het aansluitende diner van Trump en Xi worden geen doorbraken verwacht.",
+      "bron": "PBS NewsHour",
+      "url": "https://www.pbs.org/newshour/show/g20-ends-with-divisions-over-russia-and-ukraine-war-on-full-display",
       "leeftijd": "ongeveer 2 uur geleden"
     },
     {
-      "kop": "Zelensky bereid af te treden als dat de oorlog beëindigt",
-      "tekst": "De Oekraïense president Zelensky zegt te willen opstappen en zich niet herkiesbaar te stellen als dat de oorlog met Rusland beëindigt. Hij verwijt Poetin zijn legitimiteit in twijfel te trekken om vredesgesprekken te ontlopen en zegt dat Oekraïne door de VS gesteunde veiligheidsgaranties nodig heeft.",
-      "bron": "The Standard",
-      "url": "https://www.thestandard.com.hk/news/article/351508/Morning-Recap-December-16-2026",
-      "leeftijd": "ongeveer 2 uur geleden"
+      "kop": "Rusland en Oekraïne begonnen aan grootste gevangenenruil van de oorlog",
+      "tekst": "In de eerste fase zijn aan beide kanten 500 krijgsgevangenen vrijgelaten, bevestigen president Zelensky en het Kremlin. De door de VS bemiddelde ruil, afgesproken in Abu Dhabi, loopt de komende dagen door; volgens Trump gaat het in totaal om 3.404 gevangenen, de helft van elke kant. Rusland kondigde daarnaast drie bestanden van 48 uur aan rond Kerst en Nieuwjaar.",
+      "bron": "ABC News (Australië)",
+      "url": "https://www.abc.net.au/news/2026-12-16/russia-ukraine-prisoner-of-war-swap/107504314",
+      "leeftijd": "ongeveer 10 uur geleden"
     },
     {
-      "kop": "Europese leiders spreken Poetin tegen op G20; Europarlement versoepelt verbrandingsmotorverbod",
-      "tekst": "Poetin sprak de G20 per videoverbinding toe, ontkende Oekraïne te zijn binnengevallen en hekelde de westerse sancties; onder anderen Merz, Meloni en de Britse premier Burnham spraken hem tegen. EU-buitenlandchef Kallas ontmoette in Jeruzalem de Israëlische minister Lapid en nodigde hem voor januari uit in Brussel. Het Europees Parlement steunde een compromis dat het verbod op nieuwe verbrandingsmotoren vanaf 2035 in feite terugdraait.",
-      "bron": "Euronews",
-      "url": "https://www.euronews.com/2026/12/15/europe-tonight-european-leaders-confront-putin-at-g20-as-kallas-seeks-israel-reset",
+      "kop": "Trump akkoord met verkoop F-35's aan Turkije",
+      "tekst": "President Trump stemt in met de verkoop van F-35-gevechtsvliegtuigen aan Turkije, nadat Ankara afstand doet van zijn Russische S-400-luchtafweersystemen. Turkije was in 2019 juist vanwege die aankoop uit het F-35-programma gezet.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644063-trump-akkoord-met-verkoop-van-f-35-s-aan-turkije",
       "leeftijd": "ongeveer 8 uur geleden"
     },
     {
-      "kop": "Venezuela laat ruim 140 politieke gevangenen vrij",
-      "tekst": "Na een amnestie-aankondiging van interim-president Delcy Rodríguez zijn meer dan 140 politieke gevangenen vrijgelaten, bevestigt mensenrechtenorganisatie Foro Penal. Onder hen is de advocaat van oppositieleider María Corina Machado; naar schatting zitten nog ongeveer 321 mensen om politieke redenen vast.",
+      "kop": "Handelsakkoord Australië-EU wordt begin 2027 getekend",
+      "tekst": "Premier Albanese heeft in Miami met Commissievoorzitter Von der Leyen en de leiders van Duitsland, Frankrijk en Italië het tijdpad vastgelegd: het vrijhandelsakkoord tussen Australië en de EU wordt begin volgend jaar ondertekend. De Australische Groenen steunen het akkoord, waardoor goedkeuring in het parlement verzekerd lijkt.",
+      "bron": "ABC News (Australië)",
+      "url": "https://abc.net.au/news/2026-12-16/federal-politics-live-blog-albanese-g20/107502198",
+      "leeftijd": "ongeveer 6 uur geleden"
+    },
+    {
+      "kop": "Belgische demissionaire regering zit muurvast",
+      "tekst": "De Belgische regering komt niet verder: zelfs het formeel indienen van het ontslag lukt niet, en de vorming van een nieuwe regering blijft onzeker.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644060-zombieregering-belgie-strompelt-door-zelfs-ontslag-indienen-lukt-niet",
+      "leeftijd": "ongeveer 8 uur geleden"
+    },
+    {
+      "kop": "Nederland: Eerste Kamer steunt nieuw box 3-stelsel",
+      "tekst": "De Eerste Kamer steunt naar verwachting de hervorming van box 3, waarbij werkelijke winst op beleggingen wordt belast in plaats van een fictief rendement, ondanks zorgen over de uitvoering. Eerder op de dag nam de Tweede Kamer alle begrotingen aan en greep het kabinet in bij het UWV vanwege lange wachtlijsten.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644035-ook-eerste-kamer-steunt-box-3-met-belasting-op-winst-in-plaats-van-rendement",
+      "leeftijd": "ongeveer 10 uur geleden"
+    },
+    {
+      "kop": "Venezuela laat honderden politieke gevangenen vrij",
+      "tekst": "Venezuela heeft honderden politieke gevangenen vrijgelaten. Veel van hen zaten vast na de protesten tegen de regering-Maduro in 2024.",
       "bron": "NOS",
       "url": "https://nos.nl/artikel/2644003-venezuela-laat-honderden-politieke-gevangenen-vrij",
-      "leeftijd": "ongeveer 12 uur geleden"
-    },
-    {
-      "kop": "Nederland: gegevens van circa 49.000 epilepsiepatiënten gestolen bij SEIN",
-      "tekst": "Bij epilepsie- en slaapcentrum SEIN zijn via een extern dataplatform gegevens buitgemaakt van vermoedelijk alle huidige en voormalige patiënten, ongeveer 49.000 mensen. Het gaat onder meer om namen, adressen, burgerservicenummers, diagnoses en medicatieoverzichten; de behandelomgeving is niet geraakt en de zorg gaat door. SEIN heeft melding gedaan bij de Autoriteit Persoonsgegevens en waarschuwt voor phishing.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2644004-medische-gegevens-van-tienduizenden-epilepsiepatienten-gestolen",
-      "leeftijd": "ongeveer 12 uur geleden"
-    },
-    {
-      "kop": "Nederland bestelt met andere landen Patriot-raketten via de NAVO",
-      "tekst": "Nederland bestelt samen met andere landen Patriot-raketten via de NAVO. De order wordt uitgevoerd door Comlog, een samenwerkingsverband van MBDA en Raytheon.",
-      "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643999-nederland-bestelt-samen-met-andere-landen-patriot-raketten-via-navo",
       "leeftijd": "ongeveer 13 uur geleden"
-    },
-    {
-      "kop": "Wall Street sluit lager",
-      "tekst": "De Amerikaanse beurzen sloten dinsdag lager: de Dow Jones verloor 1,62 procent (47.713,51), de S&P 500 1,30 procent (6.893,46) en de Nasdaq 0,87 procent (23.106,43). Lagere olieprijzen drukten de energiesector, terwijl Oracle 9,9 procent won na een sterke omzetprognose.",
-      "bron": "The Standard",
-      "url": "https://www.thestandard.com.hk/news/article/351508/Morning-Recap-December-16-2026",
-      "leeftijd": "ongeveer 3 uur geleden"
     }
   ],
   "tech": [
     {
-      "kop": "Trump wijst wereldwijde AI-regels af op G20; Xi biedt China aan als partner",
-      "tekst": "Trump heeft dinsdag op de G20 mondiale AI-regulering afgewezen, terwijl Xi China presenteerde als partner voor AI-governance. Trump wilde 's avonds tijdens het besloten diner met Xi over waarborgen spreken; een uitkomst is nog niet bekend.",
-      "bron": "The Standard",
-      "url": "https://www.thestandard.com.hk/news/article/351508/Morning-Recap-December-16-2026",
-      "leeftijd": "ongeveer 2 uur geleden"
-    },
-    {
-      "kop": "OpenAI pleit voor nieuwe federale AI-toezichthouder in de VS",
-      "tekst": "OpenAI-topmannen Sam Altman en Greg Brockman bepleiten bij Congresleden en de regering-Trump een nieuw federaal agentschap voor AI-toezicht, dat samenwerkt met een vergelijkbaar internationaal orgaan. Een dag eerder voerden zij soortgelijke gesprekken met G20-functionarissen in Florida.",
-      "bron": "AP",
-      "url": "https://www.clickorlando.com/business/2026/12/15/openais-leaders-are-pushing-for-a-new-federal-agency-to-regulate-ai-tech/",
+      "kop": "OpenAI pleit in Washington voor federale AI-toezichthouder",
+      "tekst": "OpenAI-topmannen Sam Altman en Greg Brockman bepleiten bij Congresleden en de regering-Trump een nieuwe Amerikaanse federale instantie voor AI-toezicht, die moet samenwerken met een vergelijkbaar internationaal orgaan. Een dag eerder voerden zij hierover gesprekken rond de G20-top; in de slotverklaring van die top bleef AI-regulering buiten beschouwing. Google DeepMind stelt een publiek-private toezichthouder naar het model van FINRA voor.",
+      "bron": "Associated Press (via ClickOnDetroit)",
+      "url": "https://www.clickondetroit.com/business/2026/12/15/openais-leaders-are-pushing-for-a-new-federal-agency-to-regulate-ai-tech/",
       "leeftijd": "ongeveer 10 uur geleden"
     },
     {
-      "kop": "OpenAI introduceert Skydive: ChatGPT bedient de Mac in realtime",
-      "tekst": "OpenAI heeft Skydive gepresenteerd, een interface waarmee ChatGPT via spraak of tekst in realtime een Mac bedient; volgens het bedrijf ruim tien keer sneller dan de bestaande computerbediening. Het is beschikbaar voor bepaalde Pro- en Business Premium-abonnees op macOS; Windows volgt later.",
-      "bron": "The Neuron",
-      "url": "https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-15-2026/",
-      "leeftijd": "15 december, tijdstip onbekend"
+      "kop": "Hack Woolworths (Australië): negende dag storing, 10,3 miljoen klantgegevens gestolen",
+      "tekst": "De grootste supermarktketen van Australië heeft sinds ruim een week zijn online winkel en bestelsystemen offline, waardoor schappen leegraken. Er zijn 10,3 miljoen klantrecords buitgemaakt en de dader is niet bekend. Deskundigen verwachten dat herstel weken kan duren, omdat systemen mogelijk opnieuw moeten worden opgebouwd; Woolworths geeft geen termijn.",
+      "bron": "ABC News (Australië)",
+      "url": "https://www.abc.net.au/news/2026-12-16/woolworths-hack-behind-the-scenes/107500700",
+      "leeftijd": "ongeveer 8 uur geleden"
     },
     {
-      "kop": "Britse toezichthouder: Meta moet concurrerende AI-agenten op WhatsApp toelaten",
-      "tekst": "De Britse mededingingsautoriteit heeft Meta opgedragen AI-agenten van concurrenten op WhatsApp te blijven toelaten, zolang wordt onderzocht of Meta de eigen AI bevoordeelt.",
-      "bron": "Reuters",
-      "url": "https://www.reuters.com/technology/uks-competition-watchdog-orders-meta-allow-rival-ai-agents-operate-whatsapp-2026-12-14/",
-      "leeftijd": "ongeveer 1 dag geleden"
-    },
-    {
-      "kop": "Golf van AI-ondersteunde hacks treft NASA en ruim 80 Amerikaanse overheidsdiensten",
-      "tekst": "Na de bekendmaking van een kwetsbaarheid in Microsoft-software zijn onder meer NASA, het ministerie van Energie, het octrooibureau en bijna 80 andere Amerikaanse overheidsdiensten getroffen door een nieuwe golf van AI-ondersteunde hacks, blijkt uit gegevens die Reuters heeft ingezien.",
-      "bron": "Reuters",
-      "url": "https://www.reuters.com/legal/government/us-space-energy-patent-agencies-hit-by-new-ai-hacking-wave-data-shows-2026-12-14/",
-      "leeftijd": "ongeveer 1 dag geleden"
-    },
-    {
-      "kop": "Nieuwe modellen: Google Gemini-agent en update van DeepSeek",
-      "tekst": "Google brengt een Gemini-agent uit die taken op de achtergrond uitvoert en met Google-apps koppelt, eerst gratis voor bepaalde gebruikers in de VS, Canada, Australië en Zuid-Korea; Europa ontbreekt vooralsnog. DeepSeek publiceerde een bijgewerkt V4.1 Flash-model met betere computerbediening en codeerprestaties bij ongewijzigde API-prijzen.",
-      "bron": "The Decoder",
-      "url": "https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/",
-      "leeftijd": "ongeveer 1 dag geleden"
-    },
-    {
-      "kop": "Nvidia pauzeert leveringen van chips aan Chinese bedrijven",
-      "tekst": "Volgens Reuters heeft Nvidia leveringen van chips aan Chinese bedrijven gepauzeerd. Dat is opmerkelijk, omdat het bedrijf deze chips volgens de Amerikaanse exportregels wel mag verkopen.",
+      "kop": "Nederland: medische gegevens van 49.000 epilepsiepatiënten gestolen",
+      "tekst": "Bij expertisecentrum SEIN zijn medische gegevens van 49.000 epilepsiepatiënten gestolen. Volgens SEIN komt de zorg voor patiënten niet in gevaar.",
       "bron": "NOS",
-      "url": "https://nos.nl/artikel/2643894-reuters-nvidia-pauzeert-leveringen-chips-aan-chinese-bedrijven",
-      "leeftijd": "15 december, tijdstip onbekend"
+      "url": "https://nos.nl/artikel/2644004-medische-gegevens-van-tienduizenden-epilepsiepatienten-gestolen",
+      "leeftijd": "ongeveer 13 uur geleden"
+    },
+    {
+      "kop": "Volkskrant: Nederland voert online sabotageacties uit tegen Rusland",
+      "tekst": "Volgens de Volkskrant voert Nederland samen met andere landen online sabotageacties uit tegen Rusland, en gaat het daarin verder dan tot nu toe bekend was.",
+      "bron": "NOS",
+      "url": "https://nos.nl/artikel/2644036-volkskrant-nederland-voert-met-andere-landen-online-sabotageacties-uit-tegen-rusland",
+      "leeftijd": "ongeveer 10 uur geleden"
+    },
+    {
+      "kop": "AI-dataleverancier Mercor opnieuw gehackt (nog onbevestigd)",
+      "tekst": "Mercor, dat trainingsdata levert aan AI-ontwikkelaars waaronder Anthropic, is volgens een bericht van The Information voor de tweede keer dit jaar gehackt. Welke gegevens zijn buitgemaakt en welke klanten zijn getroffen is niet bekend; het bericht is alleen via een aggregator gezien en niet onafhankelijk bevestigd.",
+      "bron": "The Information (via PulseAugur)",
+      "url": "https://pulseaugur.com/cluster/408207-ai-data-supplier-mercor-hacked-for-second-time-this-year",
+      "leeftijd": "ongeveer 1,5 uur geleden"
     }
   ],
-  "conclusie": "De reddingsoperatie in de Indiase kolenmijn en de noodhulp in het winterse Gansu blijven de meest urgente situaties. Geopolitiek draait alles om de afloop van de G20 in Miami, die vermoedelijk zonder slotverklaring eindigt, met de uitkomst van het diner Trump-Xi als open punt. In tech verschuift het debat zichtbaar naar toezicht: Trump wijst mondiale regels af, terwijl OpenAI zelf om een federale toezichthouder vraagt."
+  "conclusie": "De afgelopen uren stonden in het teken van de afsluiting van de G20-top in Miami, die weinig concrete afspraken opleverde en de breuk tussen Europa en Rusland onderstreepte, terwijl de gevangenenruil tussen Rusland en Oekraïne wel doorgaat. In Azië blijven de mijnramp in West-Bengalen en de nasleep van de aardbeving in Gansu de ernstigste lopende incidenten. In tech draait het om AI-toezicht en een reeks cyberincidenten, van Woolworths tot gestolen patiëntgegevens in Nederland."
 }
