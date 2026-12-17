@@ -1,5 +1,5 @@
 // GPS-storing: vliegtuigen melden hoe nauwkeurig hun navigatie is (NACp). Veel slechte meldingen in één vak wijzen op storing van satellietnavigatie.
-// Eigen telling naar het voorbeeld van GPSJAM; bron: airplanes.live (niet-commercieel gebruik).
+// Eigen telling naar het voorbeeld van GPSJAM; bron: adsb.lol (open gegevens, ODbL).
 export interface GpsCel { lat: number; lon: number; n: number; slecht: number } // lat/lon = midden van een vak van 1°
 export interface GpsData { cellen: GpsCel[]; errors: string[]; generatedAt: string }
 /** NACp tot en met dit getal telt als slecht: meer dan ongeveer 0,5 zeemijl fout. Gezonde passagiersvliegtuigen melden 8 of hoger. */

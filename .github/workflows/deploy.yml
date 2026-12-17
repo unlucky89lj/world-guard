@@ -99,7 +99,7 @@ jobs:
         with:
           path: public/data/sat.json
           key: sat-${{ steps.dag.outputs.d }}
-      # GPS-storing: uit de nauwkeurigheid die vliegtuigen melden (airplanes.live); één keer per uur, anders uit de cache
+      # GPS-storing: uit de nauwkeurigheid die vliegtuigen melden (adsb.lol); één keer per uur, anders uit de cache
       - id: uur
         run: echo "u=$(date +%F-%H)" >> "$GITHUB_OUTPUT"
       - id: gps-cache
