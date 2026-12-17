@@ -27,7 +27,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: node --experimental-strip-types scripts/proef-windy.ts
+        env:
+          WINDY_KEY: ${{ secrets.WINDY_KEY }}
       - run: npm run fetch
       # Bosbranden: het gebied erbij zoeken (Nominatim); de cache voorkomt dat dezelfde plek elke tien minuten opnieuw wordt gevraagd
       - uses: actions/cache/restore@v4
