@@ -476,3 +476,15 @@ kbd { padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-2); bac
 .berichten { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .berichten a { display: block; color: var(--ink); font-size: 13px; line-height: 1.35; }
 .berichten small { color: var(--muted); font-size: 11px; }
+
+/* Lijst en legenda onder een gekleurde laag (Onrust per land, GPS-storing) */
+.lagen li.metlijst { flex-wrap: wrap; }
+.lagen .laaglijst { flex: 0 0 100%; padding: 4px 0 2px 44px; }
+.lagen .legenda { margin: 0 0 6px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-2, #A8A59E); }
+.lagen .legenda span { display: flex; align-items: center; gap: 6px; }
+.lagen .legenda i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.lagen .laaglijst ul { padding: 0; }
+.lagen .laaglijst li { display: block; padding: 0; border: 0; }
+.lagen .laaglijst li + li { border: 0; }
+.lagen .laaglijst button { width: 100%; min-height: 32px; text-align: left; padding: 0 8px; margin-top: 2px; font-size: 13px; color: inherit; background: transparent; border: 1px solid var(--line, #2A2D33); border-radius: 6px; cursor: pointer; }
+.lagen .laaglijst button:hover { border-color: #FF6A1A; }
