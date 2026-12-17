@@ -222,3 +222,20 @@ export function gebiedUit(adres: Record<string, string | undefined>): string {
   const groot = adres.state ?? adres.region ?? adres.province ?? '';
   return [klein, groot].filter((x, n, a) => x && a.indexOf(x) === n).join(', ');
 }
+
+const MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+/**
+ * Leesbare feiten voor het kaartje van een ramp, uit de details die de bron meegeeft (GDACS: Engelse zinnen).
+ * Geeft vakjes (gebied, land, alarmniveau, oppervlak, getroffen mensen) en, als de samenvatting twee datums bevat, een Nederlandse zin over het verloop.
+ */
+export function rampFeiten(details: [string, string][] = [], samenvatting = ''): { vakjes: [string, string][]; verloop?: string } {
+  const d = new Map(details), vakjes: [string, string][] = [];
+  const getal = (n: string) => Number(n).toLocaleString('nl-NL');
+  for (const k of ['Gebied', 'Land', 'Alarmniveau']) if (d.get(k)) vakjes.push([k, d.get(k)!]);
+  const ha = /([\d.]+)\s*ha\b/i.exec(d.get('Ernst') ?? '');
+  if (ha) vakjes.push(['Oppervlak', `${getal(ha[1])} hectare`]);
+  const pop = /^([\d.]+)\s+people/i.exec(d.get('Getroffen bevolking') ?? '');
+  if (pop) vakjes.push(['Getroffen mensen', Number(pop[1]) === 0 ? 'geen in het gebied' : getal(pop[1])]);
+  const dag = [...samenvatting.matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)].map((m) => `${Number(m[1])} ${MAAND[Number(m[2]) - 1] ?? ''}`.trim());
+  return { vakjes, verloop: dag.length >= 2 ? `Begonnen op ${dag[0]}, voor het laatst gezien op ${dag[1]}.` : undefined };
+}

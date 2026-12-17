@@ -358,3 +358,12 @@ test('gebiedUit: streek en staat, zonder dubbels en zonder land', async () => {
   assert.equal(gebiedUit({ county: 'Darfur', state: 'Darfur' }), 'Darfur');
   assert.equal(gebiedUit({ country: 'Tsjaad' }), '');
 });
+
+test('rampFeiten: leesbare vakjes en verloop uit de details van GDACS', async () => {
+  const { rampFeiten } = await import('../lib/parse.ts');
+  const f = rampFeiten([['Soort', 'Bosbrand'], ['Alarmniveau', 'groen'], ['Land', 'Australia'], ['Ernst', 'Green impact for forestfire in 10152 ha'], ['Getroffen bevolking', '0 people affected in the area'], ['Gebied', 'West-Australië']],
+    'On 12/12/2026, a forest fire started in Australia, until 14/12/2026.');
+  assert.deepEqual(f.vakjes, [['Gebied', 'West-Australië'], ['Land', 'Australia'], ['Alarmniveau', 'groen'], ['Oppervlak', '10.152 hectare'], ['Getroffen mensen', 'geen in het gebied']]);
+  assert.equal(f.verloop, 'Begonnen op 12 december, voor het laatst gezien op 14 december.');
+  assert.deepEqual(rampFeiten(undefined, 'M5.2 earthquake'), { vakjes: [], verloop: undefined });
+});
