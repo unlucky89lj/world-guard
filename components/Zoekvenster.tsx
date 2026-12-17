@@ -55,7 +55,7 @@ export default function Zoekvenster({ onClose, zoek, kiesTreffer, gaNaar, zoekPl
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
           <input
             ref={input} autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={toets}
-            placeholder="Vlucht, schip, satelliet, ramp, webcam, plaats of coördinaten" aria-label="Zoeken"
+            placeholder="Vlucht, schip, satelliet, ramp, conflict, webcam, plaats of coördinaten" aria-label="Zoeken"
             role="combobox" aria-expanded="true" aria-controls="zoekresultaten" aria-activedescendant={regels[actief] ? `zr-${regels[actief].key}` : undefined}
           />
           <button className="sluit" onClick={onClose} aria-label="Zoeken sluiten">Esc</button>
