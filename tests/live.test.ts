@@ -83,6 +83,8 @@ test('lokaal zoeken: vluchtnummer zonder spatie, schip op naamdeel, maximum', ()
   assert.equal(zoekLokaal('kl m1', d).length, 8);
   assert.equal(zoekLokaal('express', d)[0].soort, 'schepen');
   assert.deepEqual(zoekLokaal('k', d), [], 'minimaal twee tekens');
+  const c = zoekLokaal('oekra', { ...d, conflicten: [{ naam: 'Oorlog in Oekraïne', regio: 'Europa', lat: 49, lon: 32 }] });
+  assert.deepEqual(c.map((x) => [x.soort, x.titel]), [['conflicten', 'Oorlog in Oekraïne']]);
 });
 
 test('kabels: dunt punten uit, houdt het eindpunt, slaat te korte lijnen over', () => {
@@ -366,4 +368,20 @@ test('rampFeiten: leesbare vakjes en verloop uit de details van GDACS', async ()
   assert.deepEqual(f.vakjes, [['Gebied', 'West-Australië'], ['Land', 'Australia'], ['Alarmniveau', 'groen'], ['Oppervlak', '10.152 hectare'], ['Getroffen mensen', 'geen in het gebied']]);
   assert.equal(f.verloop, 'Begonnen op 12 december, voor het laatst gezien op 14 december.');
   assert.deepEqual(rampFeiten(undefined, 'M5.2 earthquake'), { vakjes: [], verloop: undefined });
+});
+
+test('onrust per land: punten voor conflicten en rampen in het land, niets voor open zee', async () => {
+  const { onrustPerLand, landVan, onrustKleur } = await import('../lib/onrust.ts');
+  const vierkant = (a: number, b: number): [number, number][] => [[a, b], [a, b + 10], [a + 10, b + 10], [a + 10, b]];
+  const landen = [[vierkant(0, 0)], [vierkant(0, 20), vierkant(20, 20)]]; // twee landen, het tweede heeft twee delen
+  assert.equal(landVan(landen, 5, 5), 0);
+  assert.equal(landVan(landen, 25, 25), 1);
+  assert.equal(landVan(landen, 5, 15), -1);
+  const r = onrustPerLand(landen, [
+    { lat: 5, lon: 5, punten: 4, tekst: 'conflict' }, { lat: 6, lon: 6, punten: 3, tekst: 'kritieke ramp' },
+    { lat: 25, lon: 25, punten: 1, tekst: 'ramp' }, { lat: 5, lon: 15, punten: 4, tekst: 'op zee' },
+  ]);
+  assert.deepEqual(r.map((x) => x.score), [7, 1]);
+  assert.deepEqual(r[0].redenen, ['conflict', 'kritieke ramp']);
+  assert.deepEqual([1, 4, 8].map(onrustKleur), ['#FFD166', '#FF8A3D', '#FF3B2F']);
 });

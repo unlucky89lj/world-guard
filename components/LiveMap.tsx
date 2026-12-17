@@ -11,6 +11,7 @@ import Overzicht from './Overzicht.tsx';
 import Dashboard from './Dashboard.tsx';
 import { rampFeiten } from '../lib/parse.ts';
 import { CFR_URL, CONFLICTEN, conflictVan, type Conflict } from '../lib/conflicten.ts';
+import { inRing, landVan, onrustKleur, onrustPerLand, type Land, type Onrust, type Punt } from '../lib/onrust.ts';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
 type Base = 'gloed' | 'satelliet' | 'kaart';
@@ -18,7 +19,7 @@ const BASES: { id: Base; label: string }[] = [{ id: 'gloed', label: 'Gloed' }, {
 const GLOED_MAX = 7; // verder ingezoomd heeft de gloedkaart geen detail meer: dan satelliet
 const BASE_KEY = 'wg-achtergrond';
 const savedBase = (): Base => { try { const b = localStorage.getItem(BASE_KEY); return BASES.some((x) => x.id === b) ? (b as Base) : 'satelliet'; } catch { return 'satelliet'; } };
-type LayerId = 'rampen' | 'conflicten' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken' | 'satellieten';
+type LayerId = 'rampen' | 'conflicten' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken' | 'satellieten' | 'onrust';
 const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'rampen', label: 'Rampen', color: '#FF3B2F' },
   { id: 'conflicten', label: 'Conflicten', color: '#FF4D8D' },
@@ -28,6 +29,7 @@ const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'kabels', label: 'Zeekabels', color: '#8B9DFF' },
   { id: 'windparken', label: 'Windparken', color: '#FFD166' },
   { id: 'satellieten', label: 'Satellieten', color: '#D0A8FF' },
+  { id: 'onrust', label: 'Onrust per land', color: '#FFA23D' },
 ];
 const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<LayerId, string>;
 const LIVE_URL = `${BASE}/data/live.json`;
@@ -101,15 +103,16 @@ const sat = (s: SatEl, p: ReturnType<typeof satPos>): Detail => ({
   link: [`https://www.n2yo.com/satellite/?s=${s[1]}`, 'Volg op N2YO'],
 });
 const SEV_NUM = { k: 3, w: 2, o: 1 } as const;
+const ERNST: Record<FeedItem['sev'], string> = { k: 'kritiek', w: 'waarschuwing', o: 'laag' }; // bij een ramp zegt "overig" niets: groen alarm is een laag niveau
 const ramp = (i: FeedItem): Detail => {
   const f = rampFeiten(i.details, i.summary);
   return {
-    title: headline(i), soort: `${kindLabel(i.kind)} · ${SEV_LABEL[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!,
+    title: headline(i), soort: `${kindLabel(i.kind)} · ${ERNST[i.sev]}`, icon: 'rampen', color: kindColor(i.kind), lat: i.lat!, lon: i.lon!,
     sub: i.place && !headline(i).includes(i.place) ? i.place : undefined, // staat de plaats al in de kop, dan niet nog eens
     uitleg: f.verloop ?? (i.summary || undefined),
     // Zonder waarde geen leeg vakje; de feiten van de bron (gebied, oppervlak, getroffen mensen) komen ervoor in de plaats
-    vakjes: [['Soort', kindLabel(i.kind)], ['Ernst', SEV_LABEL[i.sev], i.sev === 'k'], ...(i.value ? [['Waarde', i.value] as [string, string]] : []), ...f.vakjes, ['Bron', i.source], ['Gemeld', ago(i.time, Date.now())]],
-    balken: [['Ernst', SEV_NUM[i.sev], 3, SEV_LABEL[i.sev]]],
+    vakjes: [['Soort', kindLabel(i.kind)], ['Ernst', ERNST[i.sev], i.sev === 'k'], ...(i.value ? [['Waarde', i.value] as [string, string]] : []), ...f.vakjes, ['Bron', i.source], ['Gemeld', ago(i.time, Date.now())]],
+    balken: [['Ernst', SEV_NUM[i.sev], 3, ERNST[i.sev]]],
     link: [i.url, 'Lees meer'],
     ringen: ringenVoor(i),
   };
@@ -138,6 +141,7 @@ const PATHS: Record<string, string> = {
   satellieten: 'm8 8 8 8M5 11l6-6 3 3-6 6-3-3Zm8 8 6-6-3-3M4 20a6 6 0 0 0 5-2',
   kabels: 'M3 17c4 0 4-10 9-10s5 10 9 10M3 17h2m14 0h2',
   conflicten: 'M5 21V4m0 1h11l-2 3.5 2 3.5H5',
+  onrust: 'M5 20V11m5 9V5m5 15v-7m5 7v-4',
   windparken: 'M12 12v10m0-10-6-6m6 6 8-3m-8 3-1 8M12 12a1.5 1.5 0 1 0 0-.01',
   lagen: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
   punt: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Zm0-9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
@@ -160,7 +164,7 @@ export default function LiveMap() {
   const nieuwsRef = useRef<FeedItem[]>([]); // dezelfde berichten, voor het kaartje van een conflict
   const [nieuws, setNieuws] = useState<FeedItem[]>([]); // voor het nieuwsblok in het overzicht
   const [update, setUpdate] = useState<Nieuwsupdate | null>(null); // het uuroverzicht van de geplande taak
-  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, conflicten: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: true });
+  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, conflicten: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: true, onrust: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
@@ -204,6 +208,7 @@ export default function LiveMap() {
   const [globePts, setGlobePts] = useState<GlobePoint[]>([]);
   const setBaseRef = useRef<(b: Base) => void>(() => {});
   const drawSatsRef = useRef(() => {});
+  const drawOnrustRef = useRef(() => {});
   const ringenRef = useRef<(d: Detail | null, zoom?: boolean) => void>(() => {});
 
   useEffect(() => {
@@ -316,7 +321,9 @@ export default function LiveMap() {
       nightTimer = setInterval(drawNight, 60_000);
 
       m.createPane('lijnen').style.zIndex = '380'; // kabels en windparken onder de stippen
+      m.createPane('onrust').style.zIndex = '355'; // landkleuring boven het land en de nachtschaduw, onder de stippen
       for (const l of LAYERS) groups.current[l.id] = L.layerGroup().addTo(m);
+      m.removeLayer(groups.current.onrust!); // standaard uit: het landenbestand is 1 MB en wordt pas bij aanzetten geladen
       const g = groups.current as Record<LayerId, LayerGroup>;
       const note = (id: LayerId, t: string) => setNotes((n) => ({ ...n, [id]: t }));
       const pick = (d: Detail) => (e: { originalEvent?: Event }) => { if (e.originalEvent) L.DomEvent.stopPropagation(e as never); setSel(d); };
@@ -433,6 +440,7 @@ export default function LiveMap() {
           dot(i.lat!, i.lon!, kindColor(i.kind), SEV_R[i.sev], ramp(i)).addTo(g.rampen);
         }
         setCount((c) => ({ ...c, rampen: pins.length }));
+        drawOnrustRef.current();
       }).catch(() => { if (!feedStamp) note('rampen', 'Rampen konden niet worden geladen'); }); };
       loadFeeds();
       feedTimer = setInterval(loadFeeds, 60_000);
@@ -476,6 +484,40 @@ export default function LiveMap() {
         paintSats();
       };
       drawSatsRef.current = drawSats;
+
+      // Onrust per land: landen kleuren naar conflicten (4 punten) en kritieke (3) of waarschuwende (2) rampen; klik op een gekleurd land geeft de uitleg
+      let landen: Land[] | null = null, landNamen: [string, number, number, number][] = [], onrust: Onrust[] = [], onrustLaden = false;
+      const naamVan = (i: number) => landNamen.find(([, la, lo]) => landen![i].some((r) => inRing(la, lo, r)))?.[0] ?? 'Onbekend land';
+      const tekenOnrust = () => {
+        g.onrust.clearLayers();
+        if (!landen || !m.hasLayer(g.onrust)) return;
+        const punten: Punt[] = [
+          ...CONFLICTEN.map((c) => ({ lat: c.lat, lon: c.lon, punten: 4, tekst: `Conflict: ${c.naam}` })),
+          ...data.current.rampen.filter((i) => i.sev !== 'o').map((i) => ({ lat: i.lat!, lon: i.lon!, punten: SEV_NUM[i.sev], tekst: `${kindLabel(i.kind)} (${SEV_LABEL[i.sev]})` })),
+        ];
+        onrust = onrustPerLand(landen, punten);
+        onrust.forEach((o, i) => { if (o.score) L.polygon(landen![i].map((r) => [r]), { pane: 'onrust', interactive: false, color: onrustKleur(o.score), weight: 1, fillColor: onrustKleur(o.score), fillOpacity: 0.35 }).addTo(g.onrust); });
+        setCount((c) => ({ ...c, onrust: onrust.filter((o) => o.score).length }));
+      };
+      drawOnrustRef.current = () => {
+        if (landen || onrustLaden || !m.hasLayer(g.onrust)) { tekenOnrust(); return; }
+        onrustLaden = true;
+        Promise.all([fetch(`${BASE}/kaart/landen.json`).then((r) => r.json()), fetch(`${BASE}/kaart/landnamen.json`).then((r) => r.json()).catch(() => [])])
+          .then(([l, n]) => { landen = l as Land[]; landNamen = Array.isArray(n) ? n : []; tekenOnrust(); })
+          .catch(() => { note('onrust', 'Landen konden niet worden geladen'); }).finally(() => { onrustLaden = false; });
+      };
+      const onrustKaart = (lat: number, lon: number): Detail | null => {
+        if (!landen || !m.hasLayer(g.onrust)) return null;
+        const i = landVan(landen, lat, lon), o = onrust[i];
+        if (i < 0 || !o?.score) return null;
+        const tel = (w: string) => o.redenen.filter((r) => r.startsWith(w)).length;
+        return {
+          title: naamVan(i), soort: 'Onrust per land', icon: 'onrust', color: onrustKleur(o.score), lat, lon, sub: undefined,
+          uitleg: `Dit telt mee: ${o.redenen.join(', ')}. Eigen telling van World Guard: een conflict is 4 punten, een kritieke ramp 3 en een waarschuwing 2. Rampen op zee tellen niet mee.`,
+          vakjes: [['Onrustpunten', String(o.score)], ['Conflicten', String(tel('Conflict'))], ['Rampen', String(o.redenen.length - tel('Conflict'))]],
+        };
+      };
+      m.on('click', (e) => setSel(onrustKaart(e.latlng.lat, e.latlng.lng))); // klik op het land: uitleg; elders sluit het kaartje
 
       // Ringen rond een gekozen aardbeving: hoe ver de trilling naar schatting reikt, en bij een tsunamimelding de geschatte aankomst
       const ringLaag = L.layerGroup().addTo(m);
@@ -595,18 +637,19 @@ export default function LiveMap() {
     if (!m || !g) return;
     if (m.hasLayer(g)) m.removeLayer(g); else m.addLayer(g);
     if (id === 'satellieten') drawSatsRef.current();
+    if (id === 'onrust') drawOnrustRef.current();
   };
 
   // Zoekvenster: eigen gegevens, coördinaten, plaatsen (Nominatim) en snelkoppelingen
   const zoek = useCallback((q: string) => {
     const d = data.current;
-    return zoekLokaal(q, { ...d, rampen: d.rampen.map((i) => ({ title: headline(i), place: i.place, lat: i.lat, lon: i.lon })) });
+    return zoekLokaal(q, { ...d, rampen: d.rampen.map((i) => ({ title: headline(i), place: i.place, lat: i.lat, lon: i.lon })), conflicten: CONFLICTEN });
   }, []);
   const kiesTreffer = useCallback((t: Treffer) => {
     const d = data.current;
-    if (t.soort === 'satellieten') { // laag aanzetten, anders zie je de gevonden satelliet niet
-      const m = map.current, g = groups.current.satellieten;
-      if (m && g && !m.hasLayer(g)) { m.addLayer(g); setOn((o) => ({ ...o, satellieten: true })); }
+    if (t.soort === 'satellieten' || t.soort === 'conflicten') { // laag aanzetten, anders zie je de gevonden satelliet of ring niet
+      const m = map.current, g = groups.current[t.soort];
+      if (m && g && !m.hasLayer(g)) { m.addLayer(g); setOn((o) => ({ ...o, [t.soort]: true })); }
     }
     if (t.soort === 'vliegtuigen') toonOndanksFilter('vliegtuigen', isPrive(d.planes[t.index].call));
     if (t.soort === 'schepen') toonOndanksFilter('schepen', !!d.ships[t.index].jacht);
@@ -614,7 +657,7 @@ export default function LiveMap() {
       const c = d.cams[t.index], a = alleenRef.current;
       if ((a.webcams || a.live) && !((a.webcams && c.verkeer) || (a.live && c.liveIn))) { toonOndanksFilter('webcams', false); toonOndanksFilter('live', false); }
     }
-    const det = t.soort === 'satellieten' ? sat(d.sats[t.index], satPos(d.sats[t.index], Date.now())) : t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : cam(d.cams[t.index]);
+    const det = t.soort === 'satellieten' ? sat(d.sats[t.index], satPos(d.sats[t.index], Date.now())) : t.soort === 'vliegtuigen' ? plane(d.planes[t.index]) : t.soort === 'schepen' ? ship(d.ships[t.index]) : t.soort === 'rampen' ? ramp(d.rampen[t.index]) : t.soort === 'conflicten' ? conflict(CONFLICTEN[t.index], nieuwsRef.current) : cam(d.cams[t.index]);
     map.current?.setView([t.lat, t.lon], Math.max(map.current.getZoom(), 8));
     setBeeld('kaart');
     setSel(det);

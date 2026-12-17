@@ -185,12 +185,12 @@ export function parseCoord(q: string): [number, number] | null {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
 }
 
-export interface Treffer { soort: 'vliegtuigen' | 'schepen' | 'rampen' | 'webcams' | 'satellieten'; titel: string; sub: string; lat: number; lon: number; index: number }
+export interface Treffer { soort: 'vliegtuigen' | 'schepen' | 'rampen' | 'webcams' | 'satellieten' | 'conflicten'; titel: string; sub: string; lat: number; lon: number; index: number }
 
 /** Zoekt in de eigen gegevens; vluchtnummers vooraan, dan schepen, rampen en webcams. Hooguit `max` treffers. */
 export function zoekLokaal(
   q: string,
-  d: { planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: { title: string; place?: string | null; lat?: number | null; lon?: number | null }[]; sats?: SatEl[] },
+  d: { planes: Plane[]; ships: Ship[]; cams: Cam[]; rampen: { title: string; place?: string | null; lat?: number | null; lon?: number | null }[]; sats?: SatEl[]; conflicten?: { naam: string; regio: string; lat: number; lon: number }[] },
   max = 8,
   now = Date.now(),
 ): Treffer[] {
@@ -202,6 +202,7 @@ export function zoekLokaal(
   d.ships.forEach((x, i) => x.name.toLowerCase().includes(s) && add({ soort: 'schepen', titel: x.name, sub: `MMSI ${x.id}`, lat: x.lat, lon: x.lon, index: i }));
   d.rampen.forEach((x, i) => (x.title.toLowerCase().includes(s) || (x.place ?? '').toLowerCase().includes(s)) && x.lat != null && x.lon != null
     && add({ soort: 'rampen', titel: x.title, sub: x.place ?? '', lat: x.lat, lon: x.lon, index: i }));
+  d.conflicten?.forEach((x, i) => (x.naam.toLowerCase().includes(s) || x.regio.toLowerCase().includes(s)) && add({ soort: 'conflicten', titel: x.naam, sub: `Conflict · ${x.regio}`, lat: x.lat, lon: x.lon, index: i }));
   d.cams.forEach((x, i) => (x.title.toLowerCase().includes(s) || x.place.toLowerCase().includes(s)) && add({ soort: 'webcams', titel: x.title, sub: x.place, lat: x.lat, lon: x.lon, index: i }));
   // Satellieten: namen die met de zoekterm beginnen eerst ("iss" → ISS (ZARYA) vóór MISSION-1)
   const sat = (begin: boolean) => d.sats?.forEach((x, i) => {
