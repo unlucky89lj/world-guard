@@ -7,11 +7,12 @@ const ac: unknown[] = [], errors: string[] = [];
 let gelukt = 0;
 const einde = Date.now() + 150_000; // alles samen hoogstens 2,5 minuten: dit draait in de bouwstap van de site
 for (const [naam, lat, lon] of GEBIEDEN) {
+  let wacht = 0;
   for (let poging = 1; poging <= 3; poging++) { // twee herhalingen met langere pauze: een verbindingsfout of 429 (te veel verzoeken) is meestal van voorbijgaande aard
     if (Date.now() > einde) { errors.push(`GPS-storing: ${naam} niet opgehaald (tijdslimiet)`); break; }
     try {
       const r = await fetch(`https://api.adsb.lol/v2/point/${lat}/${lon}/250`, { headers: { 'User-Agent': 'world-guard (github.com/unlucky89lj/world-guard)' }, signal: AbortSignal.timeout(20_000) });
-      if (!r.ok) throw new Error(`foutcode ${r.status}`);
+      if (!r.ok) { wacht = Math.min(Number(r.headers.get('retry-after')) * 1000, 20_000) || 0; throw new Error(`foutcode ${r.status}`); } // bij 429 vraagt de server zelf om een pauze
       const j = (await r.json()) as { ac?: unknown[] };
       ac.push(...(j.ac ?? []));
       gelukt++;
@@ -19,7 +20,7 @@ for (const [naam, lat, lon] of GEBIEDEN) {
       break;
     } catch (e) {
       if (poging === 3) errors.push(`GPS-storing: ${naam} niet opgehaald (${(e as Error).message})`);
-      else await new Promise((s) => setTimeout(s, poging * 5000));
+      else await new Promise((s) => setTimeout(s, wacht || poging * 5000));
     }
   }
   await new Promise((s) => setTimeout(s, 2000));
