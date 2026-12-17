@@ -100,7 +100,7 @@ async function cams(key: string): Promise<Cam[]> {
 }
 
 // Landen die in de eerste duizend van Windy amper voorkomen en die de gebruiker erbij wil: elk land is een eigen opvraging met zijn eigen duizend
-const EXTRA_LANDEN = ['ZA']; // Zuid-Afrika
+const EXTRA_LANDEN = ['ZA', 'NO']; // Zuid-Afrika en Noorwegen (Windy heeft er ruim 1.500; het gratis abonnement geeft er 1.000)
 
 async function camPages(key: string): Promise<Cam[]> {
   const alle = new Map<string, Cam>(); // een webcam uit een extra land kan ook al in de eerste duizend zitten
