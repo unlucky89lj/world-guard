@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { belangrijkNieuws, kiesNieuws, cluster, landNl, perDag, project, satPos, telPer, topVluchten, unproject, verdeling, type Meting, type Nieuwsupdate, type Plane, type Route, type SatEl } from '../lib/live.ts';
 import { BASE, headline, kindColor, kindLabel } from '../lib/format.ts';
 import type { Item } from '../lib/types.ts';
+import CountUp from './CountUp.tsx';
 
 interface Props {
   planes: Plane[];
@@ -23,6 +24,7 @@ interface Props {
 
 const INKT = '#E8E6E1', ORANJE = '#FF8A2A', ROOD = '#FF3B2F';
 const nl = (n: number | undefined) => (n === undefined ? '…' : n.toLocaleString('nl-NL'));
+const tel = (n: number | undefined) => (n === undefined ? '…' : <CountUp to={n} />); // alleen voor tellers in beeld, nl() blijft tekst voor labels
 
 function Staven({ waarden, kleur = INKT }: { waarden: number[]; kleur?: string }) {
   const max = Math.max(1, ...waarden);
@@ -146,9 +148,9 @@ export default function Overzicht({ planes, rampen, nieuws, update, sats, hist, 
     <section className="overzicht" aria-label="Overzicht van de wereld op dit moment">
       <div className="ov-kolom">
         <div className="ov-tellers">
-          <div><small><i style={{ background: ORANJE }} />In de lucht</small><b>{nl(planes.length || undefined)}</b></div>
-          <div><small><i style={{ background: ORANJE }} />Boven Europa</small><b>{nl(planes.length ? europa : undefined)}</b></div>
-          {tellers.slice(0, 2).map(([label, n, kleur]) => <div key={label}><small><i style={{ background: kleur }} />{label}</small><b>{nl(n)}</b></div>)}
+          <div><small><i style={{ background: ORANJE }} />In de lucht</small><b>{tel(planes.length || undefined)}</b></div>
+          <div><small><i style={{ background: ORANJE }} />Boven Europa</small><b>{tel(planes.length ? europa : undefined)}</b></div>
+          {tellers.slice(0, 2).map(([label, n, kleur]) => <div key={label}><small><i style={{ background: kleur }} />{label}</small><b>{tel(n)}</b></div>)}
         </div>
         <div className="ov-vak">
           <h2>Laatste nieuws <small>wereld en tech</small></h2>
@@ -233,8 +235,8 @@ export default function Overzicht({ planes, rampen, nieuws, update, sats, hist, 
 
       <div className="ov-kolom">
         <div className="ov-alarm">
-          <div className="k"><i /><b>{kritiek}</b> kritiek</div>
-          <div className="w"><i /><b>{waarsch}</b> waarschuwing</div>
+          <div className="k"><i /><b><CountUp to={kritiek} /></b> kritiek</div>
+          <div className="w"><i /><b><CountUp to={waarsch} /></b> waarschuwing</div>
         </div>
         <div className="ov-vak">
           <h2>Laatste rampen</h2>
@@ -273,7 +275,7 @@ export default function Overzicht({ planes, rampen, nieuws, update, sats, hist, 
           })}
         </div>
         <div className="ov-tellers klein">
-          {tellers.slice(2).map(([label, n, kleur]) => <div key={label}><small><i style={{ background: kleur }} />{label}</small><b>{nl(n)}</b></div>)}
+          {tellers.slice(2).map(([label, n, kleur]) => <div key={label}><small><i style={{ background: kleur }} />{label}</small><b>{tel(n)}</b></div>)}
         </div>
         <p className="ov-status" role="status">{status && <i className={`vers ${vers ? 'ok' : 'oud'}`} aria-hidden="true" />}{status}</p>
       </div>
