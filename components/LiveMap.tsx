@@ -160,7 +160,7 @@ export default function LiveMap() {
   const nieuwsRef = useRef<FeedItem[]>([]); // dezelfde berichten, voor het kaartje van een conflict
   const [nieuws, setNieuws] = useState<FeedItem[]>([]); // voor het nieuwsblok in het overzicht
   const [update, setUpdate] = useState<Nieuwsupdate | null>(null); // het uuroverzicht van de geplande taak
-  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, conflicten: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: false });
+  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, conflicten: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: true });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
@@ -440,7 +440,6 @@ export default function LiveMap() {
       stopFeeds = () => document.removeEventListener('visibilitychange', loadFeeds);
 
       // Satellieten: baangegevens per dag opgehaald, positie elke 10 s hier uitgerekend
-      m.removeLayer(g.satellieten); // standaard uit: ze bedekken anders de hele kaart
       let sats: SatEl[] = [], satPts: ({ s: SatEl } & ReturnType<typeof satPos>)[] = [], satAt = 0;
       // Uitgezoomd: alle satellieten als stipjes op één eigen canvas (17.000 losse markers zou te traag zijn)
       // Het canvas zit in een eigen kaartlaag en schuift tijdens het slepen vanzelf mee; pas na het loslaten wordt opnieuw getekend
@@ -456,7 +455,7 @@ export default function LiveMap() {
         L.DomUtil.setPosition(cv, m.containerPointToLayerPoint([-ox, -oy]));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = COLOR.satellieten; ctx.globalAlpha = 0.85;
+        ctx.fillStyle = COLOR.satellieten; ctx.globalAlpha = 0.5; // doorzichtig: 17.000 stipjes bedekken anders de kaart
         const W = 256 * 2 ** z; // breedte van één wereld in pixels: de kaart herhaalt zich
         for (const p of satPts) {
           const pt = m.latLngToContainerPoint([p.lat, p.lon]);
