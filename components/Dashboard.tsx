@@ -7,6 +7,7 @@ import WorldMap from './WorldMap.tsx';
 import { CONFLICTEN, conflictVan } from '../lib/conflicten.ts';
 import Detail from './Detail.tsx';
 import LogoLoop from './reactbits/LogoLoop.tsx';
+import CountUp from './CountUp.tsx';
 
 const REFRESH_MS = 2 * 60_000;
 const STALE_MS = 25 * 60_000; // data wordt elke ~10 min vernieuwd; ouder dan dit = waarschuwen
@@ -171,8 +172,8 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
 
       <Kader className="wrap" inert={!!selected}>
         <section className="kpis" aria-label="Kerncijfers">
-          <div className="kpi"><b className={crit ? 'sev-k' : undefined}>{crit}</b><span>{crit === 1 ? 'kritieke melding' : 'kritieke meldingen'}</span></div>
-          <div className="kpi"><b className={warn ? 'sev-w' : undefined}>{warn}</b><span>waarschuwingen</span></div>
+          <div className="kpi"><b className={crit ? 'sev-k' : undefined}><CountUp to={crit} /></b><span>{crit === 1 ? 'kritieke melding' : 'kritieke meldingen'}</span></div>
+          <div className="kpi"><b className={warn ? 'sev-w' : undefined}><CountUp to={warn} /></b><span>waarschuwingen</span></div>
           <div className="kpi"><b>{maxQuake ? `M${maxQuake.toFixed(1)}` : data ? 'geen' : '…'}</b><span>zwaarste beving, 24 uur</span></div>
           <div className="kpi src"><b>{data ? `${srcOk}/${data.sources.length}` : '…'}</b><span>bronnen bereikbaar</span></div>
         </section>
