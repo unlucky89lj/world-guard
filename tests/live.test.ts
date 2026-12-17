@@ -385,3 +385,16 @@ test('onrust per land: punten voor conflicten en rampen in het land, niets voor 
   assert.deepEqual(r[0].redenen, ['conflict', 'kritieke ramp']);
   assert.deepEqual([1, 4, 8].map(onrustKleur), ['#FFD166', '#FF8A3D', '#FF3B2F']);
 });
+
+test('GPS-storing: telt vliegtuigen per vak van 1°, één keer per toestel, zonder grondverkeer en zonder nauwkeurigheid', async () => {
+  const { gpsCellen } = await import('../lib/gps.ts');
+  const vl = (hex: string, nac_p: number | undefined, extra = {}) => ({ hex, lat: 54.2, lon: 20.3, nac_p, ...extra });
+  const ac = [
+    ...Array.from({ length: 6 }, (_, i) => vl(`a${i}`, i < 2 ? 0 : 9)), // 6 toestellen, 2 slecht
+    vl('a0', 0), // dubbel (overlappende opvraging)
+    vl('g1', 0, { alt_baro: 'ground' }), vl('z1', undefined), // grondverkeer en zonder nauwkeurigheid tellen niet
+    ...Array.from({ length: 3 }, (_, i) => ({ hex: `b${i}`, lat: 10.5, lon: 10.5, nac_p: 0 })), // te weinig toestellen in dit vak
+  ];
+  assert.deepEqual(gpsCellen(ac), [{ lat: 54.5, lon: 20.5, n: 6, slecht: 2 }]);
+  assert.deepEqual(gpsCellen(null), []);
+});
