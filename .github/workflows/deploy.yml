@@ -99,6 +99,24 @@ jobs:
         with:
           path: public/data/sat.json
           key: sat-${{ steps.dag.outputs.d }}
+      # GPS-storing: uit de nauwkeurigheid die vliegtuigen melden (airplanes.live); één keer per uur, anders uit de cache
+      - id: uur
+        run: echo "u=$(date +%F-%H)" >> "$GITHUB_OUTPUT"
+      - id: gps-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: public/data/gps.json
+          key: gps-${{ steps.uur.outputs.u }}
+          restore-keys: gps-   # ophalen mislukt: dan de stand van het vorige uur
+      - id: gps
+        if: steps.gps-cache.outputs.cache-hit != 'true'
+        run: npm run fetch:gps
+        continue-on-error: true
+      - if: steps.gps.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: public/data/gps.json
+          key: gps-${{ steps.uur.outputs.u }}
       # Welke livestreams in het kaartje kunnen spelen: één keer per dag nakijken, daarna uit de cache
       - uses: actions/cache/restore@v4
         with:

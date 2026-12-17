@@ -11,6 +11,7 @@ import Overzicht from './Overzicht.tsx';
 import Dashboard from './Dashboard.tsx';
 import { rampFeiten } from '../lib/parse.ts';
 import { CFR_URL, CONFLICTEN, conflictVan, type Conflict } from '../lib/conflicten.ts';
+import { GPS_DREMPEL, GPS_HOOG, type GpsCel, type GpsData } from '../lib/gps.ts';
 import { inRing, landVan, onrustKleur, onrustPerLand, type Land, type Onrust, type Punt } from '../lib/onrust.ts';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
@@ -19,7 +20,7 @@ const BASES: { id: Base; label: string }[] = [{ id: 'gloed', label: 'Gloed' }, {
 const GLOED_MAX = 7; // verder ingezoomd heeft de gloedkaart geen detail meer: dan satelliet
 const BASE_KEY = 'wg-achtergrond';
 const savedBase = (): Base => { try { const b = localStorage.getItem(BASE_KEY); return BASES.some((x) => x.id === b) ? (b as Base) : 'satelliet'; } catch { return 'satelliet'; } };
-type LayerId = 'rampen' | 'conflicten' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken' | 'satellieten' | 'onrust';
+type LayerId = 'rampen' | 'conflicten' | 'vliegtuigen' | 'schepen' | 'webcams' | 'kabels' | 'windparken' | 'satellieten' | 'onrust' | 'gps';
 const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'rampen', label: 'Rampen', color: '#FF3B2F' },
   { id: 'conflicten', label: 'Conflicten', color: '#FF4D8D' },
@@ -30,6 +31,7 @@ const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'windparken', label: 'Windparken', color: '#FFD166' },
   { id: 'satellieten', label: 'Satellieten', color: '#D0A8FF' },
   { id: 'onrust', label: 'Onrust per land', color: '#FFA23D' },
+  { id: 'gps', label: 'GPS-storing', color: '#4DFFD2' },
 ];
 const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<LayerId, string>;
 const LIVE_URL = `${BASE}/data/live.json`;
@@ -142,6 +144,7 @@ const PATHS: Record<string, string> = {
   kabels: 'M3 17c4 0 4-10 9-10s5 10 9 10M3 17h2m14 0h2',
   conflicten: 'M5 21V4m0 1h11l-2 3.5 2 3.5H5',
   onrust: 'M5 20V11m5 9V5m5 15v-7m5 7v-4',
+  gps: 'M12 3v4m0 10v4M3 12h4m10 0h4m-9-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
   windparken: 'M12 12v10m0-10-6-6m6 6 8-3m-8 3-1 8M12 12a1.5 1.5 0 1 0 0-.01',
   lagen: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
   punt: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Zm0-9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
@@ -164,7 +167,7 @@ export default function LiveMap() {
   const nieuwsRef = useRef<FeedItem[]>([]); // dezelfde berichten, voor het kaartje van een conflict
   const [nieuws, setNieuws] = useState<FeedItem[]>([]); // voor het nieuwsblok in het overzicht
   const [update, setUpdate] = useState<Nieuwsupdate | null>(null); // het uuroverzicht van de geplande taak
-  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, conflicten: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: true, onrust: false });
+  const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, conflicten: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: true, onrust: false, gps: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
@@ -209,6 +212,7 @@ export default function LiveMap() {
   const setBaseRef = useRef<(b: Base) => void>(() => {});
   const drawSatsRef = useRef(() => {});
   const drawOnrustRef = useRef(() => {});
+  const drawGpsRef = useRef(() => {});
   const ringenRef = useRef<(d: Detail | null, zoom?: boolean) => void>(() => {});
 
   useEffect(() => {
@@ -323,6 +327,7 @@ export default function LiveMap() {
       m.createPane('lijnen').style.zIndex = '380'; // kabels en windparken onder de stippen
       m.createPane('onrust').style.zIndex = '355'; // landkleuring boven het land en de nachtschaduw, onder de stippen
       for (const l of LAYERS) groups.current[l.id] = L.layerGroup().addTo(m);
+      m.removeLayer(groups.current.gps!);
       m.removeLayer(groups.current.onrust!); // standaard uit: het landenbestand is 1 MB en wordt pas bij aanzetten geladen
       const g = groups.current as Record<LayerId, LayerGroup>;
       const note = (id: LayerId, t: string) => setNotes((n) => ({ ...n, [id]: t }));
@@ -517,8 +522,36 @@ export default function LiveMap() {
           vakjes: [['Onrustpunten', String(o.score)], ['Conflicten', String(tel('Conflict'))], ['Rampen', String(o.redenen.length - tel('Conflict'))]],
         };
       };
-      m.on('click', (e) => setSel(onrustKaart(e.latlng.lat, e.latlng.lng))); // klik op het land: uitleg; elders sluit het kaartje
+      m.on('click', (e) => setSel(gpsKaart(e.latlng.lat, e.latlng.lng) ?? onrustKaart(e.latlng.lat, e.latlng.lng))); // klik op het land: uitleg; elders sluit het kaartje
 
+      // GPS-storing: vakken van 1° waar vliegtuigen een slechte navigatienauwkeurigheid melden (gegevens per uur, pas geladen als de laag aan gaat)
+      let gps: GpsCel[] | null = null, gpsLaden = false;
+      const ernst = (c: GpsCel) => c.slecht / c.n;
+      const gpsKleur = (c: GpsCel) => (ernst(c) > GPS_HOOG ? '#FF3B2F' : '#FFB020');
+      const tekenGps = () => {
+        g.gps.clearLayers();
+        if (!gps || !m.hasLayer(g.gps)) return;
+        const hier = gps.filter((c) => ernst(c) > GPS_DREMPEL);
+        for (const c of hier) L.rectangle([[c.lat - 0.5, c.lon - 0.5], [c.lat + 0.5, c.lon + 0.5]], { pane: 'onrust', interactive: false, color: gpsKleur(c), weight: 1, fillColor: gpsKleur(c), fillOpacity: 0.35 }).addTo(g.gps);
+        setCount((n) => ({ ...n, gps: hier.length }));
+      };
+      drawGpsRef.current = () => {
+        if (gps || gpsLaden || !m.hasLayer(g.gps)) { tekenGps(); return; }
+        gpsLaden = true;
+        fetch(`${BASE}/data/gps.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json() as Promise<GpsData>)
+          .then((d) => { gps = d.cellen; for (const e of d.errors) note('gps', e); tekenGps(); })
+          .catch(() => note('gps', 'Nog geen gegevens')).finally(() => { gpsLaden = false; });
+      };
+      const gpsKaart = (lat: number, lon: number): Detail | null => {
+        if (!gps || !m.hasLayer(g.gps)) return null;
+        const c = gps.find((x) => Math.floor(x.lat) === Math.floor(lat) && Math.floor(x.lon) === Math.floor(lon));
+        if (!c || ernst(c) <= GPS_DREMPEL) return null;
+        return {
+          title: 'Mogelijke GPS-storing', soort: `Vak van 1° · ${ernst(c) > GPS_HOOG ? 'veel' : 'enkele'} slechte meldingen`, icon: 'gps', color: gpsKleur(c), lat: c.lat, lon: c.lon,
+          uitleg: 'Vliegtuigen melden hoe nauwkeurig hun navigatie is. Veel slechte meldingen in één vak wijzen op storing van satellietnavigatie, maar kunnen ook een andere oorzaak hebben. Eigen telling naar het voorbeeld van GPSJAM, gegevens van het afgelopen uur.',
+          vakjes: [['Vliegtuigen', String(c.n)], ['Slechte meldingen', `${c.slecht} (${Math.round(ernst(c) * 100)}%)`, ernst(c) > GPS_HOOG]], link: ['https://gpsjam.org', 'Vergelijk met GPSJAM'],
+        };
+      };
       // Ringen rond een gekozen aardbeving: hoe ver de trilling naar schatting reikt, en bij een tsunamimelding de geschatte aankomst
       const ringLaag = L.layerGroup().addTo(m);
       let ringDetail: Detail | null = null;
@@ -638,6 +671,7 @@ export default function LiveMap() {
     if (m.hasLayer(g)) m.removeLayer(g); else m.addLayer(g);
     if (id === 'satellieten') drawSatsRef.current();
     if (id === 'onrust') drawOnrustRef.current();
+    if (id === 'gps') drawGpsRef.current();
   };
 
   // Zoekvenster: eigen gegevens, coördinaten, plaatsen (Nominatim) en snelkoppelingen
