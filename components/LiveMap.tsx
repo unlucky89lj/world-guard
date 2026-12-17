@@ -33,6 +33,11 @@ const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'onrust', label: 'Onrust per land', color: '#FFA23D' },
   { id: 'gps', label: 'GPS-storing', color: '#4DFFD2' },
 ];
+// Legenda bij de gekleurde lagen: kleur én woorden, want kleur alleen is niet voor iedereen te zien
+const LEGENDA: Record<'onrust' | 'gps', [string, string][]> = {
+  onrust: [['#FFD166', '1 tot 3 punten: weinig'], ['#FF8A3D', '4 tot 7 punten: meer'], ['#FF3B2F', '8 punten of meer: veel']],
+  gps: [['#FFB020', '2 tot 10% slecht: enkele'], ['#FF3B2F', 'meer dan 10% slecht: veel']],
+};
 const COLOR = Object.fromEntries(LAYERS.map((l) => [l.id, l.color])) as Record<LayerId, string>;
 const LIVE_URL = `${BASE}/data/live.json`;
 type Beeld = 'overzicht' | 'kaart' | 'nieuws';
@@ -169,6 +174,7 @@ export default function LiveMap() {
   const [update, setUpdate] = useState<Nieuwsupdate | null>(null); // het uuroverzicht van de geplande taak
   const [on, setOn] = useState<Record<LayerId, boolean>>({ rampen: true, conflicten: true, vliegtuigen: true, schepen: true, webcams: true, kabels: true, windparken: true, satellieten: true, onrust: false, gps: false });
   const [count, setCount] = useState<Partial<Record<LayerId, number>>>({});
+  const [lijsten, setLijsten] = useState<Partial<Record<'onrust' | 'gps', { t: string; d: Detail }[]>>>({}); // de zwaarst getroffen landen en vakken, als knoppen (de kaart zelf is alleen met muis of tik te bedienen)
   const [notes, setNotes] = useState<Partial<Record<LayerId, string>>>({});
   const [stamp, setStamp] = useState('');
   const [sel, setSel] = useState<Detail | null>(null);
@@ -492,7 +498,8 @@ export default function LiveMap() {
 
       // Onrust per land: landen kleuren naar conflicten (4 punten) en kritieke (3) of waarschuwende (2) rampen; klik op een gekleurd land geeft de uitleg
       let landen: Land[] | null = null, landNamen: [string, number, number, number][] = [], onrust: Onrust[] = [], onrustLaden = false;
-      const naamVan = (i: number) => landNamen.find(([, la, lo]) => landen![i].some((r) => inRing(la, lo, r)))?.[0] ?? 'Onbekend land';
+      const labelVan = (i: number) => landNamen.find(([, la, lo]) => landen![i].some((r) => inRing(la, lo, r)));
+      const naamVan = (i: number) => labelVan(i)?.[0] ?? 'Onbekend land';
       const tekenOnrust = () => {
         g.onrust.clearLayers();
         if (!landen || !m.hasLayer(g.onrust)) return;
@@ -503,6 +510,8 @@ export default function LiveMap() {
         onrust = onrustPerLand(landen, punten);
         onrust.forEach((o, i) => { if (o.score) L.polygon(landen![i].map((r) => [r]), { pane: 'onrust', interactive: false, color: onrustKleur(o.score), weight: 1, fillColor: onrustKleur(o.score), fillOpacity: 0.35 }).addTo(g.onrust); });
         setCount((c) => ({ ...c, onrust: onrust.filter((o) => o.score).length }));
+        setLijsten((l) => ({ ...l, onrust: onrust.map((o, i) => ({ o, i })).filter((x) => x.o.score).sort((a, b) => b.o.score - a.o.score).slice(0, 5)
+          .map(({ o, i }) => { const [, la, lo] = labelVan(i) ?? ['', landen![i][0][0][0], landen![i][0][0][1]]; return { t: `${naamVan(i)}: ${o.score} punten`, d: onrustDetail(i, la, lo) }; }) }));
       };
       drawOnrustRef.current = () => {
         if (landen || onrustLaden || !m.hasLayer(g.onrust)) { tekenOnrust(); return; }
@@ -511,16 +520,18 @@ export default function LiveMap() {
           .then(([l, n]) => { landen = l as Land[]; landNamen = Array.isArray(n) ? n : []; tekenOnrust(); })
           .catch(() => { note('onrust', 'Landen konden niet worden geladen'); }).finally(() => { onrustLaden = false; });
       };
-      const onrustKaart = (lat: number, lon: number): Detail | null => {
-        if (!landen || !m.hasLayer(g.onrust)) return null;
-        const i = landVan(landen, lat, lon), o = onrust[i];
-        if (i < 0 || !o?.score) return null;
-        const tel = (w: string) => o.redenen.filter((r) => r.startsWith(w)).length;
+      const onrustDetail = (i: number, lat: number, lon: number): Detail => {
+        const o = onrust[i], tel = (w: string) => o.redenen.filter((r) => r.startsWith(w)).length;
         return {
           title: naamVan(i), soort: 'Onrust per land', icon: 'onrust', color: onrustKleur(o.score), lat, lon, sub: undefined,
           uitleg: `Dit telt mee: ${o.redenen.join(', ')}. Eigen telling van World Guard: een conflict is 4 punten, een kritieke ramp 3 en een waarschuwing 2. Rampen op zee tellen niet mee.`,
           vakjes: [['Onrustpunten', String(o.score)], ['Conflicten', String(tel('Conflict'))], ['Rampen', String(o.redenen.length - tel('Conflict'))]],
         };
+      };
+      const onrustKaart = (lat: number, lon: number): Detail | null => {
+        if (!landen || !m.hasLayer(g.onrust)) return null;
+        const i = landVan(landen, lat, lon);
+        return i < 0 || !onrust[i]?.score ? null : onrustDetail(i, lat, lon);
       };
       m.on('click', (e) => setSel(gpsKaart(e.latlng.lat, e.latlng.lng) ?? onrustKaart(e.latlng.lat, e.latlng.lng))); // klik op het land: uitleg; elders sluit het kaartje
 
@@ -534,6 +545,7 @@ export default function LiveMap() {
         const hier = gps.filter((c) => ernst(c) > GPS_DREMPEL);
         for (const c of hier) L.rectangle([[c.lat - 0.5, c.lon - 0.5], [c.lat + 0.5, c.lon + 0.5]], { pane: 'onrust', interactive: false, color: gpsKleur(c), weight: 1, fillColor: gpsKleur(c), fillOpacity: 0.35 }).addTo(g.gps);
         setCount((n) => ({ ...n, gps: hier.length }));
+        setLijsten((l) => ({ ...l, gps: [...hier].sort((a, b) => ernst(b) - ernst(a) || b.n - a.n).slice(0, 5).map((c) => ({ t: `${Math.abs(c.lat)}°${c.lat >= 0 ? 'N' : 'Z'} ${Math.abs(c.lon)}°${c.lon >= 0 ? 'O' : 'W'}: ${Math.round(ernst(c) * 100)}% slecht`, d: gpsDetail(c) })) }));
       };
       drawGpsRef.current = () => {
         if (gps || gpsLaden || !m.hasLayer(g.gps)) { tekenGps(); return; }
@@ -542,15 +554,15 @@ export default function LiveMap() {
           .then((d) => { gps = d.cellen; for (const e of d.errors) note('gps', e); tekenGps(); })
           .catch(() => note('gps', 'Nog geen gegevens')).finally(() => { gpsLaden = false; });
       };
+      const gpsDetail = (c: GpsCel): Detail => ({
+        title: 'Mogelijke GPS-storing', soort: `Vak van 1° · ${ernst(c) > GPS_HOOG ? 'veel' : 'enkele'} slechte meldingen`, icon: 'gps', color: gpsKleur(c), lat: c.lat, lon: c.lon,
+        uitleg: 'Vliegtuigen melden hoe nauwkeurig hun navigatie is. Veel slechte meldingen in één vak wijzen op storing van satellietnavigatie, maar kunnen ook een andere oorzaak hebben. Eigen telling naar het voorbeeld van GPSJAM, gegevens van het afgelopen uur.',
+        vakjes: [['Vliegtuigen', String(c.n)], ['Slechte meldingen', `${c.slecht} (${Math.round(ernst(c) * 100)}%)`, ernst(c) > GPS_HOOG]], link: ['https://gpsjam.org', 'Vergelijk met GPSJAM'],
+      });
       const gpsKaart = (lat: number, lon: number): Detail | null => {
         if (!gps || !m.hasLayer(g.gps)) return null;
         const c = gps.find((x) => Math.floor(x.lat) === Math.floor(lat) && Math.floor(x.lon) === Math.floor(lon));
-        if (!c || ernst(c) <= GPS_DREMPEL) return null;
-        return {
-          title: 'Mogelijke GPS-storing', soort: `Vak van 1° · ${ernst(c) > GPS_HOOG ? 'veel' : 'enkele'} slechte meldingen`, icon: 'gps', color: gpsKleur(c), lat: c.lat, lon: c.lon,
-          uitleg: 'Vliegtuigen melden hoe nauwkeurig hun navigatie is. Veel slechte meldingen in één vak wijzen op storing van satellietnavigatie, maar kunnen ook een andere oorzaak hebben. Eigen telling naar het voorbeeld van GPSJAM, gegevens van het afgelopen uur.',
-          vakjes: [['Vliegtuigen', String(c.n)], ['Slechte meldingen', `${c.slecht} (${Math.round(ernst(c) * 100)}%)`, ernst(c) > GPS_HOOG]], link: ['https://gpsjam.org', 'Vergelijk met GPSJAM'],
-        };
+        return !c || ernst(c) <= GPS_DREMPEL ? null : gpsDetail(c);
       };
       // Ringen rond een gekozen aardbeving: hoe ver de trilling naar schatting reikt, en bij een tsunamimelding de geschatte aankomst
       const ringLaag = L.layerGroup().addTo(m);
@@ -697,6 +709,7 @@ export default function LiveMap() {
     setSel(det);
     drawSatsRef.current();
   }, []);
+  const kiesDetail = useCallback((d: Detail) => { map.current?.setView([d.lat, d.lon], Math.max(map.current.getZoom(), 5)); setSel(d); }, []);
   const gaNaar = useCallback((lat: number, lon: number) => { setBeeld('kaart'); map.current?.setView([lat, lon], 9); }, []);
   const zoekPlaats = useCallback(async (q: string) => {
     try {
@@ -735,7 +748,7 @@ export default function LiveMap() {
           {BEELDEN.map(([id, label]) => <button key={id} className="btn" aria-pressed={beeld === id} onClick={() => setBeeld(id)}>{label}</button>)}
         </nav>
       </header>
-      <div className="livewrap">
+      <main className="livewrap">
         <div className="kaartvak" inert={beeld !== 'kaart'}>
           <div ref={box} className="livemap" aria-label="Live wereldkaart met rampen, vliegtuigen, schepen en webcams" />
           <div className="achtergrond" role="group" aria-label="Achtergrond">
@@ -822,7 +835,7 @@ export default function LiveMap() {
           </div>
           <ul>
             {LAYERS.map((l) => (
-              <li key={l.id} className={on[l.id] ? '' : 'uit'}>
+              <li key={l.id} className={`${on[l.id] ? '' : 'uit'}${on[l.id] && (l.id === 'onrust' || l.id === 'gps') && lijsten[l.id]?.length ? ' metlijst' : ''}`}>
                 <span className="laagicoon" style={{ color: l.color }}><Icon name={l.id} /></span>
                 <span className="laagtekst">
                   <b>{count[l.id] !== undefined ? count[l.id]!.toLocaleString('nl-NL') : '…'}</b>
@@ -834,9 +847,15 @@ export default function LiveMap() {
                   ))}
                   {on[l.id] && notes[l.id] && <em>{notes[l.id]!.replace(/^[A-Za-z]+: /, '')}</em>}
                 </span>
-                <button className="oog" aria-pressed={on[l.id]} onClick={() => toggle(l.id)} aria-label={`${l.label} ${on[l.id] ? 'verbergen' : 'tonen'}`}>
+                <button className="oog" aria-pressed={on[l.id]} onClick={() => toggle(l.id)} aria-label={l.label} title={on[l.id] ? 'Verbergen' : 'Tonen'}>
                   <Icon name={on[l.id] ? 'oog' : 'oogdicht'} />
                 </button>
+                {on[l.id] && (l.id === 'onrust' || l.id === 'gps') && lijsten[l.id]?.length ? (
+                  <div className="laaglijst">
+                    <p className="legenda">{LEGENDA[l.id].map(([kleur, tekst]) => <span key={tekst}><i style={{ background: kleur }} aria-hidden="true" />{tekst}</span>)}</p>
+                    <ul aria-label={`Zwaarst getroffen, ${l.label.toLowerCase()}`}>{lijsten[l.id]!.map(({ t, d }) => <li key={t}><button onClick={() => kiesDetail(d)}>{t}</button></li>)}</ul>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -852,7 +871,7 @@ export default function LiveMap() {
           />
         )}
         {nieuwsOpen && <div className="nieuwsbeeld" hidden={beeld !== 'nieuws'}><Dashboard ingebed update={update} /></div>}
-      </div>
+      </main>
       {zoekOpen && <Zoekvenster onClose={sluitZoek} zoek={zoek} kiesTreffer={kiesTreffer} gaNaar={gaNaar} zoekPlaats={zoekPlaats} acties={acties} icoon={icoon} />}
     </div>
   );

@@ -21,6 +21,7 @@ const Refresh = ({ spin }: { spin?: boolean }) => (
 
 /** ingebed: als weergave Nieuws binnen de gezamenlijke pagina; die heeft zelf al de titel en de knoppen. */
 export default function Dashboard({ ingebed = false, update = null }: { ingebed?: boolean; update?: Nieuwsupdate | null }) {
+  const Kader: React.ElementType = ingebed ? 'div' : 'main'; // ingebed zit al in het hoofdgebied van de gezamenlijke pagina: maar één main per pagina
   const [data, setData] = useState<FeedResponse | null>(null);
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
   const [now, setNow] = useState(0); // 0 = nog niet in de browser; voorkomt verschil met de server-render
@@ -168,7 +169,7 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
         )}
       </div>
 
-      <main className="wrap" inert={!!selected}>
+      <Kader className="wrap" inert={!!selected}>
         <section className="kpis" aria-label="Kerncijfers">
           <div className="kpi"><b className={crit ? 'sev-k' : undefined}>{crit}</b><span>{crit === 1 ? 'kritieke melding' : 'kritieke meldingen'}</span></div>
           <div className="kpi"><b className={warn ? 'sev-w' : undefined}>{warn}</b><span>waarschuwingen</span></div>
@@ -250,7 +251,7 @@ export default function Dashboard({ ingebed = false, update = null }: { ingebed?
             </details>
           </footer>
         )}
-      </main>
+      </Kader>
 
       {selected && <Detail item={selected} now={now} onClose={close} />}
     </>
