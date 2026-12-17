@@ -17,11 +17,11 @@ for (const [naam, lat, lon] of GEBIEDEN) {
       const j = (await r.json()) as { ac?: unknown[] };
       ac.push(...(j.ac ?? []));
       gelukt++;
-      console.log(`${naam}: ${j.ac?.length ?? 0} vliegtuigen`);
+      console.log(`${naam}: ${j.ac?.length ?? 0} vliegtuigen${poging > 1 ? ` (gelukt bij poging ${poging})` : ''}`);
       break;
     } catch (e) {
       if (poging === 3) errors.push(`GPS-storing: ${naam} niet opgehaald (${(e as Error).message})`);
-      else await new Promise((s) => setTimeout(s, wacht || poging * 5000));
+      else { const pauze = wacht || poging * 5000; console.warn(`${naam}: poging ${poging} mislukt (${(e as Error).message}), nieuwe poging over ${pauze / 1000} s`); await new Promise((s) => setTimeout(s, pauze)); }
     }
   }
   await new Promise((s) => setTimeout(s, 2000));
