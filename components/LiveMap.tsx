@@ -11,7 +11,7 @@ import Overzicht from './Overzicht.tsx';
 import Dashboard from './Dashboard.tsx';
 import { rampFeiten } from '../lib/parse.ts';
 import { CFR_URL, CONFLICTEN, conflictVan, type Conflict } from '../lib/conflicten.ts';
-import { GPS_DREMPEL, GPS_HOOG, WEINIG, gebiedVan, type GpsCel, type GpsData } from '../lib/gps.ts';
+import { GPS_DREMPEL, GPS_HOOG, VENSTER_UREN, WEINIG, gebiedVan, type GpsCel, type GpsData } from '../lib/gps.ts';
 import { inRing, landVan, onrustKleur, onrustPerLand, type Land, type Onrust, type Punt } from '../lib/onrust.ts';
 import { ago, BASE, headline, kindColor, kindLabel, SEV_LABEL } from '../lib/format.ts';
 
@@ -545,7 +545,7 @@ export default function LiveMap() {
         const hier = gps.filter((c) => ernst(c) > GPS_DREMPEL);
         for (const c of hier) L.rectangle([[c.lat - 0.5, c.lon - 0.5], [c.lat + 0.5, c.lon + 0.5]], { pane: 'onrust', interactive: false, color: gpsKleur(c), weight: 1, fillColor: gpsKleur(c), fillOpacity: 0.35 }).addTo(g.gps);
         setCount((n) => ({ ...n, gps: hier.length }));
-        setLijsten((l) => ({ ...l, gps: [...hier].sort((a, b) => ernst(b) - ernst(a) || b.n - a.n).slice(0, 5).map((c) => ({ t: `${gebiedVan(c.lat, c.lon) ?? 'Vak ' + plek(c)}: ${Math.round(ernst(c) * 100)}% slecht, ${c.slecht} van ${c.n} vliegtuigen`, d: gpsDetail(c) })) }));
+        setLijsten((l) => ({ ...l, gps: [...hier].sort((a, b) => ernst(b) - ernst(a) || b.n - a.n).slice(0, 5).map((c) => ({ t: `${gebiedVan(c.lat, c.lon) ?? 'Vak ' + plek(c)}: ${Math.round(ernst(c) * 100)}% slecht, ${c.slecht} van ${c.n} metingen`, d: gpsDetail(c) })) }));
       };
       drawGpsRef.current = () => {
         if (gps || gpsLaden || !m.hasLayer(g.gps)) { tekenGps(); return; }
@@ -557,8 +557,8 @@ export default function LiveMap() {
       const plek = (c: GpsCel) => `${String(Math.abs(c.lat)).replace('.', ',')}°${c.lat >= 0 ? 'N' : 'Z'} ${String(Math.abs(c.lon)).replace('.', ',')}°${c.lon >= 0 ? 'O' : 'W'}`;
       const gpsDetail = (c: GpsCel): Detail => ({
         title: 'Mogelijke GPS-storing', soort: `${gebiedVan(c.lat, c.lon) ?? 'Vak van 1°'} · ${ernst(c) > GPS_HOOG ? 'veel' : 'enkele'} slechte meldingen`, icon: 'gps', color: gpsKleur(c), lat: c.lat, lon: c.lon,
-        uitleg: 'Vliegtuigen melden hoe nauwkeurig hun navigatie is. Veel slechte meldingen in één vak wijzen op storing van satellietnavigatie, maar kunnen ook een andere oorzaak hebben. Eigen telling naar het voorbeeld van GPSJAM, gegevens van het afgelopen uur.' + (c.n < WEINIG ? ` Let op: dit gaat om maar ${c.n} vliegtuigen, dus de uitkomst is onzeker.` : ''),
-        vakjes: [['Vliegtuigen', String(c.n)], ['Slechte meldingen', `${c.slecht} (${Math.round(ernst(c) * 100)}%)`, ernst(c) > GPS_HOOG]], link: ['https://gpsjam.org', 'Vergelijk met GPSJAM'],
+        uitleg: 'Vliegtuigen melden hoe nauwkeurig hun navigatie is. Veel slechte meldingen in één vak wijzen op storing van satellietnavigatie, maar kunnen ook een andere oorzaak hebben. Eigen telling naar het voorbeeld van GPSJAM, gegevens van de afgelopen ' + VENSTER_UREN + ' uur (een vliegtuig kan meer dan één keer meetellen).' + (c.n < WEINIG ? ` Let op: dit gaat om maar ${c.n} metingen, dus de uitkomst is onzeker.` : ''),
+        vakjes: [['Metingen', String(c.n)], ['Slechte meldingen', `${c.slecht} (${Math.round(ernst(c) * 100)}%)`, ernst(c) > GPS_HOOG]], link: ['https://gpsjam.org', 'Vergelijk met GPSJAM'],
       });
       const gpsKaart = (lat: number, lon: number): Detail | null => {
         if (!gps || !m.hasLayer(g.gps)) return null;
@@ -854,6 +854,7 @@ export default function LiveMap() {
                 {on[l.id] && (l.id === 'onrust' || l.id === 'gps') && lijsten[l.id]?.length ? (
                   <div className="laaglijst">
                     <p className="legenda">{LEGENDA[l.id].map(([kleur, tekst]) => <span key={tekst}><i style={{ background: kleur }} aria-hidden="true" />{tekst}</span>)}</p>
+                    {l.id === 'gps' && <p className="legendanoot">Een vak dat ontbreekt, heeft te weinig metingen: dat betekent niet dat er geen storing is (boven conflictgebieden vliegt weinig).</p>}
                     <ul aria-label={`Zwaarst getroffen, ${l.label.toLowerCase()}`}>{lijsten[l.id]!.map(({ t, d }) => <li key={t}><button onClick={() => kiesDetail(d)}>{t}</button></li>)}</ul>
                   </div>
                 ) : null}
