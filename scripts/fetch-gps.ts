@@ -10,18 +10,25 @@ const GEBIEDEN: [string, number, number][] = [ // straal 250 zeemijl rond het pu
 const ac: unknown[] = [], errors: string[] = [];
 let gelukt = 0;
 for (const [naam, lat, lon] of GEBIEDEN) {
-  try {
-    const r = await fetch(`https://api.adsb.lol/v2/point/${lat}/${lon}/250`, { headers: { 'User-Agent': 'world-guard (github.com/unlucky89lj/world-guard)' }, signal: AbortSignal.timeout(20_000) });
-    if (!r.ok) throw new Error(`foutcode ${r.status}`);
-    const j = (await r.json()) as { ac?: unknown[] };
-    ac.push(...(j.ac ?? []));
-    gelukt++;
-    console.log(`${naam}: ${j.ac?.length ?? 0} vliegtuigen`);
-  } catch (e) { errors.push(`GPS-storing: ${naam} niet opgehaald (${(e as Error).message})`); }
+  for (let poging = 1; poging <= 2; poging++) { // één herhaling: een verbindingsfout is meestal van voorbijgaande aard
+    try {
+      const r = await fetch(`https://api.adsb.lol/v2/point/${lat}/${lon}/250`, { headers: { 'User-Agent': 'world-guard (github.com/unlucky89lj/world-guard)' }, signal: AbortSignal.timeout(20_000) });
+      if (!r.ok) throw new Error(`foutcode ${r.status}`);
+      const j = (await r.json()) as { ac?: unknown[] };
+      ac.push(...(j.ac ?? []));
+      gelukt++;
+      console.log(`${naam}: ${j.ac?.length ?? 0} vliegtuigen`);
+      break;
+    } catch (e) {
+      if (poging === 2) errors.push(`GPS-storing: ${naam} niet opgehaald (${(e as Error).message})`);
+      else await new Promise((s) => setTimeout(s, 3000));
+    }
+  }
   await new Promise((s) => setTimeout(s, 1200));
 }
 const body: GpsData = { cellen: gpsCellen(ac), errors, generatedAt: new Date().toISOString() };
 console.log(`${body.cellen.length} vakken, ${body.cellen.filter((c) => c.slecht / c.n > 0.02).length} met meer dan 2% slecht`);
+for (const c of body.cellen.filter((c) => c.slecht / c.n > 0.02)) console.log(`  vak ${c.lat}N ${c.lon}O: ${c.slecht} van ${c.n} slecht`);
 for (const e of errors) console.warn('  ' + e);
 if (gelukt) { await mkdir('public/data', { recursive: true }); await writeFile('public/data/gps.json', JSON.stringify(body)); } // alles mislukt: het bestand van het vorige uur blijft staan
 if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `ok=${gelukt ? 'true' : 'false'}\n`);
