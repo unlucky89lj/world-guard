@@ -393,11 +393,16 @@ test('GPS-storing: telt vliegtuigen per vak van 1°, één keer per toestel, zon
     ...Array.from({ length: 12 }, (_, i) => vl(`a${i}`, i < 2 ? 0 : 9)), // 12 toestellen, 2 slecht
     vl('a0', 0), // dubbel (overlappende opvraging)
     vl('g1', 0, { alt_baro: 'ground' }), vl('z1', undefined), // grondverkeer en zonder nauwkeurigheid tellen niet
-    ...Array.from({ length: 3 }, (_, i) => ({ hex: `b${i}`, lat: 10.5, lon: 10.5, nac_p: 0 })), // te weinig toestellen in dit vak
+    ...Array.from({ length: 3 }, (_, i) => ({ hex: `b${i}`, lat: 10.5, lon: 10.5, nac_p: 0 })), // weinig toestellen: valt pas weg bij een ondergrens
   ];
-  assert.deepEqual(gpsCellen(ac), [{ lat: 54.5, lon: 20.5, n: 12, slecht: 2 }]);
+  assert.deepEqual(gpsCellen(ac), [{ lat: 54.5, lon: 20.5, n: 12, slecht: 2 }, { lat: 10.5, lon: 10.5, n: 3, slecht: 3 }]);
+  assert.deepEqual(gpsCellen(ac, 10), [{ lat: 54.5, lon: 20.5, n: 12, slecht: 2 }]);
   assert.deepEqual(gpsCellen(null), []);
-  const { gebiedVan } = await import('../lib/gps.ts');
+  const { gebiedVan, telOp } = await import('../lib/gps.ts');
+  const nu = Date.parse('2026-12-17T12:00:00Z'), uur = (t: string, n: number, slecht: number) => ({ t, cellen: [{ lat: 1.5, lon: 2.5, n, slecht }] });
+  assert.deepEqual(telOp([uur('2026-12-17T11:00:00Z', 12, 1), uur('2026-12-17T10:00:00Z', 12, 2)], nu), [{ lat: 1.5, lon: 2.5, n: 24, slecht: 3 }]); // uren worden opgeteld
+  assert.deepEqual(telOp([uur('2026-12-17T11:00:00Z', 12, 1)], nu), []); // 12 metingen is te weinig
+  assert.deepEqual(telOp([uur('2026-12-17T11:00:00Z', 12, 1), uur('2026-12-17T04:00:00Z', 30, 30)], nu), []); // een uur ouder dan 6 uur telt niet mee
   assert.equal(gebiedVan(54.5, 18.5), 'Baltische Zee');
   assert.equal(gebiedVan(40.5, 32.5), 'Zwarte Zee');
   assert.equal(gebiedVan(-30, 20), null);
